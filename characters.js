@@ -1,5 +1,6 @@
 'use strict';
 const {randomUUID}=require('node:crypto');
+const style=require('./character-style');
 
 function makeCharacters(makeId){
  const profiles=['equilibrada','direta','brincalhona'],limit=20;
@@ -18,7 +19,7 @@ function makeCharacters(makeId){
   if(typeof id!=='string')throw new RangeError('Personagem inválido.');
   const c=db.characters.find(c=>c.id===id);if(!c)throw new RangeError('Personagem não encontrado.');return c;
  }
- function publicCard(c){const {state,...card}=c;return {...card,profile:profiles.includes(state.profile)?state.profile:card.profile};}
+ function publicCard(c){const {state,...card}=c;return {...card,style:card.style||style.defaults(),profile:profiles.includes(state.profile)?state.profile:card.profile};}
  function list(db){return db.characters.map(publicCard);}
  function clean(value,max,label,required=true){
   if(typeof value!=='string'||value.length>max||/[\u0000-\u001f\u007f]/.test(value)||(required&&!value.trim()))throw new RangeError(label+' inválido.');
@@ -26,7 +27,7 @@ function makeCharacters(makeId){
  }
  function validate(input){
   if(!profiles.includes(input.profile))throw new RangeError('Personalidade inválida.');
-  return {name:clean(input.name,40,'Nome'),description:clean(input.description??'',200,'Descrição',false),greeting:clean(input.greeting,240,'Saudação'),profile:input.profile};
+  return {name:clean(input.name,40,'Nome'),description:clean(input.description??'',200,'Descrição',false),greeting:clean(input.greeting,240,'Saudação'),profile:input.profile,style:style.validate(input.style)};
  }
  function create(db,input){
   if(db.characters.length>=limit)throw new RangeError('Limite de 20 personagens.');
@@ -35,7 +36,7 @@ function makeCharacters(makeId){
   const c={id,...card,state:fresh(card.profile)};db.characters.push(c);return publicCard(c);
  }
  function update(db,id,input){
-  const c=get(db,id),card=validate(input);
+  const c=get(db,id),card=validate({...input,style:input.style===undefined?c.style:input.style});
   if(id==='eliza'&&card.name!=='ELIZA')throw new RangeError('O nome da ELIZA original é fixo.');
   Object.assign(c,card);c.state.profile=card.profile;return publicCard(c);
  }

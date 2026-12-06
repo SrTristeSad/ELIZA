@@ -14,6 +14,7 @@ const contextData=require('./context-data.json');
 const contextual=require('./contextual').makeContextual(require('./text').canonical,contextData.topics,require('./composition.json'),contextData.commands,require('./context-network'),require('./context-model.json'));
 const file=path.join(__dirname,'data','local.json');
 const {characters}=require('./characters');
+const characterStyle=require('./character-style');
 let db=characters.migrate(fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{facts:{},history:[]});
 function commit(next){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',JSON.stringify(next,null,2),{mode:0o600});fs.renameSync(file+'.tmp',file);db=next;}
 const clone=()=>JSON.parse(JSON.stringify(db));
@@ -32,7 +33,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET' && req.url==='/api/characters')return json(200,{characters:characters.list(db)});
     if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language','/api/dataset/validate','/api/characters/create','/api/characters/update','/api/characters/remove','/api/characters/history'].includes(req.url)){
       if(!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin) || !req.headers['content-type']?.startsWith('application/json')) return json(403,{error:'Origem inválida'});
-      let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/api/dataset/validate'?dataset.limits.bytes:8192))return json(413,{error:'Mensagem longa demais'});}
+      let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/api/dataset/validate'?dataset.limits.bytes:req.url.startsWith('/api/characters/')?32768:8192))return json(413,{error:'Mensagem longa demais'});}
       let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
       if(!data||typeof data!=='object'||Array.isArray(data))return json(400,{error:'Dados inválidos'});
       if(req.url==='/api/dataset/validate'){
@@ -70,7 +71,7 @@ const server=http.createServer(async(req,res)=>{
       if(req.url==='/api/reset'){const next=clone();characters.reset(next,selected.id);commit(next);return json(200,{ok:true});}
       if(typeof data.message!=='string'||!normalize(data.message)||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
       const next=clone(),card=characters.get(next,selected.id),state=card.state;const snapshot=contextual.capture(state,data);
-      const result=characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile),state,data),state,snapshot));commit(next);return json(200,result);
+      const result=characterStyle.apply(card,characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile),state,data),state,snapshot)),data);commit(next);return json(200,result);
     }
     json(404,{error:'Não encontrado'});
   }catch(err){json(500,{error:'Não foi possível concluir a operação.'});}
