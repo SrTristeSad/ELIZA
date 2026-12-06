@@ -52,3 +52,7 @@ O terceiro treinamento (run 47604305904) concluiu com 591.872 parâmetros e NLL 
 ## Pipeline independente de preparação
 
 A partir da revisão do Studio, a limpeza, revisão, divisão e tokenização são comandos separados sem dependências externas. Veja [STUDIO.md](STUDIO.md) para os comandos atuais. O workflow prepara a base antes de instalar as dependências de treinamento e aceita execução somente de preparação. As instruções anteriores são históricas.
+
+### GitHub Actions — organização atual
+
+[Studio 01 - Preparar dados](https://github.com/SrTristeSad/ELIZA/actions/workflows/prepare-studio.yml) prepara e publica o corpus autoral. [Studio 02 - Treinar modelo](https://github.com/SrTristeSad/ELIZA/actions/workflows/train-hybrid.yml) exige o ID de uma execução bem-sucedida da etapa 01 na main, verifica manifesto e tokens e só então instala as dependências. Treinamento somente manual. Veja [STUDIO.md](STUDIO.md) para as instruções atuais.

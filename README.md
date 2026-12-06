@@ -80,3 +80,9 @@ A conversação aberta continua limitada. Não há busca online nem LLM externo;
 ## ELIZA Studio — preparação leve de dados
 
 A preparação de corpus agora é independente do treinamento. Veja [guia do Studio](research/hybrid/STUDIO.md) para limpeza, revisão, divisão, tokenização BPE e treinamento opcional. A preparação roda apenas com a biblioteca padrão do Python, não altera o chat e não acessa o histórico pessoal.
+
+### GitHub Actions do Studio
+
+[01 — Preparar dados](https://github.com/SrTristeSad/ELIZA/actions/workflows/prepare-studio.yml) · [02 — Treinar modelo](https://github.com/SrTristeSad/ELIZA/actions/workflows/train-hybrid.yml) · [Verificações da aplicação](https://github.com/SrTristeSad/ELIZA/actions/workflows/quality.yml)
+
+A etapa 02 usa o pacote de dados de uma execução bem-sucedida da etapa 01, indicada manualmente pelo ID. A preparação não inicia treinamento neural.
