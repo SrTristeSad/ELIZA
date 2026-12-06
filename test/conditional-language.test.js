@@ -24,3 +24,6 @@ test("pesos serializáveis",()=>assert.ok((()=>nn.create(data,JSON.parse(JSON.st
 
 test('normaliza diga e fala em pedidos de carinho',()=>assert.ok(lab.match('me diga algo fofo','romantico')?.intent==='romance'));
 test('rejeita palavra isolada ambigua',()=>assert.ok(lab.match('música')===null));
+
+test('preserva composicao com preferencia',()=>{const r={reply:'Você comentou que gosta de jazz.',intent:'musica',method:'pattern',profile:'equilibrada',composed:true};assert.ok(lab.adapt(r,{facts:{preferences:[{value:'jazz',likes:true}]},history:[]},{message:'vamos falar de música',experimental:true})===r);});
+test('preserva composicao com personalidade direta',()=>{const r={reply:'Certo. Qual artista?',intent:'musica',method:'pattern',profile:'direta',composed:true};assert.ok(lab.adapt(r,{history:[]},{message:'vamos falar de música',experimental:true})===r);});

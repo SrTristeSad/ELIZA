@@ -1,0 +1,199 @@
+{
+  "topics": {
+    "musica": {
+      "questions": [
+        "Que tipo de som combina com seu dia?",
+        "O que mais prende sua atenção numa música?"
+      ],
+      "suggestions": [
+        "Experimente ouvir uma faixa de um gênero que você raramente escuta.",
+        "Uma forma de descobrir músicas novas é procurar artistas relacionados a um álbum que você aprecia.",
+        "Compare duas gravações de uma mesma música e veja qual estilo prefere."
+      ],
+      "term": "Você mencionou {term}. Podemos explorar artistas ou álbuns relacionados a esse estilo.",
+      "memory": "Você comentou que gosta de {term}. Uma ideia é explorar artistas desse estilo que ainda não conhece."
+    },
+    "jogos": {
+      "questions": [
+        "Que mecânica de jogo você acha mais divertida?",
+        "Prefere explorar ou resolver desafios?"
+      ],
+      "suggestions": [
+        "Experimente jogar com uma meta diferente da habitual, como explorar sem pressa.",
+        "Compare o que torna dois jogos do mesmo gênero interessantes.",
+        "Se estiver procurando um jogo novo, comece pelas mecânicas de que mais gosta."
+      ],
+      "term": "Você mencionou {term}. Uma possibilidade é explorar uma mecânica que ainda não experimentou nesse jogo.",
+      "memory": "Você comentou que gosta de {term}. Podemos falar das mecânicas ou de experiências parecidas."
+    },
+    "tecnologia": {
+      "questions": [
+        "Qual parte da tecnologia mais desperta sua curiosidade?",
+        "Que problema gostaria de resolver?"
+      ],
+      "suggestions": [
+        "Uma boa forma de explorar uma tecnologia é criar um protótipo pequeno.",
+        "Comece com um exemplo simples que funcione antes de acrescentar recursos.",
+        "Anotar erros e soluções pode facilitar a manutenção de um projeto."
+      ],
+      "term": "Você mencionou {term}. Uma opção é experimentar um pequeno exercício com essa ferramenta ou assunto.",
+      "memory": "Você comentou que gosta de {term}. Podemos pensar em um projeto pequeno para explorar esse interesse."
+    },
+    "arte": {
+      "questions": [
+        "Qual efeito gostaria de alcançar com sua arte?",
+        "Que referências chamam sua atenção?"
+      ],
+      "suggestions": [
+        "Experimente criar três variações rápidas de uma mesma ideia.",
+        "Escolha uma limitação de cores ou formas para testar outra abordagem.",
+        "Compare referências e identifique o que cada uma faz de diferente."
+      ],
+      "term": "Você mencionou {term}. Podemos explorar uma técnica ou exercício relacionado a esse assunto.",
+      "memory": "Você comentou que gosta de {term}. Que tal experimentar uma abordagem diferente dentro desse estilo?"
+    },
+    "livros": {
+      "questions": [
+        "Que tipo de leitura prende você por mais tempo?",
+        "Prefere histórias longas ou textos curtos?"
+      ],
+      "suggestions": [
+        "Uma forma de escolher a próxima leitura é explorar livros com temas semelhantes aos que aprecia.",
+        "Experimente anotar uma passagem interessante e pensar no motivo.",
+        "Compare o estilo de dois autores que escrevem sobre temas parecidos."
+      ],
+      "term": "Você mencionou {term}. Podemos conversar sobre obras ou autores desse tipo.",
+      "memory": "Você comentou que gosta de {term}. Uma ideia é procurar uma obra desse tipo com uma perspectiva diferente."
+    },
+    "filmes": {
+      "questions": [
+        "O que pesa mais para você, personagens ou roteiro?",
+        "Que tipo de cena costuma chamar sua atenção?"
+      ],
+      "suggestions": [
+        "Experimente observar como a trilha sonora muda a sensação de uma cena.",
+        "Compare dois filmes de um mesmo gênero e suas abordagens.",
+        "Se estiver escolhendo o que assistir, pense primeiro no tipo de experiência que procura."
+      ],
+      "term": "Você mencionou {term}. Podemos conversar sobre filmes desse gênero e seus elementos.",
+      "memory": "Você comentou que gosta de {term}. Uma ideia é explorar produções desse gênero com estilos diferentes."
+    },
+    "comida": {
+      "questions": [
+        "Que sabores você costuma combinar?",
+        "Prefere receitas simples ou elaboradas?"
+      ],
+      "suggestions": [
+        "Escolha uma receita simples e teste uma variação de temperos.",
+        "Experimente combinar ingredientes que já tem em casa.",
+        "Uma boa maneira de explorar sabores é comparar duas preparações do mesmo ingrediente."
+      ],
+      "term": "Você mencionou {term}. Podemos conversar sobre formas de preparar ou acompanhar isso.",
+      "memory": "Você comentou que gosta de {term}. Podemos pensar em uma combinação diferente para experimentar."
+    },
+    "esporte": {
+      "questions": [
+        "O que mais interessa em uma modalidade esportiva?",
+        "Prefere acompanhar competições ou praticar?"
+      ],
+      "suggestions": [
+        "Se estiver começando uma modalidade, conheça primeiro suas regras e fundamentos.",
+        "Escolha uma habilidade específica para observar ou praticar com segurança.",
+        "Compare estratégias de equipes ou atletas, em vez de olhar apenas para o resultado."
+      ],
+      "term": "Você mencionou {term}. Podemos explorar os fundamentos ou as estratégias dessa modalidade.",
+      "memory": "Você comentou que gosta de {term}. Podemos conversar sobre técnicas, estratégias ou formas de acompanhar."
+    },
+    "animais": {
+      "questions": [
+        "Qual comportamento animal desperta sua curiosidade?",
+        "O que gostaria de entender sobre animais?"
+      ],
+      "suggestions": [
+        "Uma forma de aprender sobre animais é observar seus hábitos sem interferir.",
+        "Compare as adaptações de animais de ambientes diferentes.",
+        "Se o assunto for um animal de estimação, conhecer suas necessidades específicas é um bom começo."
+      ],
+      "term": "Você mencionou {term}. Podemos conversar sobre características ou comportamentos desse animal.",
+      "memory": "Você comentou que gosta de {term}. Podemos explorar curiosidades sobre esses animais."
+    },
+    "viagem": {
+      "questions": [
+        "O que torna um destino interessante para você?",
+        "Prefere explorar natureza ou cultura?"
+      ],
+      "suggestions": [
+        "Antes de escolher um destino, pense no tipo de experiência que deseja.",
+        "Monte uma lista de lugares por interesse e compare custos quando for planejar.",
+        "Considere reservar tempo livre para explorar sem um roteiro apertado."
+      ],
+      "term": "Você mencionou {term}. Podemos pensar em experiências relacionadas a esse tipo de passeio.",
+      "memory": "Você comentou que gosta de {term}. Uma ideia é procurar destinos que ofereçam esse tipo de experiência."
+    },
+    "trabalho": {
+      "questions": [
+        "O que gostaria de melhorar no trabalho?",
+        "Qual parte da rotina merece mais atenção?"
+      ],
+      "suggestions": [
+        "Experimente dividir uma tarefa grande em etapas menores.",
+        "Identifique uma atividade que consome tempo e veja se pode simplificá-la.",
+        "Registrar decisões e próximos passos pode facilitar a organização."
+      ]
+    },
+    "estudos": {
+      "questions": [
+        "Qual assunto gostaria de aprofundar?",
+        "Que método de estudo costuma funcionar melhor?"
+      ],
+      "suggestions": [
+        "Experimente explicar o conteúdo com suas próprias palavras depois de estudar.",
+        "Divida um assunto difícil em pequenas partes e revise cada uma.",
+        "Resolva um exemplo sem consultar a resposta e depois confira o resultado."
+      ]
+    },
+    "clima": {
+      "questions": [
+        "O que você acha interessante sobre o tempo?",
+        "O clima costuma influenciar seus planos?"
+      ],
+      "suggestions": [
+        "Uma forma de observar o clima é comparar condições em dias diferentes.",
+        "Se estiver planejando sair, consulte uma previsão atualizada antes.",
+        "Podemos conversar sobre a diferença entre condições do tempo e clima de uma região."
+      ]
+    },
+    "planos": {
+      "questions": [
+        "Qual parte do seu plano está menos definida?",
+        "O que você gostaria de alcançar primeiro?"
+      ],
+      "suggestions": [
+        "Transforme uma ideia em uma pequena etapa que possa testar.",
+        "Separe o que é essencial do que pode esperar.",
+        "Defina um resultado observável antes de escolher as ferramentas."
+      ]
+    }
+  },
+  "commands": {
+    "continue": [
+      "me conta mais",
+      "conte mais",
+      "fala mais",
+      "fale mais",
+      "continua",
+      "continua falando",
+      "vamos continuar",
+      "e depois",
+      "quero saber mais"
+    ],
+    "suggest": [
+      "me da uma sugestao",
+      "me de uma sugestao",
+      "o que voce sugere",
+      "tem alguma sugestao",
+      "me sugere algo",
+      "o que eu poderia fazer"
+    ]
+  }
+}

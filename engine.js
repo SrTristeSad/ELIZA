@@ -113,7 +113,7 @@ function respond(message,state,mode='normal',adult=false,profile){
  }
  if(!reply){reply=choose(style.fallback,state.history);ctx.topic=null;ctx.ttl=0;}
  ctx.mood=emotional?emotionConfig.tone[expressed.label]:['tristeza','ansiedade','raiva'].includes(intent)?'acolhedora':['humor','flerte','provocacao'].includes(intent)?'brincalhona':['continuidade','preferencia'].includes(intent)?'curiosa':'neutra';
- state.history.push({message,reply,intent,mode,composed,method:grammatical?'grammar':emotional?'emotion':intent===d?.intent?matched.method:null,time:new Date().toISOString()});state.history=state.history.slice(-200);
+ state.history.push({message,reply,intent,mode,topic:ctx.topic,composed,method:grammatical?'grammar':emotional?'emotion':intent===d?.intent?matched.method:null,time:new Date().toISOString()});state.history=state.history.slice(-200);
  return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,composed,method:grammatical?'grammar':emotional?'emotion':intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:grammatical?null:emotional?expressed.score:intent===d?.intent?matched.confidence:null};
 }
 

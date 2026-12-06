@@ -5,6 +5,8 @@ const {makeLanguage}=require('./language');
 const language=makeLanguage(require('./language-corpus.json'));
 const neuralLanguage=require('./neural-language').create(require('./language-corpus.json'),require('./neural-language-models.json'));
 const conditional=require('./conditional-language').create(require('./conditional-data.json'),require('./conditional-models.json'));
+const contextData=require('./context-data.json');
+const contextual=require('./contextual').makeContextual(require('./text').canonical,contextData.topics,require('./composition.json'),contextData.commands,require('./context-network'),require('./context-model.json'));
 const file=path.join(__dirname,'data','local.json');
 let state={facts:{},history:[]};
 if(fs.existsSync(file)) state=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -44,7 +46,8 @@ const server=http.createServer(async(req,res)=>{
       }
       if(req.url==='/api/reset'){const previous=state;state={facts:{},history:[]};try{save();}catch(err){state=previous;throw err;}return json(200,{ok:true});}
       if(typeof data.message!=='string'||!normalize(data.message)||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
-      const next=JSON.parse(JSON.stringify(state));const result=conditional.adapt(respond(data.message,next,data.mode,data.adult,data.profile),next,data);const previous=state;state=next;try{save();}catch(err){state=previous;throw err;}return json(200,result);
+      const next=JSON.parse(JSON.stringify(state));const snapshot=contextual.capture(next,data);
+      const result=contextual.adapt(conditional.adapt(respond(data.message,next,data.mode,data.adult,data.profile),next,data),next,snapshot);const previous=state;state=next;try{save();}catch(err){state=previous;throw err;}return json(200,result);
     }
     json(404,{error:'Não encontrado'});
   }catch(err){json(500,{error:'Não foi possível concluir a operação.'});}

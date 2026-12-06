@@ -98,6 +98,8 @@ function makeConditional(tokenize,detokenize,canonical){
   }
   function adapt(result,state,request){
    if(request.experimental!==true||!['pattern','association','neural'].includes(result.method))return result;
+   if(result.composed&&result.profile&&result.profile!=='equilibrada')return result;
+   if(result.composed&&(state.facts?.preferences||[]).some(p=>p.likes===true&&typeof p.value==='string'&&canonical(p.value)&&(' '+canonical(result.reply)+' ').includes(' '+canonical(p.value)+' ')))return result;
    const past=(state.history||[]).slice(-5,-1).map(t=>t.reply);
    const chosen=rank({prompt:request.message,mode:request.mode,adult:request.adult},result.intent,past);
    if(!chosen)return result;
