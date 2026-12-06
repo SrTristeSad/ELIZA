@@ -1,0 +1,15 @@
+{
+  "name": "eliza-local",
+  "version": "4.1.1",
+  "private": true,
+  "description": "ELIZA local - chat e ferramentas de corpus",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "smoke": "node --test test/http-smoke.test.js",
+    "corpus:stats": "node corpus-cli.js stats"
+  }
+}

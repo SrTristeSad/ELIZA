@@ -25,6 +25,7 @@ function commit(next){fs.mkdirSync(path.dirname(file),{recursive:true});fs.write
 const clone=()=>JSON.parse(JSON.stringify(db));
 function history(id){const c=characters.get(db,id);return {history:c.state.history||[],profile:characters.publicCard(c).profile,character:characters.publicCard(c)};}
 const port=Number(process.env.PORT||3000);
+if(!Number.isInteger(port)||port<1||port>65535)throw new Error('PORT deve ser um inteiro de 1 a 65535.');
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
@@ -40,7 +41,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET' && req.url==='/api/characters')return json(200,{characters:characters.list(db)});
     if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language','/api/dataset/validate','/api/characters/create','/api/characters/update','/api/characters/remove','/api/characters/history','/api/characters/export','/api/characters/import','/api/memory/list','/api/memory/save','/api/memory/update','/api/memory/remove'].includes(req.url)){
       if(!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin) || !req.headers['content-type']?.startsWith('application/json')) return json(403,{error:'Origem inválida'});
-      let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/api/dataset/validate'?dataset.limits.bytes:req.url.startsWith('/api/characters/')?131072:req.url.startsWith('/api/memory/')?32768:8192))return json(413,{error:'Mensagem longa demais'});}
+      req.setEncoding('utf8');let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/api/dataset/validate'?dataset.limits.bytes:req.url.startsWith('/api/characters/')?131072:req.url.startsWith('/api/memory/')?32768:8192))return json(413,{error:'Mensagem longa demais'});}
       let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
       if(!data||typeof data!=='object'||Array.isArray(data))return json(400,{error:'Dados inválidos'});
       if(req.url==='/api/dataset/validate'){
@@ -92,6 +93,7 @@ const server=http.createServer(async(req,res)=>{
       const result=characterStyle.apply(card,characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile,corpus),state,data),state,snapshot)),data);const last=state.history.at(-1);if(last)Object.assign(last,{id:randomUUID(),mood:result.mood,method:result.method,composed:result.composed});const archived=last?longMemory.autoSave(state,last,data):null;commit(next);return json(200,{...result,turnId:last?.id,archived});
     }
     json(404,{error:'Não encontrado'});
-  }catch(err){json(500,{error:'Não foi possível concluir a operação.'});}
+  }catch(err){console.error('Falha interna:',err?.code||err?.name||'Error');if(!res.headersSent)json(500,{error:'Não foi possível concluir a operação.'});else res.destroy();}
 });
+server.on('error',err=>{console.error(err.code==='EADDRINUSE'?'Porta '+port+' em uso. Feche outra instância da ELIZA ou defina outra PORT.':'Erro ao iniciar servidor: '+(err.code||err.message));process.exitCode=1;});
 server.listen(port,'127.0.0.1',()=>console.log('ELIZA: http://127.0.0.1:'+port));

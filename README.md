@@ -1,3 +1,11 @@
+# Teste local no Windows (4.1.1)
+
+Instale Node.js 22 ou superior (https://nodejs.org/). Baixe e extraia o ZIP da branch main. O chat não depende de npm install, Python, GPU, Docker ou VPS. Clique em **VERIFICAR.bat** para executar a suíte Node, incluindo um servidor HTTP real em pasta temporária, estatísticas do corpus e testes opcionais Python, se disponível. Os testes HTTP não usam nem apagam os dados reais do usuário. Depois clique em **INICIAR.bat** e, quando aparecer a mensagem ELIZA, abra http://127.0.0.1:3000 no navegador. Se a porta estiver ocupada, feche a outra instância ou execute `set PORT=3001` e `node server.js` no CMD; use a nova porta. Para parar, Ctrl+C.
+
+Alternativa no terminal: `npm test`, `npm run smoke`, `npm start`. Não é necessário instalar pacotes npm. A tradução neural é opcional e exige Python, instalação das dependências e download/conversão do modelo em etapa separada (ver 4.1 abaixo). O teste Python utiliza um tradutor simulado, não os pesos. Não exponha o servidor local à Internet. Faça backup de data/local.json se atualizar uma instalação existente.
+
+---
+
 # ELIZA 2.0
 
 Protótipo de uma IA conversacional local em português brasileiro, sem histórias obrigatórias e sem API externa. A primeira implementação web é independente do motor ELIZA 1.0, que permanece no arquivo original e poderá ser integrado posteriormente.
