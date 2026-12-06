@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {respond,learning:learn}=require('../engine');
+const {respond,learning:learn,composer:comp}=require('../engine');
 test("saudação acentuada",()=>assert.ok((()=>respond("Olá!",{}).intent==="saudacao")()));
 test("abreviação",()=>assert.ok((()=>respond("vc é uma ia?",{}).intent==="identidade")()));
 test("nome",()=>assert.ok((()=>{const s={};respond("Me chamo Alex",s);return respond("qual meu nome?",s).reply.includes("Alex")})()));
@@ -51,3 +51,24 @@ test("memória estruturada tem prioridade",()=>assert.ok((()=>{const s={};learn.
 test("rejeita resposta vazia",()=>assert.ok((()=>{try{learn.teach({}, {message:"xyz",reply:" "});return false}catch(e){return e instanceof RangeError}})()));
 test("aprendizado persiste em JSON",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"xyz",reply:"A"});return respond("xyz",JSON.parse(JSON.stringify(s))).reply==="A"})()));
 test("não interpreta aprendizado aproximado",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"xyz",reply:"A"});return respond("xyz abc",s).intent==="desconhecido"})()));
+
+test("saudacao modular",()=>assert.ok((()=>respond("oi",{}).composed===true)()));
+test("nome usado em saudacao",()=>assert.ok((()=>{const s={};respond("me chamo Ana",s);return respond("oi",s).reply.includes("Ana")})()));
+test("perfil brincalhao",()=>assert.ok((()=>/^(E aí|Salve)/.test(respond("oi",{},"normal",false,"brincalhona").reply))()));
+test("topico composto",()=>assert.ok((()=>respond("vamos falar de musica",{}).composed===true)()));
+test("preferencia relevante",()=>assert.ok((()=>{const s={};respond("gosto de jazz",s);return respond("vamos falar de musica",s).reply.includes("jazz")})()));
+test("preferencia irrelevante",()=>assert.ok((()=>{const s={};respond("gosto de pizza",s);return !respond("vamos falar de musica",s).reply.includes("pizza")})()));
+test("preferencia negativa nao usada",()=>assert.ok((()=>{const s={};respond("nao gosto de jazz",s);return !respond("vamos falar de musica",s).reply.includes("jazz")})()));
+test("preferencia removida nao usada",()=>assert.ok((()=>{const s={};respond("gosto de jazz",s);respond("esqueça jazz",s);return !respond("vamos falar de musica",s).reply.includes("jazz")})()));
+test("fatos nao compostos",()=>assert.ok((()=>respond("o que e json",{}).composed===false)()));
+test("aprendido nao composto",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"oi",reply:"Resposta exata"});const r=respond("oi",s);return r.reply==="Resposta exata"&&!r.composed})()));
+test("historico tematico",()=>assert.ok((()=>{const s={};respond("vamos falar de musica",s);respond("vamos falar de jogos",s);return respond("sobre o que ja conversamos",s).reply.includes("música")&&comp.history(s,"normal").length===2})()));
+test("historico tematico persistente",()=>assert.ok((()=>{const s={};respond("vamos falar de musica",s);return respond("sobre o que ja conversamos",JSON.parse(JSON.stringify(s))).reply.includes("música")})()));
+test("historico tematico isolado",()=>assert.ok((()=>{const s={};respond("vamos falar de musica",s,"romantico");return !respond("sobre o que ja conversamos",s).reply.includes("música")})()));
+test("historico vazio",()=>assert.ok((()=>respond("sobre o que ja conversamos",{}).reply.startsWith("Ainda não"))()));
+test("contagem tematica",()=>assert.ok((()=>{const s={};respond("vamos falar de musica",s);respond("vamos falar de musica",s);return comp.history(s,"normal")[0].count===2})()));
+test("memoria sem frase bruta",()=>assert.ok((()=>{const s={};respond("vamos falar de musica",s);return !JSON.stringify(s.topicMemory).includes("vamos falar")})()));
+test("flerte nao composto",()=>assert.ok((()=>!respond("flerta comigo",{},"flerte",true).composed)()));
+test("composicao evita repeticao",()=>assert.ok((()=>{const s={};return respond("vamos falar de musica",s).reply!==respond("vamos falar de musica",s).reply})()));
+test("normalizacao de chave reservada",()=>assert.ok((()=>respond("constructor",{}).intent==="desconhecido")()));
+test("metadado no historico",()=>assert.ok((()=>{const s={};respond("oi",s);return s.history[0].composed===true})()));

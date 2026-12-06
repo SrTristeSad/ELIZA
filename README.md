@@ -46,3 +46,11 @@ As associações são armazenadas em `data/local.json`, com limite de 500 regist
 **Apagar memória** também apaga as respostas ensinadas. O servidor permanece local. Os arquivos de conhecimento e vocabulário padrão continuam editáveis manualmente; não há editor separado para sinônimos nesta versão.
 
 API local: `POST /api/learn`, `POST /api/learn/list`, `POST /api/learn/remove`. Todas exigem a mesma origem do servidor e JSON; parâmetros `message`, `reply` (para salvar), `mode`, `adult` (para flerte).
+
+## Motor 2.4 — composição modular e memória temática
+
+O módulo `composer.js` usa estruturas editáveis em `composition.json` para combinar saudações, nome informado, estilo de fala, perguntas temáticas e preferências explicitamente registradas. Há 14 tópicos configurados; preferências são associadas por vocabulário exato normalizado e apenas quando positivas e pertinentes. A seleção evita repetir respostas recentes. Fatos, respostas ensinadas e flerte continuam intactos; o compositor não gera texto livre nem realiza inferência semântica. As respostas compostas são identificadas na interface.
+
+Pergunte `Sobre o que já conversamos?` para consultar os tópicos registrados neste modo. O resumo usa uma contagem de ocorrências de intenções temáticas reconhecidas e a última ocorrência, não o conteúdo bruto das mensagens. Os dados são separados por modo e persistem no mesmo arquivo `data/local.json`; registros anteriores não são reconstruídos. Apagar memória remove tudo, incluindo o índice temático. Não há inferência de interesse a partir da frequência nem retomada automática de assunto antigo. Exemplo: após `gosto de jazz`, diga `vamos falar de música` para obter uma pergunta relacionada à preferência informada.
+
+A composição é baseada em combinações finitas de frases, não em um LLM. A normalização também foi corrigida para não consultar propriedades herdadas do objeto de abreviações.

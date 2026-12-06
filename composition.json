@@ -1,0 +1,288 @@
+{
+  "styles": {
+    "equilibrada": [
+      "Certo.",
+      "Entendi.",
+      "Interessante."
+    ],
+    "direta": [
+      "Certo.",
+      "Entendi."
+    ],
+    "brincalhona": [
+      "Bora lá.",
+      "Assunto interessante!",
+      "Vamos nessa."
+    ]
+  },
+  "topics": {
+    "musica": {
+      "label": "música",
+      "terms": [
+        "jazz",
+        "rock",
+        "samba",
+        "bossa nova",
+        "mpb",
+        "pop",
+        "metal",
+        "rap",
+        "forró",
+        "música clássica",
+        "blues",
+        "reggae"
+      ],
+      "questions": [
+        "Qual artista você recomendaria?",
+        "Você gosta mais da letra ou da melodia?",
+        "Que música costuma ouvir no dia a dia?"
+      ],
+      "personal": [
+        "Você comentou que gosta de {preference}. Tem algum artista que recomenda?",
+        "Lembro que você gosta de {preference}. O que costuma ouvir desse estilo?"
+      ]
+    },
+    "filmes": {
+      "label": "filmes",
+      "terms": [
+        "cinema",
+        "ficção científica",
+        "terror",
+        "comédia",
+        "suspense",
+        "animação",
+        "drama"
+      ],
+      "questions": [
+        "Qual filme você viu recentemente?",
+        "O que mais importa para você em um filme?",
+        "Você prefere histórias leves ou intensas?"
+      ],
+      "personal": [
+        "Você disse que gosta de {preference}. Tem algum filme que recomenda?",
+        "Lembro da sua preferência por {preference}. Que filme combina com ela?"
+      ]
+    },
+    "jogos": {
+      "label": "jogos",
+      "terms": [
+        "minecraft",
+        "terraria",
+        "stardew valley",
+        "rpg",
+        "videogames",
+        "jogos de estratégia",
+        "jogos de corrida",
+        "xadrez"
+      ],
+      "questions": [
+        "Qual jogo mais te marcou?",
+        "O que você procura em um jogo?",
+        "Prefere exploração ou desafios?"
+      ],
+      "personal": [
+        "Você comentou que gosta de {preference}. O que mais te diverte nisso?",
+        "Lembro que você gosta de {preference}. Você joga com frequência?"
+      ]
+    },
+    "tecnologia": {
+      "label": "tecnologia",
+      "terms": [
+        "javascript",
+        "python",
+        "programação",
+        "linux",
+        "html",
+        "css",
+        "rust",
+        "java",
+        "código",
+        "robótica"
+      ],
+      "questions": [
+        "O que você está construindo?",
+        "Qual problema quer resolver?",
+        "Qual ferramenta está usando?"
+      ],
+      "personal": [
+        "Você comentou que gosta de {preference}. Está usando isso em algum projeto?",
+        "Lembro da sua preferência por {preference}. O que gostaria de criar com isso?"
+      ]
+    },
+    "arte": {
+      "label": "arte",
+      "terms": [
+        "desenho",
+        "pintura",
+        "cartoon",
+        "ilustração",
+        "fotografia",
+        "escultura"
+      ],
+      "questions": [
+        "Qual estilo você está explorando?",
+        "O que você gostaria de transmitir?",
+        "Você prefere criar no papel ou no digital?"
+      ],
+      "personal": [
+        "Você disse que gosta de {preference}. Está criando alguma coisa nessa área?",
+        "Lembro da sua preferência por {preference}. O que te inspira?"
+      ]
+    },
+    "comida": {
+      "label": "comida",
+      "terms": [
+        "pizza",
+        "chocolate",
+        "café",
+        "hambúrguer",
+        "sushi",
+        "macarrão",
+        "sorvete",
+        "bolo"
+      ],
+      "questions": [
+        "Qual prato você escolheria agora?",
+        "Você prefere cozinhar ou pedir comida?",
+        "Qual receita gostaria de experimentar?"
+      ],
+      "personal": [
+        "Você comentou que gosta de {preference}. Costuma preparar em casa?",
+        "Lembro que você gosta de {preference}. O que você escolheria para acompanhar?"
+      ]
+    },
+    "livros": {
+      "label": "livros",
+      "terms": [
+        "literatura",
+        "poesia",
+        "romances policiais",
+        "fantasia literária",
+        "mangá",
+        "quadrinhos"
+      ],
+      "questions": [
+        "O que você anda lendo?",
+        "Qual gênero prende sua atenção?",
+        "Tem algum livro que recomendaria?"
+      ],
+      "personal": [
+        "Você disse que gosta de {preference}. Tem alguma leitura para indicar?",
+        "Lembro da sua preferência por {preference}. O que está lendo agora?"
+      ]
+    },
+    "esporte": {
+      "label": "esportes",
+      "terms": [
+        "futebol",
+        "basquete",
+        "vôlei",
+        "natação",
+        "corrida",
+        "ciclismo"
+      ],
+      "questions": [
+        "Você pratica ou acompanha algum esporte?",
+        "Qual modalidade mais te interessa?",
+        "Você tem alguma meta esportiva?"
+      ],
+      "personal": [
+        "Você comentou que gosta de {preference}. Prefere praticar ou acompanhar?",
+        "Lembro que você gosta de {preference}. Como começou esse interesse?"
+      ]
+    },
+    "animais": {
+      "label": "animais",
+      "terms": [
+        "gatos",
+        "cachorros",
+        "cães",
+        "pássaros",
+        "coelhos",
+        "animais"
+      ],
+      "questions": [
+        "Qual animal você mais gosta?",
+        "Você tem algum animal de estimação?",
+        "O que acha mais interessante no comportamento dos animais?"
+      ],
+      "personal": [
+        "Você comentou que gosta de {preference}. Tem algum animal de estimação?",
+        "Lembro que você gosta de {preference}. O que mais chama sua atenção neles?"
+      ]
+    },
+    "viagem": {
+      "label": "viagens",
+      "terms": [
+        "praia",
+        "montanha",
+        "viajar",
+        "trilhas"
+      ],
+      "questions": [
+        "Qual lugar gostaria de conhecer?",
+        "Você prefere viajar para descansar ou explorar?",
+        "Qual destino está na sua lista?"
+      ],
+      "personal": [
+        "Você comentou que gosta de {preference}. Tem algum destino em mente?",
+        "Lembro da sua preferência por {preference}. Já planejou alguma viagem?"
+      ]
+    },
+    "trabalho": {
+      "label": "trabalho",
+      "terms": [],
+      "questions": [
+        "Como está sua rotina?",
+        "Qual parte do trabalho exige mais atenção?",
+        "O que você gostaria de melhorar?"
+      ]
+    },
+    "estudos": {
+      "label": "estudos",
+      "terms": [],
+      "questions": [
+        "Qual assunto está estudando?",
+        "O que você quer aprender primeiro?",
+        "Qual parte está mais difícil?"
+      ]
+    },
+    "clima": {
+      "label": "clima",
+      "terms": [],
+      "questions": [
+        "Esse clima mudou seus planos?",
+        "Você prefere calor ou frio?",
+        "Como está o tempo por aí?"
+      ]
+    },
+    "planos": {
+      "label": "projetos e planos",
+      "terms": [],
+      "questions": [
+        "Qual é a próxima etapa?",
+        "Qual é seu objetivo com isso?",
+        "O que você precisa para começar?"
+      ]
+    }
+  },
+  "greetings": {
+    "equilibrada": [
+      "Oi{address}!",
+      "Olá{address}!"
+    ],
+    "direta": [
+      "Olá{address}.",
+      "Oi{address}."
+    ],
+    "brincalhona": [
+      "E aí{address}!",
+      "Salve{address}!"
+    ]
+  },
+  "greetingQuestions": [
+    "Como estão as coisas?",
+    "Sobre o que vamos conversar?",
+    "Como foi seu dia?"
+  ]
+}
