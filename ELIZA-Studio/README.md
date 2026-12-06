@@ -1,4 +1,4 @@
-# ELIZA Studio 0.2.0 — experimental
+# ELIZA Studio 0.3.0 — experimental
 
 Ferramenta independente do chat para preparar corpus e treinar modelos experimentais.
 
@@ -29,4 +29,4 @@ A base de demonstração própria não depende dos arquivos do Chatbot. `INICIAR
 
 ## Painel visual
 
-Cole textos, importe TXT/TSV/JSON/JSONL, revise e prepare o vocabulário BPE. O rascunho é salvo em workspace/draft.json (sem criptografia, ignorado pelo Git); os pacotes ficam em hybrid-output/. Texto livre precisa de uma pergunta correspondente. O painel mostra o comando de treinamento local; a execução neural permanece separada e requer as dependências opcionais.
+Cole textos, importe TXT/TSV/JSON/JSONL, revise e prepare o vocabulário BPE. O rascunho é salvo em workspace/draft.json (sem criptografia, ignorado pelo Git); os pacotes ficam em hybrid-output/. A biblioteca de textos livres aceita documentos naturais sem perguntas; os diálogos continuam em área separada. O painel mostra o comando de treinamento local; a execução neural permanece separada e requer as dependências opcionais.

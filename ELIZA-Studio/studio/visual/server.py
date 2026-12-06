@@ -9,6 +9,7 @@ from urllib.parse import urlsplit, parse_qs
 import threading
 import webbrowser
 from studio.visual.workspace import Workspace
+from studio.textos.library import Library
 from studio.shared.io import MAX_BYTES
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -16,6 +17,7 @@ WEB=Path(__file__).resolve().parent/'web'
 
 def make_server(root=ROOT, port=7860):
     workspace=Workspace(root)
+    library=Library(root)
     token=secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
@@ -38,15 +40,22 @@ def make_server(root=ROOT, port=7860):
         def do_GET(self):
             if not self.valid_host():return self.respond(403,{'error':'Host inválido.'})
             url=urlsplit(self.path)
-            if url.path in ('/','/app.js','/style.css'):
-                name={'/':'index.html','/app.js':'app.js','/style.css':'style.css'}[url.path]
-                kind={'index.html':'text/html; charset=utf-8','app.js':'application/javascript; charset=utf-8','style.css':'text/css; charset=utf-8'}[name]
+            if url.path in ('/','/app.js','/texts.js','/style.css'):
+                name={'/':'index.html','/app.js':'app.js','/texts.js':'texts.js','/style.css':'style.css'}[url.path]
+                kind={'index.html':'text/html; charset=utf-8','app.js':'application/javascript; charset=utf-8','texts.js':'application/javascript; charset=utf-8','style.css':'text/css; charset=utf-8'}[name]
                 data=(WEB/name).read_bytes()
                 if name=='index.html':data=data.replace(b'__STUDIO_TOKEN__',token.encode('ascii'))
                 return self.send_data(200,data,kind)
             if not self.authenticated():return self.respond(403,{'error':'Sessão inválida. Recarregue a página.'})
             try:
                 with workspace.lock:
+                    if url.path=='/api/texts':return self.respond(200,library.state())
+                    if url.path=='/api/texts/document':
+                        q=parse_qs(url.query);return self.respond(200,library.get(q.get('id',[''])[0]))
+                    if url.path=='/api/texts/export':
+                        info=library.data['prepared']
+                        if not info:raise ValueError('Prepare os textos primeiro.')
+                        return self.send_data(200,(library.root/'hybrid-output'/info['run']/'text-prepared.json').read_bytes(),filename='text-prepared.json')
                     if url.path=='/api/state':
                         q=parse_qs(url.query);offset=int(q.get('offset',['0'])[0]);f=q.get('filter',['all'])[0]
                         if f not in ('all','approved','pending'):raise ValueError('Filtro inválido.')
@@ -75,6 +84,14 @@ def make_server(root=ROOT, port=7860):
                 if not isinstance(body,dict):raise ValueError('Objeto inválido.')
                 with workspace.lock:
                     route=self.path
+                    if route.startswith('/api/texts/'):
+                        if route=='/api/texts/add':library.add(body)
+                        elif route=='/api/texts/edit':library.edit(body)
+                        elif route=='/api/texts/remove':library.remove(body.get('id'))
+                        elif route=='/api/texts/prepare':library.prepare(body.get('vocabulary'))
+                        elif route=='/api/texts/train':library.train(body.get('epochs'),body.get('hidden'))
+                        else:return self.respond(404,{'error':'Rota não encontrada.'})
+                        return self.respond(200,library.state())
                     if route=='/api/import':workspace.import_text(body.get('text'),body.get('format'),body.get('source'),body.get('prompt'))
                     elif route=='/api/example':workspace.example()
                     elif route=='/api/review':workspace.review(body.get('id'),body.get('prompt'),body.get('reply'),body.get('approve'))
@@ -86,6 +103,7 @@ def make_server(root=ROOT, port=7860):
             except (ValueError,OSError,KeyError,TypeError) as e:return self.respond(400,{'error':str(e)})
     server=ThreadingHTTPServer(('127.0.0.1',port),Handler)
     server.workspace=workspace
+    server.library=library
     return server
 
 def main():
@@ -98,7 +116,9 @@ def main():
     if not args.no_browser:threading.Timer(.4,lambda:webbrowser.open(url)).start()
     try:server.serve_forever()
     except KeyboardInterrupt:pass
-    finally:server.server_close()
+    finally:
+        with server.workspace.lock:server.library.close()
+        server.server_close()
     return 0
 
 if __name__=='__main__':sys.exit(main())

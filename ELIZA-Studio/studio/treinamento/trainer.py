@@ -14,9 +14,16 @@ def train(args):
     if not all((tr,va,te)): raise ValueError('All splits must be nonempty')
     for row in tr+va+te:
         if row.get('mode')!='normal' or row.get('reviewed') is not True or row.get('category')=='conhecimento': raise ValueError('Only reviewed everyday dialogue')
+    pretrained_meta=None
+    if args.pretrained:
+        from studio.treinamento.pretrain import load_metadata
+        pretrained_meta,pretrained_vocab=load_metadata(args.pretrained)
+        if args.hidden!=pretrained_meta['hidden']:raise ValueError('Use o mesmo --hidden do pré-treinamento.')
     if args.prepared:
         from studio.tokenizacao.prepared import load_prepared
         vocab=load_prepared(args.prepared,args.input,data)
+    elif args.pretrained:
+        vocab=pretrained_vocab
     else:
         vocab=ByteBPE.fit([r[field] for r in tr for field in ('prompt','reply')],size=512,min_count=3)
     words=vocab.words
@@ -31,7 +38,11 @@ def train(args):
             context=(emb*mask.unsqueeze(-1)).sum(dim=1)/mask.sum(dim=1,keepdim=True).clamp(min=1)
             features=torch.cat((emb,context.unsqueeze(1).expand_as(emb)),dim=-1)
             return self.out(self.drop(self.gru(self.drop(features))[0]))
-    model=Net(); opt=torch.optim.AdamW(model.parameters(),lr=.002)
+    model=Net()
+    if args.pretrained:
+        from studio.treinamento.pretrain import initialize
+        initialize(model,args.pretrained,pretrained_meta,vocab,args.hidden)
+    opt=torch.optim.AdamW(model.parameters(),lr=.002)
     def batch(rows,prompts=None):
         seq=[]; targets=[]
         for i,row in enumerate(rows):
@@ -96,5 +107,6 @@ def train(args):
     report['prompt_sensitivity_nll_delta']=report['shuffled_prompt_test']['nll']-report['selected_test']['nll']
     report['reference_v2']={'data_sha256':'1ea1a6c400f05738f1148078f922703cf0aabca7710e145781a6eb4881daef34','selected_test_nll':4.0466439214713805,'prompt_sensitivity_nll_delta':0.0031499507951156}
     report['same_data_as_v2']=report['data_sha256']==report['reference_v2']['data_sha256']
+    report['pretrained_sha256']=pretrained_meta['weights_sha256'] if pretrained_meta else None
     report['prepared_sha256']=digest(args.prepared) if args.prepared else None
     (args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps(report,ensure_ascii=False,indent=2))

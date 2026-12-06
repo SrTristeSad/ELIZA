@@ -6,7 +6,7 @@ async function api(path,body){
  const r=await fetch(path,{headers:{'X-Studio-Token':token,...(body!==undefined?{'Content-Type':'application/json'}:{})},...(body!==undefined?{method:'POST',body:JSON.stringify(body)}:{})});
  const d=await r.json();if(!r.ok)throw Error(d.error||'Falha no Studio.');return d;
 }
-function tab(name){for(const b of document.querySelectorAll('.tab')){b.classList.toggle('active',b.dataset.tab===name);b.setAttribute('aria-current',b.dataset.tab===name?'step':'false');}for(const p of document.querySelectorAll('main>section'))p.hidden=p.id!==name;}
+function tab(name){$('dialogue-metrics').hidden=name==='library';for(const b of document.querySelectorAll('.tab')){b.classList.toggle('active',b.dataset.tab===name);b.setAttribute('aria-current',b.dataset.tab===name?'step':'false');}for(const p of document.querySelectorAll('main>section'))p.hidden=p.id!==name;}
 for(const b of document.querySelectorAll('.tab'))b.onclick=()=>tab(b.dataset.tab);
 function elem(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function button(text,fn){const b=elem('button',text,'secondary');b.type='button';b.onclick=fn;return b;}
@@ -31,7 +31,7 @@ async function run(path,body,done,after){
  if(busy)return;busy=true;status('Processando…');document.body.setAttribute('aria-busy','true');
  try{const result=await api(path,body);await refresh();status(done,'ok');if(after)after(result);}catch(e){status(e.message,'error');}finally{busy=false;document.body.removeAttribute('aria-busy');}
 }
-function format(){const f=$('format').value;$('prompt-wrap').hidden=f!=='single';$('format-help').textContent={single:'O texto livre será a resposta de um par. Escreva a pergunta correspondente; máximo de 1.000 caracteres por resposta.',dialogue:'Use duas linhas por par: Usuário: ... e ELIZA: ... . Separe conversas independentes com uma linha em branco.',tsv:'Cada linha contém uma pergunta, TAB e a resposta.',json:'Lista de objetos com prompt e reply. Todos os pares importados precisam de revisão.',jsonl:'Um objeto JSON com prompt e reply por linha.'}[f];}
+function format(){const f=$('format').value;$('prompt-wrap').hidden=f!=='single';$('format-help').textContent={single:'Este formato é um par de diálogo. Escreva a pergunta correspondente; máximo de 1.000 caracteres por resposta.',dialogue:'Use duas linhas por par: Usuário: ... e ELIZA: ... . Separe conversas independentes com uma linha em branco.',tsv:'Cada linha contém uma pergunta, TAB e a resposta.',json:'Lista de objetos com prompt e reply. Todos os pares importados precisam de revisão.',jsonl:'Um objeto JSON com prompt e reply por linha.'}[f];}
 $('format').onchange=format;
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size>16*1024*1024){status('Arquivo acima de 16 MiB.','error');return;}try{$('text').value=await f.text();$('filename').textContent=f.name;const ext=f.name.split('.').pop().toLowerCase();if(['json','jsonl','tsv'].includes(ext))$('format').value=ext;else if(/^(usuário|usuario|pergunta|user)\s*:/i.test($('text').value.trim()))$('format').value='dialogue';else if($('text').value.includes('\t'))$('format').value='tsv';else $('format').value='single';format();}catch(e){status(e.message,'error');}};
 function clearInput(){$('text').value='';$('prompt').value='';$('file').value='';$('filename').textContent='TXT, TSV, JSON ou JSONL · até 16 MiB';}

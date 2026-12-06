@@ -93,6 +93,7 @@ jobs:
         run: |
           python -m studio.train train hybrid-output/split.json hybrid-output/model --prepared hybrid-output/prepared.json --epochs 1 --hidden 64
           python -m studio.train generate hybrid-output/model "Tudo bem?"
+          python -m studio.tests.text_training_smoke
   studio-browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
