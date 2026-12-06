@@ -13,7 +13,7 @@ async function main(){
   child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);
   let ready=false;for(let i=0;i<80;i++){try{if((await fetch(base+'/api/characters',{signal:AbortSignal.timeout(500)})).ok){ready=true;break;}}catch{}await sleep(100);}
   assert.ok(ready,'Server did not start: '+logs);
-  browser=await chromium.launch({headless:true});
+  browser=await chromium.launch({headless:true,channel:'chrome'});
   const page=await browser.newPage({viewport:{width:1280,height:800}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base);await page.locator('#send:not([disabled])').waitFor();await page.locator('#character-title').waitFor();
   const message=page.locator('#message');await message.fill('tudo bem?');await message.press('Enter');

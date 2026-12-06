@@ -23,3 +23,7 @@ V1 usa outro conjunto e tokenização; sua NLL não é diretamente comparável. 
 
 ## Limitações
 O chat ainda usa seleção/composição, não geração livre aprovada. Os geradores legados são mantidos por compatibilidade de ferramentas, isolados. A CI cobre regressões, não mede qualidade semântica universal. Sem mudanças em licença, infraestrutura remota ou conteúdo pessoal. Verifique a execução da CI antes de considerar esta versão validada.
+
+### Primeira execução da CI
+
+Run 47604587793: Linux 380/381 testes; falha de continuidade de livros (ficção científica ausente da lista explícita). Corrigida a lista de termos, sem reintroduzir o fallback indiscriminado. O job de navegador não chegou ao teste: Playwright 1.51.1 incompatível com Ubuntu 26.04 e npm apontou vulnerabilidade. Atualizado para 1.56.1 com Chrome pré-instalado no runner Ubuntu 24.04. A segunda execução deve confirmar as correções.

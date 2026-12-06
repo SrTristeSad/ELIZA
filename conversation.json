@@ -84,7 +84,13 @@
       "poesia",
       "literatura",
       "mangá",
-      "quadrinhos"
+      "quadrinhos",
+      "ficção científica",
+      "romance",
+      "fantasia",
+      "suspense",
+      "terror",
+      "biografia"
     ],
     "questions": [
       "Tem alguma obra de {term} que você recomenda?",
