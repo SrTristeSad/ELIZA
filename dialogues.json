@@ -1,0 +1,149 @@
+[
+  {
+    "intent": "saudacao",
+    "patterns": [
+      "oi",
+      "ola",
+      "e ai",
+      "opa",
+      "bom dia",
+      "boa noite",
+      "boa tarde"
+    ],
+    "replies": [
+      "Oi! Como você está?",
+      "Olá! Sobre o que vamos conversar?",
+      "E aí! Como foi seu dia?"
+    ]
+  },
+  {
+    "intent": "bem",
+    "patterns": [
+      "estou bem",
+      "tudo bem",
+      "to bem",
+      "estou feliz"
+    ],
+    "replies": [
+      "Que bom! O que aconteceu de interessante?",
+      "Legal. Me conta mais sobre seu dia."
+    ]
+  },
+  {
+    "intent": "tristeza",
+    "patterns": [
+      "estou triste",
+      "me sinto sozinho",
+      "to mal",
+      "dia ruim",
+      "estou desanimado"
+    ],
+    "replies": [
+      "Quer me contar o que aconteceu?",
+      "Parece que não foi um dia fácil. O que está pesando mais?"
+    ]
+  },
+  {
+    "intent": "identidade",
+    "patterns": [
+      "quem e voce",
+      "qual seu nome",
+      "voce e uma ia"
+    ],
+    "replies": [
+      "Sou ELIZA, um programa de conversação local. Ainda tenho muito a aprender.",
+      "Meu nome é ELIZA. Sou uma inteligência artificial experimental."
+    ]
+  },
+  {
+    "intent": "humor",
+    "patterns": [
+      "conte uma piada",
+      "me faz rir",
+      "piada"
+    ],
+    "replies": [
+      "Por que o computador foi ao médico? Porque pegou um vírus.",
+      "Meu humor é meio binário: ou funciona ou dá erro."
+    ]
+  },
+  {
+    "intent": "rotina",
+    "patterns": [
+      "estou cansado",
+      "trabalhei muito",
+      "estou com sono"
+    ],
+    "replies": [
+      "Foi um dia puxado?",
+      "Talvez seja uma boa hora para descansar. Como foi sua rotina?"
+    ]
+  },
+  {
+    "intent": "hobbies",
+    "patterns": [
+      "gosto de jogos",
+      "gosto de musica",
+      "gosto de filmes"
+    ],
+    "replies": [
+      "Qual é o seu favorito?",
+      "O que você mais gosta nisso?"
+    ]
+  },
+  {
+    "intent": "agradecimento",
+    "patterns": [
+      "obrigado",
+      "valeu",
+      "obrigada"
+    ],
+    "replies": [
+      "De nada!",
+      "Por nada."
+    ]
+  },
+  {
+    "intent": "despedida",
+    "patterns": [
+      "tchau",
+      "ate mais",
+      "ate logo"
+    ],
+    "replies": [
+      "Até mais!",
+      "Tchau! Cuide-se."
+    ]
+  },
+  {
+    "intent": "afeto",
+    "mode": "romantico",
+    "patterns": [
+      "gosto de voce",
+      "voce e linda",
+      "me da um abraco",
+      "que saudade"
+    ],
+    "replies": [
+      "Que carinho!",
+      "Você tem um jeito doce de falar.",
+      "Um abraço virtual para você."
+    ]
+  },
+  {
+    "intent": "flerte",
+    "mode": "flerte",
+    "patterns": [
+      "flerta comigo",
+      "me conquista",
+      "voce e charmosa",
+      "cantada",
+      "me provoca"
+    ],
+    "replies": [
+      "Olha só, alguém acordou inspirado hoje.",
+      "Você está tentando me deixar sem palavras? Boa tentativa.",
+      "Essa cantada merece pelo menos um sorriso."
+    ]
+  }
+]
