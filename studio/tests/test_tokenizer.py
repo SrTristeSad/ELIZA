@@ -1,5 +1,5 @@
 import unittest
-from tokenizer import ByteBPE, normalize
+from studio.tokenizacao.bpe import ByteBPE, normalize
 
 class TokenizerTests(unittest.TestCase):
     def setUp(self):

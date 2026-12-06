@@ -1,8 +1,11 @@
 import tempfile
 from pathlib import Path
 import unittest
-from pipeline import clean, split_rows, tokenize_split, sha, write_json
-from cloud_package import origin,prepare,verify
+from studio.limpeza.cleaner import clean
+from studio.divisao.splitter import split_rows
+from studio.tokenizacao.prepared import tokenize_split
+from studio.shared.io import sha, write_json
+from studio.exportacao.cloud_package import origin,prepare,verify
 
 class CloudPackageTests(unittest.TestCase):
     def test_prepare_verify_and_tamper(self):

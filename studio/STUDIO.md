@@ -7,10 +7,10 @@ A preparação de dados funciona separadamente do chat, sem PyTorch, NumPy, GPU,
 Use o terminal na raiz do projeto. Os comandos abaixo usam apenas exemplos autorais incluídos no projeto.
 
 ```bash
-node research/hybrid/prepare.js hybrid-output/seed.json
-python research/hybrid/pipeline.py clean hybrid-output/seed.json hybrid-output/clean
-python research/hybrid/pipeline.py split hybrid-output/clean/cleaned.json hybrid-output/split.json
-python research/hybrid/pipeline.py tokenize hybrid-output/split.json hybrid-output/prepared.json --vocab 512
+node studio/importacao/prepare.js hybrid-output/seed.json
+python -m studio.pipeline clean hybrid-output/seed.json hybrid-output/clean
+python -m studio.pipeline split hybrid-output/clean/cleaned.json hybrid-output/split.json
+python -m studio.pipeline tokenize hybrid-output/split.json hybrid-output/prepared.json --vocab 512
 ```
 
 - **Limpeza:** normalização Unicode NFC, espaços, validação dos campos, deduplicação, preservação de acentos, gírias, pontuação e maiúsculas. Links, marcação HTML, caracteres de controle invisíveis e possíveis dados pessoais são rejeitados, não reparados silenciosamente. Não é um filtro exaustivo de privacidade nem detector de idioma, licença ou qualidade semântica.
@@ -31,7 +31,7 @@ JSON (lista de objetos) ou JSONL (um objeto por linha):
 Também aceita TXT/TSV com pergunta e resposta separadas por TAB, uma por linha. Texto sem pares é recusado. Informe a origem e use arquivos UTF-8:
 
 ```bash
-python research/hybrid/pipeline.py clean meus-pares.tsv hybrid-output/importacao --source meu-corpus-autoral
+python -m studio.pipeline clean meus-pares.tsv hybrid-output/importacao --source meu-corpus-autoral
 ```
 
 Revise pending.json em editor, retire registros inadequados e marque os aprovados como reviewed:true. Para incorporar os aprovados da primeira rodada, reúna-os com os registros revisados em uma nova lista JSON e execute clean novamente, em outro diretório. Não envie corpus privado, dados pessoais ou arquivos sem direitos de uso para repositórios públicos.
@@ -43,7 +43,7 @@ A preparação não inicia o treinamento. Quando aprovar a base, instale as depe
 ```bash
 python -m pip install numpy==2.2.6
 python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-python research/hybrid/hybrid.py train hybrid-output/split.json hybrid-output/model --prepared hybrid-output/prepared.json --epochs 20 --hidden 256
+python -m studio.train train hybrid-output/split.json hybrid-output/model --prepared hybrid-output/prepared.json --epochs 20 --hidden 256
 ```
 
 O treinamento utiliza vocabulário e IDs pré-calculados, verifica o hash da divisão e a decodificação dos tokens; não reaprende o BPE. O parâmetro --prepared é opcional para compatibilidade com os experimentos anteriores. A inferência continua separada e o modelo não é ativado automaticamente no chat.

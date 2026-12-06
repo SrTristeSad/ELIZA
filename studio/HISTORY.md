@@ -15,7 +15,7 @@ A avaliação compara perda logarítmica por token em teste com Markov 0%, 35% e
 Baixe o artifact **eliza-hybrid-runtime** e extraia numa pasta, por exemplo `hybrid-output/model`. Instale Python 3.12 e NumPy: `python -m pip install numpy==2.2.6`.
 
 ```bash
-python research/hybrid/hybrid.py generate hybrid-output/model "Como foi seu dia?" --alpha 0.35
+python -m studio.train generate hybrid-output/model "Como foi seu dia?" --alpha 0.35
 ```
 
 Alpha 0 usa a GRU, 1 usa Markov, 0.35 combina as probabilidades (35% Markov). A execução não usa PyTorch nem Internet. Limita o prompt a 80 tokens e a resposta a 40; o vocabulário é de palavras, não subpalavras. Use somente pacotes produzidos pelo projeto. O hash detecta inconsistência entre pesos e manifesto, não autentica o autor. O modelo pode repetir, misturar frases ou produzir texto incoerente. O experimento não está ligado ao chat web e não modifica memória, dados nem modos existentes.
@@ -25,8 +25,8 @@ Alpha 0 usa a GRU, 1 usa Markov, 0.35 combina as probabilidades (35% Markov). A 
 ```bash
 python -m pip install numpy==2.2.6
 python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-node research/hybrid/prepare.js hybrid-output/split.json
-python research/hybrid/hybrid.py train hybrid-output/split.json hybrid-output/model --epochs 20
+node studio/importacao/prepare.js hybrid-output/split.json
+python -m studio.train train hybrid-output/split.json hybrid-output/model --epochs 20
 ```
 
 Use caminhos novos para não sobrescrever arquivos anteriores. O pacote deve passar por avaliação qualitativa e expansão de corpus antes de integrar automaticamente ao chat.

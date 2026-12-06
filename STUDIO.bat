@@ -3,9 +3,9 @@ setlocal
 cd /d "%~dp0"
 where py >nul 2>&1
 if errorlevel 1 (
-  echo Use Python 3.10 ou superior: python research/hybrid/pipeline.py --help
+  echo Use Python 3.10 ou superior: python -m studio.pipeline --help
   pause
   exit /b 1
 )
-py -3 research/hybrid/pipeline.py %*
+py -3 -m studio.pipeline %*
 exit /b %ERRORLEVEL%

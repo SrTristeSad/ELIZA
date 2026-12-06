@@ -5,10 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/prepare-studio.yml'
-      - 'research/hybrid/pipeline.py'
-      - 'research/hybrid/prepare.js'
-      - 'research/hybrid/tokenizer.py'
-      - 'research/hybrid/test_*.py'
+      - 'studio/**'
       - 'resources/corpus/**'
       - 'resources/chat/dialogues.json'
       - 'src/chat/corpus.js'
@@ -33,18 +30,18 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verificar pipeline
-        run: python -m unittest discover -s research/hybrid -p 'test_*.py' -v
+        run: python -m unittest discover -s studio/tests -p 'test_*.py' -v
       - name: Exportar corpus autoral
-        run: node research/hybrid/prepare.js hybrid-output/seed.json
+        run: node studio/importacao/prepare.js hybrid-output/seed.json
       - name: Limpar e validar
-        run: python research/hybrid/pipeline.py clean hybrid-output/seed.json hybrid-output/clean
+        run: python -m studio.pipeline clean hybrid-output/seed.json hybrid-output/clean
       - name: Dividir corpus
-        run: python research/hybrid/pipeline.py split hybrid-output/clean/cleaned.json hybrid-output/split.json
+        run: python -m studio.pipeline split hybrid-output/clean/cleaned.json hybrid-output/split.json
       - name: Tokenizar BPE
-        run: python research/hybrid/pipeline.py tokenize hybrid-output/split.json hybrid-output/prepared.json
+        run: python -m studio.pipeline tokenize hybrid-output/split.json hybrid-output/prepared.json
       - name: Organizar pacote e resumo
         run: |
-          python research/hybrid/cloud_package.py prepare hybrid-output "${GITHUB_SHA}" "${GITHUB_RUN_ID}"
+          python -m studio.exportacao.cloud_package prepare hybrid-output "${GITHUB_SHA}" "${GITHUB_RUN_ID}"
       - name: Publicar pacote preparado
         uses: actions/upload-artifact@v4
         with:

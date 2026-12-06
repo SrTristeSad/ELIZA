@@ -2,7 +2,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from pipeline import clean, split_rows, tokenize_split, load_prepared, write_json, sha, check_split, read_rows
+from studio.limpeza.cleaner import clean
+from studio.divisao.splitter import split_rows, check_split
+from studio.tokenizacao.prepared import tokenize_split, load_prepared
+from studio.shared.io import write_json, sha
+from studio.importacao.reader import read_rows
 
 def row(i,p,a,**kw):
     return dict(id=str(i),source='test',group=str(i),mode='normal',category='social',prompt=p,reply=a,reviewed=True,**kw)
@@ -36,7 +40,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(sum(map(len,data.values())),21)
     def test_train_only_bpe_and_roundtrip(self):
         data=split_rows(clean(self.fixture())[0])
-        from tokenizer import ByteBPE
+        from studio.tokenizacao.bpe import ByteBPE
         expected=ByteBPE.fit((r[f] for r in data['train'] for f in ('prompt','reply')),300,2)
         b=tokenize_split(data,'hash',300,2)
         self.assertEqual(b['merges'],expected.merges)

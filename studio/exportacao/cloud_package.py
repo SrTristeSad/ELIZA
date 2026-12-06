@@ -5,7 +5,8 @@ import os
 from pathlib import Path
 import re
 import shutil
-from pipeline import sha, read_json, write_json, load_prepared
+from studio.shared.io import sha, read_json, write_json
+from studio.tokenizacao.prepared import load_prepared
 
 FILES = ('cleaned.json', 'clean-report.json', 'split.json', 'prepared.json')
 

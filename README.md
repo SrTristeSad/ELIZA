@@ -42,8 +42,8 @@ ELIZA/
 │   └── research/
 ├── data/                    # Dados locais privados (não versionados)
 ├── research/
-│   ├── hybrid/              # Studio: GRU + Markov
 │   └── legacy/              # Modelos anteriores e laboratório
+├── studio/                  # Importação, limpeza, divisão, BPE, treino e exportação
 ├── tools/
 │   ├── corpus/              # Importação e revisão de corpus
 │   ├── training/            # Treinamento e avaliação de modelos
@@ -63,7 +63,7 @@ ELIZA/
 - `npm run corpus -- activate arquivo.json`: ativar corpus revisado.
 - `npm run dataset -- evaluate`: avaliar o modelo experimental.
 - `python tools/translation/translate_corpus.py --help`: tradução opcional. Dependências: `python -m pip install -r tools/translation/requirements-translation.txt`.
-- `python research/hybrid/hybrid.py --help`: Studio, com dependências descritas em [research/hybrid/README.md](research/hybrid/README.md).
+- `python -m studio.train --help`: Studio, com dependências descritas em [studio/README.md](studio/README.md).
 
 Para atualizar uma instalação antiga, extraia o ZIP em uma pasta nova e copie somente a pasta `data/` antiga, após backup. Não misture os arquivos de código da raiz antiga com os novos. Comandos de desenvolvimento antigos que apontavam para scripts na raiz passaram a usar os caminhos acima; `node server.js`, `npm start`, INICIAR.bat e VERIFICAR.bat continuam disponíveis.
 
@@ -71,7 +71,7 @@ Para atualizar uma instalação antiga, extraia o ZIP em uma pasta nova e copie 
 
 O [workflow de qualidade](https://github.com/SrTristeSad/ELIZA/actions/workflows/quality.yml) executa os testes reais do Node.js em Linux e Windows, testes de navegador Chromium e testes Python. O laboratório fica recolhido em Ferramentas de desenvolvimento; seus modelos são carregados sob demanda e nunca substituem respostas do chat. O formato de armazenamento anterior foi preservado.
 
-O [ELIZA Studio](research/hybrid/README.md) treina GRU e Markov em CPU no GitHub Actions, exporta pesos, avalia e salva checkpoints. Nenhum dos três modelos experimentais produziu qualidade suficiente para ativação automática. Treinamento manual em [Actions](https://github.com/SrTristeSad/ELIZA/actions/workflows/train-hybrid.yml). Veja [revisão técnica](docs/REVIEW-4.2.md) e [histórico anterior](docs/HISTORY-4.1.2.md).
+O [ELIZA Studio](studio/README.md) treina GRU e Markov em CPU no GitHub Actions, exporta pesos, avalia e salva checkpoints. Nenhum dos três modelos experimentais produziu qualidade suficiente para ativação automática. Treinamento manual em [Actions](https://github.com/SrTristeSad/ELIZA/actions/workflows/train-hybrid.yml). Veja [revisão técnica](docs/REVIEW-4.2.md) e [histórico anterior](docs/HISTORY-4.1.2.md).
 
 ## Limites conhecidos
 
@@ -79,7 +79,7 @@ A conversação aberta continua limitada. Não há busca online nem LLM externo;
 
 ## ELIZA Studio — preparação leve de dados
 
-A preparação de corpus agora é independente do treinamento. Veja [guia do Studio](research/hybrid/STUDIO.md) para limpeza, revisão, divisão, tokenização BPE e treinamento opcional. A preparação roda apenas com a biblioteca padrão do Python, não altera o chat e não acessa o histórico pessoal.
+A preparação de corpus agora é independente do treinamento. Veja [guia do Studio](studio/STUDIO.md) para limpeza, revisão, divisão, tokenização BPE e treinamento opcional. A preparação roda apenas com a biblioteca padrão do Python, não altera o chat e não acessa o histórico pessoal.
 
 ### GitHub Actions do Studio
 

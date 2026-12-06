@@ -42,11 +42,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m unittest discover -s research/hybrid -p "test_*.py" -v
+      - run: python -m unittest discover -s studio/tests -p "test_*.py" -v
       - name: Verify built-in dataset preparation without training
         run: |
-          node research/hybrid/prepare.js hybrid-output/seed.json
-          python research/hybrid/pipeline.py clean hybrid-output/seed.json hybrid-output/clean
-          python research/hybrid/pipeline.py split hybrid-output/clean/cleaned.json hybrid-output/split.json
-          python research/hybrid/pipeline.py tokenize hybrid-output/split.json hybrid-output/prepared.json
+          node studio/importacao/prepare.js hybrid-output/seed.json
+          python -m studio.pipeline clean hybrid-output/seed.json hybrid-output/clean
+          python -m studio.pipeline split hybrid-output/clean/cleaned.json hybrid-output/split.json
+          python -m studio.pipeline tokenize hybrid-output/split.json hybrid-output/prepared.json
       - run: python -m unittest discover -s tools/translation -p "test_*.py" -v
