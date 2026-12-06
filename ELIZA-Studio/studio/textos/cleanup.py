@@ -3,6 +3,7 @@ from collections import Counter
 import re
 import unicodedata
 from studio.limpeza.neural import discard_reason
+from studio.importacao.whatsapp import strip_export
 
 NOISE=re.compile(r'^(?:publicidade|advertisement|anúncio|anuncios|anúncios|continua após a publicidade|continue lendo|leia também|compartilhe (?:este|esta) (?:texto|artigo|receita)|inscreva-se na newsletter|aceitar todos os cookies|todos os direitos reservados)[.!:\s]*$',re.I)
 PAGE=re.compile(r'^(?:página|page)\s+\d+(?:\s+(?:de|of)\s+\d+)?$',re.I)
@@ -12,7 +13,8 @@ SEPARATOR=re.compile(r'^[\s*_=~#\-]{3,}$')
 
 def scrub(raw):
     if not isinstance(raw,str):raise ValueError('Texto inválido.')
-    counts=Counter()
+    raw,whatsapp_report=strip_export(raw)
+    counts=Counter(whatsapp_report)
     text=unicodedata.normalize('NFC',raw.replace('\r\n','\n').replace('\r','\n'))
     chars=[]
     for c in text:

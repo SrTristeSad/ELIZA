@@ -17,29 +17,105 @@ NUMBER=re.compile(r'(?<!\w)\+?\d[\d\s().-]{6,}\d(?!\w)')
 SYSTEM=re.compile(r'^(?:as mensagens e as chamadas|messages and calls|security code|o código de segurança|você bloqueou|you blocked|você desbloqueou|you unblocked|mensagens temporárias|disappearing messages)',re.I)
 STAMP_PREFIX=re.compile(r'^\[?\d{1,2}[/. -]\d{1,2}[/. -]\d{2,4}[,\s]')
 
-def timestamp(date,time):
+def normalized_export(raw):
+    return ''.join(c for c in raw if c in '\n\t\r' or unicodedata.category(c) not in ('Cf','Cc','Cs'))
+
+def header(line):
+    return ANDROID.match(line.strip()) or IOS.match(line.strip())
+
+def date_order(raw):
+    # AM/PM exports normally use month/day/year. Unambiguous dates take
+    # priority over locale inference. No date is retained in training text.
+    month_first=day_first=ampm=0
+    for line in raw.splitlines():
+        m=header(line)
+        if m:
+            date,time,_=m.groups()
+            a,b,_=map(int,re.split(r'[/. -]',date))
+            month_first+=b>12 and a<=12
+            day_first+=a>12 and b<=12
+            ampm+=bool(re.search(r'[AP]M$',time,re.I))
+    return 'mdy' if month_first>day_first or (month_first==day_first==0 and ampm) else 'dmy'
+
+def timestamp(date,time,order='dmy'):
     date=re.sub(r'[. -]','/',date)
-    time=time.strip().upper()
-    for d in ('%d/%m/%Y','%d/%m/%y'):
+    time=' '.join(time.upper().split())
+    time=re.sub(r'(?<=\d)([AP]M)$',r' \1',time)
+    formats=('%m/%d/%Y','%m/%d/%y') if order=='mdy' else ('%d/%m/%Y','%d/%m/%y')
+    for d in formats:
         for t in ('%H:%M','%H:%M:%S','%I:%M %p','%I:%M:%S %p'):
             try:return datetime.strptime(date+' '+time,d+' '+t)
             except ValueError:pass
     return None
 
+def body_parts(body):
+    # Split only the first sender delimiter, not punctuation inside a message.
+    author,sep,msg=body.partition(':')
+    if not sep or not author.strip() or len(author)>160 or SYSTEM.match(body):
+        return None
+    return author.strip(),msg.lstrip()
+
+def strip_export(raw):
+    """Strip metadata even if a WhatsApp export is pasted into free text.
+    Return input unchanged when there is no recognized header.
+    """
+    normalized=normalized_export(raw)
+    if not any(header(line) for line in normalized.splitlines()):
+        return raw,{}
+    messages=[];names=set();current=None;counts=Counter()
+    def flush():
+        nonlocal current
+        if current is not None:messages.append(current)
+        current=None
+    for line in normalized.splitlines():
+        m=header(line)
+        if m:
+            flush()
+            counts['cabecalhos_whatsapp_removidos']+=1
+            parts=body_parts(m[3])
+            if parts is None:
+                counts['mensagens_sistema_whatsapp']+=1
+                continue
+            author,msg=parts
+            names.add(author)
+            if MEDIA.fullmatch(msg.strip()) or SYSTEM.match(msg):
+                counts['midias_whatsapp_removidas']+=1
+                continue
+            current=msg
+        elif STAMP_PREFIX.match(line.strip()) or SYSTEM.match(line.strip()):
+            flush()
+            counts['linhas_whatsapp_ignoradas']+=1
+        elif current is not None:
+            current+='\n'+line
+    flush()
+    clean=[]
+    for msg in messages:
+        for name in sorted(names,key=len,reverse=True):
+            if len(name)>=2:
+                msg,n=re.subn(r'(?<!\w)'+re.escape(name)+r'(?!\w)','',msg,flags=re.I)
+                counts['nomes_whatsapp_removidos']+=n
+        msg='\n'.join(' '.join(line.split()) for line in msg.splitlines()).strip()
+        msg=re.sub(r' +([,.!?])',r'\1',msg)
+        msg=re.sub(r'[,;]\s*([.!?])',r'\1',msg)
+        if any(c.isalnum() for c in msg):clean.append(msg)
+    return '\n\n'.join(clean),dict(counts)
+
 def parse(raw):
-    raw=''.join(c for c in raw if c in '\n\t\r' or unicodedata.category(c) not in ('Cf','Cc','Cs'))
+    raw=normalized_export(raw)
+    order=date_order(raw)
     events=[];recognized=0
     for line in raw.splitlines():
         line=line.strip()
-        m=ANDROID.match(line) or IOS.match(line)
+        m=header(line)
         if m:
             recognized+=1
             date,time,body=m.groups()
-            author,sep,msg=body.partition(': ')
-            when=timestamp(date,time)
-            if not sep or not author or SYSTEM.match(body) or when is None:
+            parts=body_parts(body)
+            when=timestamp(date,time,order)
+            if parts is None or when is None:
                 events.append(None);continue
-            events.append([when,author.strip(),msg])
+            author,msg=parts
+            events.append([when,author,msg])
         elif STAMP_PREFIX.match(line) or SYSTEM.match(line):
             events.append(None)
         elif line and events and events[-1] is not None:

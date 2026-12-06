@@ -50,3 +50,24 @@ class CleanupWhatsAppTests(unittest.TestCase):
             self.assertEqual(w.state()['report']['whatsapp']['pares_extraidos'],1)
         with self.assertRaises(ValueError):import_pairs(raw,'Bruno','chat-002',False)
         with self.assertRaises(ValueError):import_pairs(raw+'[12/05/2025, 10:03:00] Carlos: Oi','Bruno','chat-002',True)
+
+    def test_whatsapp_free_text_header_and_multiline(self):
+        raw='[5/1/26, 3:46:23 PM] Pessoa A: O bilhete ficou azul.\n[5/1/26, 3:47:01 PM] Pessoa B: Que curioso: como aconteceu?\nEla contou mais detalhes.\n[5/1/26, 3:48:00 PM] Pessoa A: <Mídia oculta>'
+        text,report=clean_with_report(raw)
+        self.assertEqual(text,'O bilhete ficou azul.\n\nQue curioso: como aconteceu?\nEla contou mais detalhes.')
+        self.assertEqual(report['cabecalhos_whatsapp_removidos'],3)
+        self.assertNotIn('Pessoa A',text)
+        self.assertNotIn('3:46',text)
+
+    def test_american_date_and_no_space_after_colon(self):
+        raw='[5/31/26, 3:46:23 PM] Pessoa A:Como foi?\n[5/31/26, 3:47:01 PM] Pessoa B: Foi ótimo.'
+        rows,_=import_pairs(raw,'Pessoa B','chat-003',True)
+        self.assertEqual(rows[0]['prompt'],'Como foi?')
+        self.assertEqual(rows[0]['reply'],'Foi ótimo.')
+
+    def test_android_free_text_and_story_colon(self):
+        text,report=clean_with_report('31/05/2026 15:46 - Pessoa A: Vamos conversar.\n31/05/2026 15:47 - Pessoa B: Claro!')
+        self.assertEqual(text,'Vamos conversar.\n\nClaro!')
+        self.assertEqual(report['cabecalhos_whatsapp_removidos'],2)
+        text,_=clean_with_report('Maria: Hoje vou ao mercado.')
+        self.assertEqual(text,'Maria: Hoje vou ao mercado.')
