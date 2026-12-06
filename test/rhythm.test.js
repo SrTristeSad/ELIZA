@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const rhythm=require('../rhythm');
+const rhythm=require('../web/rhythm.js');
 const example={"reply":"Vamos explorar a ideia com calma. Qual é a primeira parte que você quer testar?","intent":"tecnologia","method":"pattern","topic":"tecnologia","mode":"normal","mood":"curiosa"};
 const session={"enabled":true,"alreadyShown":false,"visible":true,"busy":false,"draft":false,"dialog":false,"mode":"normal"};
 test("divide resposta casual em duas",()=>assert.ok((()=>rhythm.segments(example).length===2)()));

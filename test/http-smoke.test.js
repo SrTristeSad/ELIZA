@@ -27,9 +27,7 @@ test('servidor real: paginas, chat, memoria, isolamento e persistencia', {timeou
  let child,logs='';
  try{
   // Copy only shipped runtime files. Never copy or modify the user's data directory.
-  for(const entry of fs.readdirSync(root,{withFileTypes:true})){
-   if(entry.isFile()&&/\.(js|json|html)$/.test(entry.name))fs.copyFileSync(path.join(root,entry.name),path.join(tmp,entry.name));
-  }
+  require('../scripts/lib/runtime-fixture.cjs').copyRuntime(root,tmp);
   const port=await freePort(),base='http://127.0.0.1:'+port;
   async function boot(){
    logs='';child=spawn(process.execPath,['server.js'],{cwd:tmp,env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});

@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const social=require('../social-checkin');
+const social=require('../src/understanding/social-checkin.js');
 test("pergunta tudo bem",()=>assert.ok((()=>social.check("tudo bem?",{},"normal","equilibrada")?.intent==="estado_assistente")()));
 test("pergunta esta bem com espaço",()=>assert.ok((()=>social.check("esta bem ?",{},"normal","direta")?.reply.startsWith("Tudo"))()));
 test("abreviação vc ta bem",()=>assert.ok((()=>social.check("vc tá bem?",{},"normal","brincalhona")?.intent==="estado_assistente")()));

@@ -1,8 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const nn=require('../conditional-language');
-const data=require('../conditional-data.json');
-const models=require('../conditional-models.json');
+const nn=require('../research/legacy/conditional-language.js');
+const data=require('../resources/research/conditional-data.json');
+const models=require('../resources/research/conditional-models.json');
 const lab=nn.create(data,models);
 const samples=data.map((g,i)=>lab.generate({prompt:g.evaluation,mode:g.mode,adult:true,temperature:.7},nn.seeded(81+i)));
 test("treinamento reduz perda",()=>assert.ok((()=>Object.values(models).every(m=>m.training.after<m.training.before))()));

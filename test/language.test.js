@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {tokenize,detokenize,makeLanguage}=require('../language');
-const corpus=require('../language-corpus.json');
+const {tokenize,detokenize,makeLanguage}=require('../research/legacy/language.js');
+const corpus=require('../resources/research/language-corpus.json');
 const lab=makeLanguage(corpus);
 function seeded(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 const examples=lab.available('flerte',true).map(({topic})=>lab.generate({topic,mode:'flerte',adult:true},seeded(42)));

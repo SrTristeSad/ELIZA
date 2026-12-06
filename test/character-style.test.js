@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const style=require('../character-style');
-const {makeCharacters}=require('../characters');
+const style=require('../src/characters/character-style.js');
+const {makeCharacters}=require('../src/characters/characters.js');
 let serial=0;const api=makeCharacters(()=>`id-${++serial}`);
 const newStyle={"interests":["musica","arte"],"expression":"Salve!","humor":2,"affection":2,"flirt":2,"repertoire":[{"mode":"normal","intent":"tecnologia","reply":"Vamos desmontar essa ideia e testar cada parte."}]};
 const input={"name":"Luz","description":"Curiosa.","greeting":"Olá!","profile":"brincalhona","style":{"interests":["musica","arte"],"expression":"Salve!","humor":2,"affection":2,"flirt":2,"repertoire":[{"mode":"normal","intent":"tecnologia","reply":"Vamos desmontar essa ideia e testar cada parte."}]}};

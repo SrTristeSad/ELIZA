@@ -1,0 +1,15 @@
+'use strict';
+const {DATA,RESOURCES}=require('../../src/paths');
+const fs=require('node:fs'),path=require('node:path');
+const {canonical}=require('../../src/shared/text.js');
+const {makeNeural}=require('../../src/understanding/neural.js');
+const dialogues=require('../../resources/chat/dialogues.json'),lexicon=require('../../resources/understanding/lexicon.json');
+const {corpus,validation,followupValidation=[]}=require('../../resources/understanding/neural-data.json');
+const neural=makeNeural(canonical,lexicon),model=neural.train(dialogues,corpus);
+const classifier=neural.classifier(model);
+const rows=validation.map(([expected,text])=>({expected,text,predicted:classifier.predict(text)?.label||'desconhecido'}));
+console.table(rows);
+console.log('Acertos: '+rows.filter(r=>r.expected===r.predicted).length+'/'+rows.length);
+const followup=followupValidation.map(([expected,text])=>({expected,text,predicted:classifier.predict(text)?.label||'desconhecido'}));
+console.table(followup);console.log('Acertos na avaliação adicional: '+followup.filter(r=>r.expected===r.predicted).length+'/'+followup.length);
+if(process.argv.includes('--write'))fs.writeFileSync(path.join(RESOURCES,'understanding/neural-model.json'),JSON.stringify(model)+'\n');

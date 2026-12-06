@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const appearance=require('../character-appearance');
-const {makeCharacters}=require('../characters');
+const appearance=require('../src/characters/character-appearance.js');
+const {makeCharacters}=require('../src/characters/characters.js');
 let serial=0;const api=makeCharacters(()=>`id-${++serial}`);
 const input={"name":"Luz","description":"Curiosa.","greeting":"Oi!","profile":"direta","appearance":{"theme":"light","accent":"verde","symbol":"star"}};
 const setup=()=>{const db=api.migrate({facts:{name:"Alex"},history:[{message:"oi",reply:"Oi"}]});const c=api.create(db,input);return {db,c,card:api.get(db,c.id)};};

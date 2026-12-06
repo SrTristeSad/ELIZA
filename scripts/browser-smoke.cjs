@@ -7,7 +7,7 @@ async function main(){
  const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'eliza-browser-'));
  let child,browser,logs='';
  try{
-  for(const e of fs.readdirSync(root,{withFileTypes:true}))if(e.isFile()&&/\.(js|json|html)$/.test(e.name))fs.copyFileSync(path.join(root,e.name),path.join(tmp,e.name));
+  require('../scripts/lib/runtime-fixture.cjs').copyRuntime(root,tmp);
   const socket=net.createServer();await new Promise((r,j)=>{socket.once('error',j);socket.listen(0,'127.0.0.1',r);});const port=socket.address().port;await new Promise(r=>socket.close(r));
   const base='http://127.0.0.1:'+port;child=spawn(process.execPath,['server.js'],{cwd:tmp,env:{...process.env,PORT:String(port)},stdio:['ignore','pipe','pipe']});
   child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);

@@ -1,12 +1,12 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const ds=require('../dataset');
-const nn=require('../conditional-language');
-const baseData=require('../conditional-data.json');
-const extra=require('../dataset-extra.json');
-const holdout=require('../dataset-evaluation.json');
+const ds=require('../research/legacy/dataset.js');
+const nn=require('../research/legacy/conditional-language.js');
+const baseData=require('../resources/research/conditional-data.json');
+const extra=require('../resources/research/dataset-extra.json');
+const holdout=require('../resources/research/dataset-evaluation.json');
 const merged=ds.merge(baseData,extra);
-const models=require('../dataset-expanded-models.json');
+const models=require('../resources/research/dataset-expanded-models.json');
 const lab=nn.create(merged.groups,models),report=ds.evaluate(lab,merged.groups,holdout),sample=extra[0];
 test("expansão preserva grupos anteriores",()=>assert.ok((()=>merged.groups.length===20&&merged.stats.prompts===110)()));
 test("pares calculados sem inflar frases",()=>assert.ok((()=>merged.stats.pairs===270)()));

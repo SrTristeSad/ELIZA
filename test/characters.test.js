@@ -1,8 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {makeCharacters}=require('../characters');
-const {makeLearning}=require('../learning');
-const {canonical}=require('../text');
+const {makeCharacters}=require('../src/characters/characters.js');
+const {makeLearning}=require('../src/memory/learning.js');
+const {canonical}=require('../src/shared/text.js');
 const learn=makeLearning(canonical);
 let serial=0;const api=makeCharacters(()=>`c-${++serial}`);
 const input={"name":"Luz","description":"Uma personagem curiosa.","greeting":"Oi! Vamos conversar?","profile":"brincalhona"};

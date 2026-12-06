@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {respond,learning:learn,composer:comp,emotion,grammar}=require('../engine');
+const {respond,learning:learn,composer:comp,emotion,grammar}=require('../src/chat/engine.js');
 test("saudação acentuada",()=>assert.ok((()=>respond("Olá!",{}).intent==="saudacao")()));
 test("abreviação",()=>assert.ok((()=>respond("vc é uma ia?",{}).intent==="identidade")()));
 test("nome",()=>assert.ok((()=>{const s={};respond("Me chamo Alex",s);return respond("qual meu nome?",s).reply.includes("Alex")})()));

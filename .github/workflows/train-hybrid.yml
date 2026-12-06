@@ -33,13 +33,13 @@ jobs:
           python -m pip install numpy==2.2.6
           python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
       - name: Test byte BPE tokenizer
-        run: python -m unittest discover -s hybrid -p 'test_*.py' -v
+        run: python -m unittest discover -s research/hybrid -p 'test_*.py' -v
       - name: Prepare reviewed everyday dialogues
-        run: node hybrid/prepare.js hybrid-output/split.json
+        run: node research/hybrid/prepare.js hybrid-output/split.json
       - name: Train GRU and Markov
-        run: python hybrid/hybrid.py train hybrid-output/split.json hybrid-output/model --epochs "$EPOCHS" --hidden 256
+        run: python research/hybrid/hybrid.py train hybrid-output/split.json hybrid-output/model --epochs "$EPOCHS" --hidden 256
       - name: Smoke test exported weights
-        run: python hybrid/hybrid.py generate hybrid-output/model "Como foi seu dia?"
+        run: python research/hybrid/hybrid.py generate hybrid-output/model "Como foi seu dia?"
       - name: Upload runtime candidate
         uses: actions/upload-artifact@v4
         with:

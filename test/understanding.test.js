@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const understanding=require('../understanding');
-const memory=require('../long-memory');
+const understanding=require('../src/understanding/understanding.js');
+const memory=require('../src/memory/long-memory.js');
 test("abreviação saudação",()=>assert.ok((()=>understanding.correction('eae','normal')?.dialogue.intent==='saudacao')()));
 test("agradecimento informal",()=>assert.ok((()=>understanding.correction('vlw','normal')?.dialogue.intent==='agradecimento')()));
 test("erro em assunto",()=>assert.ok((()=>understanding.correction('vamos falar de muscia','normal')?.dialogue.intent==='musica')()));

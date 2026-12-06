@@ -1,8 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const nn=require('../neural-language');
-const corpus=require('../language-corpus.json');
-const models=require('../neural-language-models.json');
+const nn=require('../research/legacy/neural-language.js');
+const corpus=require('../resources/research/language-corpus.json');
+const models=require('../resources/research/neural-language-models.json');
 const lab=nn.create(corpus,models);
 const samples=lab.available('flerte',true).map((topic,i)=>lab.generate({topic,mode:'flerte',adult:true},nn.seeded(42+i)));
 test("embeddings treinados e dimensões",()=>assert.ok((()=>Object.values(models).every(m=>m.emb.length===m.vocab.length&&m.emb.every(v=>v.length===8)&&m.wh.length===24&&m.wo.length===24))()));

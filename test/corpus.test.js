@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const api=require('../corpus');
-const data=api.validate(require('../corpus-original.json'));
+const api=require('../src/chat/corpus.js');
+const data=api.validate(require('../resources/corpus/corpus-original.json'));
 const index=api.create(data);
 const fixtures=[{"prompt":"Hoje o dia passou voando","mode":"normal","expected":"dia"},{"prompt":"Meu cérebro está em modo economia de energia","mode":"normal","expected":"humor"},{"prompt":"Hoje o dia passou voando mesmo","mode":"normal","expected":"dia"},{"prompt":"A geladeira só tem vento mesmo","mode":"normal","expected":"humor"},{"prompt":"Me manda uma cantada sobre café","mode":"flerte","adult":true,"expected":null},{"prompt":"Faz uma cantada sobre café","mode":"flerte","adult":true,"expected":"cantada"},{"prompt":"Faz uma cantada sobre café","mode":"normal","expected":null},{"prompt":"Faz uma cantada sobre café","mode":"flerte","adult":false,"expected":null},{"prompt":"Quero ouvir uma frase doce","mode":"romantico","expected":"carinho"},{"prompt":"Não quero ouvir uma frase doce","mode":"romantico","expected":null},{"prompt":"Por que o gelo flutua na água?","mode":"normal","expected":"conhecimento"},{"prompt":"Por que o gelo flutua na cerveja?","mode":"normal","expected":null},{"prompt":"Preciso trocar o disco rígido","mode":"normal","expected":null},{"prompt":"O que é uma API de banco?","mode":"normal","expected":null},{"prompt":"Hoje aconteceu tanta coisa ao mesmo tempo","mode":"normal","expected":"dia"},{"prompt":"Minha paciência saiu de férias","mode":"normal","expected":"humor"}];
 const report=fixtures.map(f=>({...f,predicted:index.find(f.prompt,f.mode,f.adult)?.category||null}));

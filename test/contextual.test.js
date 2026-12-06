@@ -1,10 +1,10 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {canonical}=require('../text');
-const network=require('../context-network');
-const model=require('../context-model.json');
-const {topics:config,commands}=require('../context-data.json');
-const lab=require('../contextual').makeContextual(canonical,config,require('../composition.json'),commands,network,model);
+const {canonical}=require('../src/shared/text.js');
+const network=require('../research/legacy/context-network.js');
+const model=require('../resources/research/context-model.json');
+const {topics:config,commands}=require('../resources/research/context-data.json');
+const lab=require('../research/legacy/contextual.js').makeContextual(canonical,config,require('../resources/chat/composition.json'),commands,network,model);
 const exampleState=(topic,message,reply,mode="normal",preferences=[],profile="equilibrada")=>({context:{topic,mode,ttl:3},profile,facts:{preferences},history:[{message,reply,intent:topic,topic,mode}]});
 test("treino reduz perda",()=>assert.ok((()=>model.training.after<model.training.before)()));
 test("classificacao treino",()=>assert.ok((()=>model.training.accuracy>.95)()));

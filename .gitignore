@@ -1,12 +1,9 @@
-data/local.json*
+# Private local data, including future files and backups.
+data/*
+!data/README.md
 node_modules/
-
-data/conditional-local.json*
-
-data/corpus-*.json*
-
-data/translation-model/
 .venv-translation/
+.venv/
 __pycache__/
-
+*.pyc
 hybrid-output/

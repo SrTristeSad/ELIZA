@@ -17,17 +17,17 @@ echo === Testes Node.js, incluindo servidor real isolado ===
 node --test
 if errorlevel 1 goto fail
 echo === Estatisticas do corpus ===
-node corpus-cli.js stats
+node tools/corpus/corpus-cli.js stats
 if errorlevel 1 goto fail
 where py >nul 2>&1
 if not errorlevel 1 (
-  py -3 -m unittest -v test_translate_corpus
+  py -3 -m unittest discover -s tools/translation -p "test_*.py" -v
   if errorlevel 1 goto fail
   goto done
 )
 where python >nul 2>&1
 if not errorlevel 1 (
-  python -m unittest -v test_translate_corpus
+  python -m unittest discover -s tools/translation -p "test_*.py" -v
   if errorlevel 1 goto fail
   goto done
 )

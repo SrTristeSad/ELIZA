@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const memory=require('../long-memory');
+const memory=require('../src/memory/long-memory.js');
 const turn={"id":"id-1","message":"Estou criando um jogo de aventura","reply":"Qual é a ideia principal?","mode":"normal","topic":"jogos","intent":"jogos","method":"pattern","time":"2025-01-01T12:00:00Z"};
 const event={"key":"aprendi python","value":"Aprendi Python","mode":"normal","recordedAt":"2025-01-02T12:00:00Z"};
 const setup=()=>{const state={events:[{...event}],topicMemory:{normal:{jogos:{count:2,lastAt:turn.time}}}};memory.saveTurn(state,turn,'normal',false);return state;};

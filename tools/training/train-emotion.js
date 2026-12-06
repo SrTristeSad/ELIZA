@@ -1,0 +1,12 @@
+'use strict';
+const {DATA,RESOURCES}=require('../../src/paths');
+const fs=require('node:fs'),path=require('node:path');
+const {canonical}=require('../../src/shared/text.js');
+const {makeNeural}=require('../../src/understanding/neural.js');
+const {makeEmotion}=require('../../src/understanding/emotion.js');
+const config=require('../../resources/understanding/emotion-config.json'),data=require('../../resources/understanding/emotion-data.json');
+const neural=makeNeural(canonical,config.lexicon),model=neural.train([],data.corpus,{hidden:16,epochs:150,seed:62,rate:0.035});
+const emotion=makeEmotion(canonical,config,neural,model);
+const rows=data.validation.map(([expected,text])=>({expected,text,predicted:emotion.detect(text)?.label||'desconhecido'}));
+console.table(rows);console.log('Acertos: '+rows.filter(r=>r.expected===r.predicted).length+'/'+rows.length);
+if(process.argv.includes('--write'))fs.writeFileSync(path.join(RESOURCES,'understanding/emotion-model.json'),JSON.stringify(model)+'\n');
