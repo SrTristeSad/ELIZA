@@ -39,7 +39,7 @@ function matchIntent(input,mode,raw){
  return dialogue?{dialogue,method:'neural',confidence:prediction.score}:null;
 }
 
-function respond(message,state,mode='normal',adult=false,profile){
+function respond(message,state,mode='normal',adult=false,profile,corpus){
  const input=canonical(message);
  if(!input)throw new Error('Mensagem vazia');
  if(!['normal','romantico','flerte'].includes(mode)||(mode==='flerte'&&adult!==true))mode='normal';
@@ -119,6 +119,10 @@ function respond(message,state,mode='normal',adult=false,profile){
  if(!reply&&ctx.topic){const ref=understanding.reference(raw,ctx,mode);if(ref){reply=ref.reply;intent='continuidade';linguistic='context-reference';ctx.ttl=3;}}
  if(!reply&&ctx.topic){const followup=conversation.followup(raw,ctx);if(followup){reply=followup;intent='continuidade';}}
  if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&/^(me conta mais|conte mais|fala mais|e depois|continua falando|vamos continuar)$/.test(input)){reply=choose(topics[ctx.topic],state.history);intent='continuidade';}
+ if(!reply&&corpus){
+  const hit=corpus.find(raw,mode,adult,state.history.slice(-5).map(t=>t.reply));
+  if(hit){reply=hit.reply;intent='corpus_dialogo';linguistic=hit.method;extra={source:hit.source,corpusId:hit.id};ctx.topic=null;ctx.ttl=0;ctx.usedFollowups=[];}
+ }
  if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&!raw.includes('?')&&input.split(' ').length<=8&&!/\b(nao|nunca|nem)\b/.test(input)){
   reply=choose(topics[ctx.topic],state.history);intent='continuidade';
  }

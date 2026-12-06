@@ -1,0 +1,49 @@
+[
+  {
+    "id": "eliza-original-4",
+    "license": "original",
+    "url": "",
+    "status": "included",
+    "language": "pt-BR",
+    "description": "Exemplos autorais sintéticos preparados para ELIZA 4.0; não são diálogos reais."
+  },
+  {
+    "id": "oasst1",
+    "license": "Apache-2.0",
+    "url": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+    "download": "https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/main/2023-04-12_oasst_ready.messages.jsonl.gz",
+    "status": "candidate",
+    "language": "multilingual; pt-BR 2969 mensagens no corpus completo",
+    "description": "Mensagens humanas em árvores; export ready possui subconjunto. Revisão de conteúdo e direitos antes de ativar."
+  },
+  {
+    "id": "bst",
+    "license": "CC-BY-4.0",
+    "url": "https://github.com/facebookresearch/ParlAI/blob/main/parlai/tasks/blended_skill_talk/README.md",
+    "status": "candidate",
+    "language": "en",
+    "description": "Cerca de 7 mil conversas; requer tradução e revisão, atribuição e indicação das alterações."
+  },
+  {
+    "id": "dailydialog",
+    "license": "CC-BY-NC-SA-4.0",
+    "url": "https://huggingface.co/datasets/314lg/dailydialog",
+    "status": "excluded",
+    "description": "Não importar para distribuição comercial sem licença apropriada."
+  },
+  {
+    "id": "coral-brasil",
+    "license": "unverified",
+    "url": "https://www.c-oral-brasil.org/",
+    "status": "pending",
+    "language": "pt-BR",
+    "description": "Fala espontânea; acesso gratuito não estabelece autorização para reutilização comercial."
+  },
+  {
+    "id": "local-authorized",
+    "license": "user-authorized",
+    "url": "",
+    "status": "candidate",
+    "description": "Somente material próprio ou licenciado, com revisão e autorização explícitas."
+  }
+]

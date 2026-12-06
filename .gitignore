@@ -2,3 +2,5 @@ data/local.json*
 node_modules/
 
 data/conditional-local.json*
+
+data/corpus-*.json*

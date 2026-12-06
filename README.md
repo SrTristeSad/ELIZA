@@ -176,3 +176,18 @@ O módulo `understanding.js` usa um dicionário explícito de abreviações, gí
 ## Roadmap 4.0 — dados conversacionais
 
 Prioridade solicitada pelo criador: pesquisar datasets de diálogos em português e, quando útil, em outros idiomas, com conversação cotidiana, humor, amizade, romance e flerte entre adultos. Priorizar conversas naturais e variadas, não apenas frases combinatórias. Antes de incorporar dados, conferir licença, origem, autorização e privacidade, separar categorias/modos, deduplicar e remover dados pessoais, preparar conjuntos separados de treino, validação e teste, e medir qualidade e desempenho em hardware modesto. Começar por fontes abertas e autorizadas, conteúdo não explícito e exemplos autorais revisados. Não importar chats privados, nem conteúdo de origem duvidosa. A busca e a importação de datasets externos ainda não foram feitas nesta versão.
+
+## Motor 4.0 — corpus de diálogos e importação revisada
+
+A ELIZA 4.0 inclui 100 pares autorais sintéticos de mensagens e respostas: 60 normais, 20 românticos, 20 de flerte leve. Não são conversas reais nem dados baixados. O banco separado `corpus-original.json` mantém pares individuais (sem produto cartesiano). O índice local utiliza correspondência exata e, apenas no modo normal não factual, associação lexical conservadora; o motor consulta o banco quando regras, memória, conhecimento, aprendizado, gramática, emoções e continuidades específicas não responderem. O banco não treina pesos neurais. O modo flerte exige confirmação e correspondência exata. Perguntas factuais do banco só são recuperadas por correspondência exata. O texto dos dados externos precisa de revisão humana.
+
+### Fontes pesquisadas
+
+- OpenAssistant OASST1 — Apache-2.0, https://huggingface.co/datasets/OpenAssistant/oasst1 — 2.969 mensagens pt-BR no corpus completo, não necessariamente na exportação ready. Candidato a importação; manter avisos de licença e atribuição.
+- Blended Skill Talk — CC BY 4.0, https://github.com/facebookresearch/ParlAI/blob/main/parlai/tasks/blended_skill_talk/README.md — aproximadamente 7 mil diálogos em inglês; tradução e revisão pendentes, atribuir autores e indicar alterações.
+- DailyDialog — CC BY-NC-SA 4.0, https://huggingface.co/datasets/314lg/dailydialog — excluído do fluxo comercial.
+- C-ORAL-BRASIL — https://www.c-oral-brasil.org/ — acesso público, permissões de reutilização ainda a confirmar.
+
+### Importação local
+
+`node corpus-cli.js sources` lista fontes. Para obter candidatos OASST1, baixe manualmente o arquivo `2023-04-12_oasst_ready.messages.jsonl.gz` da fonte oficial e execute `node corpus-cli.js import-oasst caminho/do/arquivo.gz`. O importador usa JSONL (gzip opcional), filtra pt, pares pai prompter → assistant e rank 0 quando informado; salva em `data/corpus-candidates-oasst1.json`. Não baixa, traduz ou ativa dados automaticamente. Revise cada par, direitos, privacidade, qualidade e conteúdo; descarte os inadequados, marque `reviewed:true` nos aprovados e salve outro arquivo. `node corpus-cli.js activate arquivo-revisado.json` valida e instala um corpus complementar (reinicie o servidor). `node corpus-cli.js stats` mostra os totais. `node corpus-cli.js split arquivo-revisado.json` cria os conjuntos train/validation/test agrupando conversas e mensagens normalizadas iguais; isso não realiza treinamento. Os arquivos locais são ignorados pelo Git. Limite de 10.000 pares incluindo a base original. A detecção de possíveis dados pessoais é parcial, não garante anonimização ou adequação. Nenhum histórico pessoal entra no corpus. Não usar conteúdo sexual explícito ou dados privados. A importação externa real e a medição em hardware real continuam pendentes.

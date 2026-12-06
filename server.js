@@ -1,6 +1,9 @@
 'use strict';
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
 const {respond,learning,normalize}=require('./engine');
+const corpusAPI=require('./corpus');
+const corpusLocal=path.join(__dirname,'data','corpus-reviewed.json');
+const corpus=corpusAPI.create([...require('./corpus-original.json'),...(fs.existsSync(corpusLocal)?JSON.parse(fs.readFileSync(corpusLocal,'utf8')):[])]);
 const {makeLanguage}=require('./language');
 const language=makeLanguage(require('./language-corpus.json'));
 const neuralLanguage=require('./neural-language').create(require('./language-corpus.json'),require('./neural-language-models.json'));
@@ -85,7 +88,7 @@ const server=http.createServer(async(req,res)=>{
       if(req.url==='/api/reset'){const next=clone();characters.reset(next,selected.id);commit(next);return json(200,{ok:true});}
       if(typeof data.message!=='string'||!normalize(data.message)||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
       const next=clone(),card=characters.get(next,selected.id),state=card.state;const snapshot=contextual.capture(state,data);
-      const result=characterStyle.apply(card,characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile),state,data),state,snapshot)),data);const last=state.history.at(-1);if(last)Object.assign(last,{id:randomUUID(),mood:result.mood,method:result.method,composed:result.composed});const archived=last?longMemory.autoSave(state,last,data):null;commit(next);return json(200,{...result,turnId:last?.id,archived});
+      const result=characterStyle.apply(card,characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile,corpus),state,data),state,snapshot)),data);const last=state.history.at(-1);if(last)Object.assign(last,{id:randomUUID(),mood:result.mood,method:result.method,composed:result.composed});const archived=last?longMemory.autoSave(state,last,data):null;commit(next);return json(200,{...result,turnId:last?.id,archived});
     }
     json(404,{error:'Não encontrado'});
   }catch(err){json(500,{error:'Não foi possível concluir a operação.'});}
