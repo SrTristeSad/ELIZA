@@ -1,0 +1,235 @@
+{
+  "corpus": {
+    "musica": [
+      "quero conhecer bandas e artistas",
+      "adoro ouvir discos de vinil",
+      "ando escutando álbuns e melodias",
+      "vamos conversar sobre ritmos musicais",
+      "quero descobrir novas bandas"
+    ],
+    "filmes": [
+      "assisti a um longa metragem ontem",
+      "adoro histórias no cinema",
+      "quero conversar sobre diretores de filmes",
+      "vi um filme de suspense",
+      "estou procurando um filme para assistir"
+    ],
+    "jogos": [
+      "quero conversar sobre consoles e jogos",
+      "estou zerando um jogo de aventura",
+      "gosto de partidas no videogame",
+      "quero conversar sobre jogos eletrônicos",
+      "joguei no console ontem"
+    ],
+    "tecnologia": [
+      "estou desenvolvendo software",
+      "escrevendo código para um aplicativo",
+      "quero construir um programa de computador",
+      "ando criando sistemas em javascript",
+      "estou implementando um site"
+    ],
+    "arte": [
+      "estou criando uma ilustração",
+      "quero pintar uma tela",
+      "ando praticando desenho artístico",
+      "estou desenhando personagens",
+      "quero conversar sobre técnicas de pintura"
+    ],
+    "viagem": [
+      "quero explorar destinos turísticos",
+      "planejo conhecer outras cidades",
+      "estou preparando uma viagem de férias",
+      "quero visitar um lugar diferente",
+      "estou organizando um roteiro de viagem"
+    ],
+    "trabalho": [
+      "estou no escritório trabalhando",
+      "tive uma reunião no emprego",
+      "meu expediente está corrido",
+      "estou ocupado com tarefas do trabalho",
+      "fui ao escritório trabalhar"
+    ],
+    "estudos": [
+      "estou revisando matérias da escola",
+      "tenho que estudar para uma avaliação",
+      "estou preparando uma apresentação da faculdade",
+      "estou lendo material da aula",
+      "quero aprender uma matéria da escola"
+    ],
+    "livros": [
+      "estou lendo um romance literário",
+      "comecei a ler um novo livro",
+      "quero conversar sobre literatura",
+      "ando lendo capítulos de um livro",
+      "estou procurando livros para leitura"
+    ],
+    "animais": [
+      "meu cachorro é brincalhão",
+      "cuido de animais de estimação",
+      "adotei um gatinho",
+      "quero conversar sobre pets e animais",
+      "meu gato está dormindo"
+    ],
+    "esporte": [
+      "estou praticando exercícios esportivos",
+      "fui jogar futebol na quadra",
+      "estou treinando para uma corrida",
+      "acompanho partidas de futebol",
+      "pratico natação na piscina"
+    ],
+    "planos": [
+      "estou planejando um projeto pessoal",
+      "quero organizar as etapas de um projeto",
+      "estou pensando em uma nova ideia",
+      "quero tirar um projeto do papel",
+      "estou definindo metas para um projeto"
+    ],
+    "clima": [
+      "hoje o tempo está muito quente",
+      "o céu está nublado e chuvoso",
+      "o dia está frio e ventando",
+      "está fazendo calor na minha cidade",
+      "a chuva começou de manhã"
+    ],
+    "curiosidade": [
+      "me conte um fato curioso",
+      "quero descobrir um fato interessante",
+      "conte uma curiosidade científica",
+      "me diga um fato surpreendente",
+      "quero ouvir uma curiosidade"
+    ],
+    "desconhecido": [
+      "qual é a capital da Islândia",
+      "flerta comigo",
+      "quero uma cantada",
+      "queria uma cantada",
+      "me provoca",
+      "manda um beijo",
+      "qual meu nome",
+      "não quero conversar",
+      "me chamo Ana",
+      "xyz",
+      "rock",
+      "constructor",
+      "ficção científica",
+      "qual o preço do computador",
+      "qual a previsão do tempo",
+      "quanto custa uma viagem",
+      "qual é o resultado da partida",
+      "gosto de jazz",
+      "esqueça jazz",
+      "não estou bem",
+      "estou feliz",
+      "estou cansado",
+      "me sinto triste",
+      "estou nervoso",
+      "estou irritado",
+      "obrigado",
+      "tchau",
+      "oi",
+      "quem é você",
+      "qual a fórmula da água",
+      "não gosto de filmes",
+      "gostaria de dialogar sobre cinema e canções",
+      "oi tudo bem",
+      "meu nome é Pedro",
+      "estou com fome",
+      "me sinto sozinho",
+      "queria conversar",
+      "estou em casa",
+      "qual é o sentido da vida",
+      "qual o horário da reunião",
+      "o que é javascript",
+      "como configurar linux",
+      "qual o nome do artista",
+      "quanto tempo demora a viagem",
+      "qual a idade do meu gato",
+      "qual o preço do livro",
+      "qual o placar do jogo",
+      "estou com dor",
+      "preciso de ajuda"
+    ]
+  },
+  "validation": [
+    [
+      "musica",
+      "ando ouvindo discos de várias bandas"
+    ],
+    [
+      "filmes",
+      "vi um longa de suspense no cinema"
+    ],
+    [
+      "jogos",
+      "passei a tarde jogando no console"
+    ],
+    [
+      "tecnologia",
+      "estou escrevendo software em javascript"
+    ],
+    [
+      "arte",
+      "ando criando desenhos e ilustrações"
+    ],
+    [
+      "viagem",
+      "estou montando um roteiro para visitar cidades"
+    ],
+    [
+      "trabalho",
+      "meu expediente no escritório foi longo"
+    ],
+    [
+      "estudos",
+      "estou revisando conteúdo para a avaliação"
+    ],
+    [
+      "livros",
+      "comecei a leitura de um romance"
+    ],
+    [
+      "animais",
+      "adotei um cachorro de estimação"
+    ],
+    [
+      "esporte",
+      "treinei futebol na quadra"
+    ],
+    [
+      "planos",
+      "organizei as metas do meu projeto"
+    ],
+    [
+      "clima",
+      "o céu ficou nublado e começou a ventar"
+    ],
+    [
+      "curiosidade",
+      "me conta um fato científico curioso"
+    ],
+    [
+      "desconhecido",
+      "me manda uma cantada bonita"
+    ],
+    [
+      "desconhecido",
+      "qual a capital da Noruega"
+    ],
+    [
+      "desconhecido",
+      "blablabla"
+    ],
+    [
+      "desconhecido",
+      "quero conversar sobre filmes e jogos"
+    ],
+    [
+      "desconhecido",
+      "me sinto muito sozinho"
+    ],
+    [
+      "desconhecido",
+      "não quero falar de música"
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const {canonical}=require('./text');
+const {makeNeural}=require('./neural');
+const dialogues=require('./dialogues.json'),lexicon=require('./lexicon.json');
+const {corpus,validation}=require('./neural-data.json');
+const neural=makeNeural(canonical,lexicon),model=neural.train(dialogues,corpus);
+const classifier=neural.classifier(model);
+const rows=validation.map(([expected,text])=>({expected,text,predicted:classifier.predict(text)?.label||'desconhecido'}));
+console.table(rows);
+console.log('Acertos: '+rows.filter(r=>r.expected===r.predicted).length+'/'+rows.length);
+if(process.argv.includes('--write'))fs.writeFileSync(path.join(__dirname,'neural-model.json'),JSON.stringify(model)+'\n');

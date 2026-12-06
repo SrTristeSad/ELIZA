@@ -72,3 +72,12 @@ test("flerte nao composto",()=>assert.ok((()=>!respond("flerta comigo",{},"flert
 test("composicao evita repeticao",()=>assert.ok((()=>{const s={};return respond("vamos falar de musica",s).reply!==respond("vamos falar de musica",s).reply})()));
 test("normalizacao de chave reservada",()=>assert.ok((()=>respond("constructor",{}).intent==="desconhecido")()));
 test("metadado no historico",()=>assert.ok((()=>{const s={};respond("oi",s);return s.history[0].composed===true})()));
+
+test("rede neural integrada",()=>assert.ok((()=>{const r=respond("ando ouvindo discos de várias bandas",{});return r.intent==="musica"&&r.method==='neural'&&r.confidence>=0.78;})()));
+test("negação não usa rede",()=>assert.ok((()=>{return respond("não quero ouvir discos de várias bandas",{}).method!=="neural";})()));
+test("pergunta não usa rede",()=>assert.ok((()=>{return respond("quanto custa um roteiro para visitar cidades?",{}).method!=="neural";})()));
+test("palavra desconhecida",()=>assert.ok((()=>{return respond("zzzzzz qqqqqq",{}).intent==="desconhecido";})()));
+test("flerte não inferido",()=>assert.ok((()=>{return respond("me manda uma cantada bonita",{}).method!=="neural";})()));
+test("fatos mantêm prioridade",()=>assert.ok((()=>{return respond("o que e javascript",{}).method==="knowledge";})()));
+test("aprendizado mantém prioridade",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"ando ouvindo discos de várias bandas",reply:"Resposta minha"});return respond("ando ouvindo discos de várias bandas",s).reply==="Resposta minha";})()));
+test("regra mantém prioridade",()=>assert.ok((()=>{return respond("vamos falar de musica",{}).method==="pattern";})()));
