@@ -36,3 +36,13 @@ Execute `node --test` para testar o motor. O servidor permanece restrito ao comp
 - Os modos existentes e o armazenamento local foram mantidos. O reconhecimento de um pedido para parar o flerte tem prioridade sobre um pedido de cantada na mesma mensagem, mas ainda não altera permanentemente o seletor de modo.
 
 Exemplo: `Gostaria de dialogar sobre canções brasileiras` pode ser associado ao tópico música; `Qual é a capital do Brasil?` retorna a informação da base local.
+
+## Motor 2.3 — aprendizado supervisionado
+
+Na interface, clique em **Aprendizado** para ensinar uma associação frase → resposta, ou em **Corrigir resposta** abaixo de uma mensagem da ELIZA. É possível listar, editar (salvando a mesma frase) e excluir associações no modo selecionado. Alterar a frase cria uma nova associação; exclua a antiga se não quiser mantê-la.
+
+As associações são armazenadas em `data/local.json`, com limite de 500 registros. A comparação é exata após normalização de acentos, pontuação e abreviações. Cada modo tem seu próprio repertório aprendido. O flerte exige confirmação autodeclarada de maioridade; os textos personalizados são fornecidos pelo usuário e não passam por verificação factual. Não há aprendizado automático nem treinamento neural. Regras de memória estruturada e pedidos de interrupção do flerte têm prioridade; respostas aprendidas substituem respostas comuns e fatos da base padrão para a frase correspondente. A interface retorna ao modo normal quando reconhece um pedido para interromper o flerte.
+
+**Apagar memória** também apaga as respostas ensinadas. O servidor permanece local. Os arquivos de conhecimento e vocabulário padrão continuam editáveis manualmente; não há editor separado para sinônimos nesta versão.
+
+API local: `POST /api/learn`, `POST /api/learn/list`, `POST /api/learn/remove`. Todas exigem a mesma origem do servidor e JSON; parâmetros `message`, `reply` (para salvar), `mode`, `adult` (para flerte).

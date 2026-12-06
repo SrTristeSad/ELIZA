@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {respond}=require('../engine');
+const {respond,learning:learn}=require('../engine');
 test("saudação acentuada",()=>assert.ok((()=>respond("Olá!",{}).intent==="saudacao")()));
 test("abreviação",()=>assert.ok((()=>respond("vc é uma ia?",{}).intent==="identidade")()));
 test("nome",()=>assert.ok((()=>{const s={};respond("Me chamo Alex",s);return respond("qual meu nome?",s).reply.includes("Alex")})()));
@@ -36,3 +36,18 @@ test("risadas",()=>assert.ok((()=>respond("kkkkkk",{}).intent==="risada")()));
 test("conhecimento negativo correto",()=>assert.ok((()=>respond("O som se propaga no vácuo?",{}).reply.startsWith("Não."))()));
 test("preferência não vira conhecimento",()=>assert.ok((()=>respond("gosto de jazz",{}).intent==="preferencia")()));
 test("pergunta sobre privacidade",()=>assert.ok((()=>respond("onde ficam minhas mensagens",{}).intent==="privacidade")()));
+
+test("aprendizado exato e normalizado",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"Olá, planeta!",reply:"Bom dia, Terra."});return respond("ola planeta",s).reply==="Bom dia, Terra."})()));
+test("corrige resposta conhecida",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"oi",reply:"Saudações!"});return respond("oi",s).method==="learned"&&respond("oi",s).reply==="Saudações!"})()));
+test("corrige conhecimento local",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"o que e json",reply:"Formato de dados."});return respond("o que e json",s).reply==="Formato de dados."})()));
+test("edita sem duplicar",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"teste",reply:"A"});learn.teach(s,{message:"Teste!",reply:"B"});return learn.list(s).length===1&&respond("teste",s).reply==="B"})()));
+test("exclui aprendizado",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"xyz",reply:"A"});return learn.remove(s,{message:"xyz"})&&respond("xyz",s).intent==="desconhecido"})()));
+test("modos isolados",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"xyz",reply:"A",mode:"romantico"});return respond("xyz",s).intent==="desconhecido"&&respond("xyz",s,"romantico").reply==="A"})()));
+test("flerte exige confirmação ao ensinar",()=>assert.ok((()=>{try{learn.teach({}, {message:"xyz",reply:"A",mode:"flerte"});return false}catch(e){return e instanceof RangeError}})()));
+test("flerte aprendido não vaza",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"xyz",reply:"A",mode:"flerte",adult:true});return respond("xyz",s,"flerte",false).intent==="desconhecido"&&respond("xyz",s,"flerte",true).reply==="A"})()));
+test("lista restrita ao modo",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"xyz",reply:"A",mode:"flerte",adult:true});return learn.list(s).length===0&&learn.list(s,"flerte",true).length===1})()));
+test("limite prevalece sobre aprendizado",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"pare de flertar",reply:"A",mode:"flerte",adult:true});return respond("pare de flertar",s,"flerte",true).intent==="limite"})()));
+test("memória estruturada tem prioridade",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"qual meu nome",reply:"A"});return respond("qual meu nome",s).intent==="memoria"})()));
+test("rejeita resposta vazia",()=>assert.ok((()=>{try{learn.teach({}, {message:"xyz",reply:" "});return false}catch(e){return e instanceof RangeError}})()));
+test("aprendizado persiste em JSON",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"xyz",reply:"A"});return respond("xyz",JSON.parse(JSON.stringify(s))).reply==="A"})()));
+test("não interpreta aprendizado aproximado",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"xyz",reply:"A"});return respond("xyz abc",s).intent==="desconhecido"})()));

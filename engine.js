@@ -4,6 +4,7 @@ const {profiles,topics} = require('./personality.json');
 const {makeMatcher} = require('./matcher');
 const lexicon = require('./lexicon.json');
 const knowledge = require('./knowledge.json');
+const {makeLearning} = require('./learning');
 
 function normalize(text){return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
 
@@ -11,6 +12,7 @@ function canonical(text){const aliases={vc:'voce',vcs:'voces',c:'com',q:'que',pq
 
 function choose(replies,history){const recent=history.slice(-4).map(t=>t.reply);const fresh=replies.filter(r=>!recent.includes(r));const pool=fresh.length?fresh:replies.filter(r=>r!==history.at(-1)?.reply);const options=pool.length?pool:replies;return options[Math.floor(Math.random()*options.length)];}
 
+const learning=makeLearning(canonical);
 const matcher=makeMatcher(dialogues,lexicon,canonical);
 const factsIndex=new Map(knowledge.flatMap(f=>f.patterns.map(p=>[canonical(p),f])));
 function matchIntent(input,mode){return matcher.match(input,mode);}
@@ -50,7 +52,6 @@ function respond(message,state,mode='normal',adult=false,profile){
   state.facts.preferences=state.facts.preferences.filter(p=>canonical(p.value)!==key);
   reply=before===state.facts.preferences.length?'Não encontrei essa preferência na memória.':'Removi essa preferência da memória.';intent='esquecer';
  }
- else if(fact){reply=fact.answer;intent='conhecimento';ctx.topic=null;ctx.ttl=0;}
  else if(d?.intent==='limite'){reply=choose(d.replies,state.history);intent=d.intent;ctx.topic=null;ctx.ttl=0;}
  else if(preference&&!/^(voce|de voce|ti|de ti|eliza|da eliza|flerte)$/.test(canonical(preference[4]))){
   const value=preference[4].trim(), key=canonical(value);
@@ -62,6 +63,11 @@ function respond(message,state,mode='normal',adult=false,profile){
    intent='preferencia';ctx.topic=null;ctx.ttl=0;
   }
  }
+ if(!reply){
+  const learned=learning.lookup(state,input,mode);
+  if(learned){reply=learned.reply;intent='aprendido';ctx.topic=null;ctx.ttl=0;}
+ }
+ if(!reply&&fact){reply=fact.answer;intent='conhecimento';ctx.topic=null;ctx.ttl=0;}
  if(!reply&&d){
   intent=d.intent;
   reply=choose(d.styles?.[state.profile]||d.replies,state.history);
@@ -76,7 +82,7 @@ function respond(message,state,mode='normal',adult=false,profile){
  if(!reply)reply=choose(style.fallback,state.history);
  ctx.mood=['tristeza','ansiedade','raiva'].includes(intent)?'acolhedora':['humor','flerte','provocacao'].includes(intent)?'brincalhona':['continuidade','preferencia'].includes(intent)?'curiosa':'neutra';
  state.history.push({message,reply,intent,mode,time:new Date().toISOString()});state.history=state.history.slice(-200);
- return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,method:intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:intent===d?.intent?matched.confidence:null};
+ return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,method:intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:intent===d?.intent?matched.confidence:null};
 }
 
-module.exports={respond,normalize};
+module.exports={respond,normalize,learning};

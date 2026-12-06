@@ -1,6 +1,6 @@
 'use strict';
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
-const {respond}=require('./engine');
+const {respond,learning}=require('./engine');
 const file=path.join(__dirname,'data','local.json');
 let state={facts:{},history:[]};
 if(fs.existsSync(file)) state=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -14,10 +14,22 @@ const server=http.createServer(async(req,res)=>{
     if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)) return json(403,{error:'Host inválido'});
     if(req.method==='GET' && req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'index.html')));}
     if(req.method==='GET' && req.url==='/api/history') return json(200,{history:state.history,profile:state.profile||'equilibrada'});
-    if(req.method==='POST' && ['/api/chat','/api/reset'].includes(req.url)){
+    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove'].includes(req.url)){
       if(!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin) || !req.headers['content-type']?.startsWith('application/json')) return json(403,{error:'Origem inválida'});
       let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>8192)return json(413,{error:'Mensagem longa demais'});}
-      const data=JSON.parse(body);
+      let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
+      if(!data||typeof data!=='object'||Array.isArray(data))return json(400,{error:'Dados inválidos'});
+      if(req.url.startsWith('/api/learn')){
+        try{
+          if(req.url==='/api/learn/list')return json(200,{entries:learning.list(state,data.mode,data.adult)});
+          // Validate before writing and commit only after a successful save.
+          const next=JSON.parse(JSON.stringify(state));
+          const result=req.url==='/api/learn'?{entry:learning.teach(next,data)}:{removed:learning.remove(next,data)};
+          const previous=state;state=next;
+          try{save();}catch(err){state=previous;throw err;}
+          return json(200,result);
+        }catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
+      }
       if(req.url==='/api/reset'){state={facts:{},history:[]};save();return json(200,{ok:true});}
       if(typeof data.message!=='string'||!data.message.trim()||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
       const result=respond(data.message,state,data.mode,data.adult,data.profile);save();return json(200,result);
