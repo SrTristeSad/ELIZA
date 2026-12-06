@@ -1,0 +1,119 @@
+{
+  "musica": {
+    "terms": [
+      "jazz",
+      "rock",
+      "samba",
+      "bossa nova",
+      "mpb",
+      "pop",
+      "metal",
+      "rap",
+      "forró",
+      "blues",
+      "reggae"
+    ],
+    "questions": [
+      "Sobre {term}, você tem algum artista favorito?",
+      "O que chama sua atenção em {term}?"
+    ]
+  },
+  "jogos": {
+    "terms": [
+      "Minecraft",
+      "Terraria",
+      "Stardew Valley",
+      "RPG",
+      "xadrez"
+    ],
+    "questions": [
+      "O que mais gosta em {term}?",
+      "Você costuma jogar {term} com outras pessoas?"
+    ]
+  },
+  "filmes": {
+    "terms": [
+      "ficção científica",
+      "terror",
+      "comédia",
+      "suspense",
+      "animação",
+      "drama"
+    ],
+    "questions": [
+      "Tem algum filme de {term} que marcou você?",
+      "O que te interessa em {term}?"
+    ]
+  },
+  "tecnologia": {
+    "terms": [
+      "JavaScript",
+      "Python",
+      "Linux",
+      "HTML",
+      "CSS",
+      "Rust",
+      "Java"
+    ],
+    "questions": [
+      "Você está usando {term} em algum projeto?",
+      "O que gostaria de fazer com {term}?"
+    ]
+  },
+  "arte": {
+    "terms": [
+      "desenho",
+      "pintura",
+      "cartoon",
+      "ilustração",
+      "fotografia",
+      "escultura"
+    ],
+    "questions": [
+      "Você já criou alguma coisa usando {term}?",
+      "O que mais te interessa em {term}?"
+    ]
+  },
+  "livros": {
+    "terms": [
+      "poesia",
+      "literatura",
+      "mangá",
+      "quadrinhos"
+    ],
+    "questions": [
+      "Tem alguma obra de {term} que você recomenda?",
+      "Como começou seu interesse por {term}?"
+    ]
+  },
+  "comida": {
+    "terms": [
+      "pizza",
+      "chocolate",
+      "café",
+      "hambúrguer",
+      "sushi",
+      "macarrão",
+      "sorvete",
+      "bolo"
+    ],
+    "questions": [
+      "Tem alguma versão de {term} que você prefere?",
+      "O que mais gosta em {term}?"
+    ]
+  },
+  "esporte": {
+    "terms": [
+      "futebol",
+      "basquete",
+      "vôlei",
+      "natação",
+      "corrida",
+      "ciclismo"
+    ],
+    "questions": [
+      "Você pratica ou acompanha {term}?",
+      "O que mais te interessa em {term}?"
+    ]
+  }
+}

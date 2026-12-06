@@ -12,12 +12,15 @@ const neuralModel=require('./neural-model.json');
 const {makeEmotion}=require('./emotion');
 const emotionConfig=require('./emotion-config.json');
 const emotionModel=require('./emotion-model.json');
+const {makeConversation}=require('./conversation');
+const conversationConfig=require('./conversation.json');
 
 const {normalize,canonical}=require('./text');
 
 function choose(replies,history){const recent=history.slice(-4).map(t=>t.reply);const fresh=replies.filter(r=>!recent.includes(r));const pool=fresh.length?fresh:replies.filter(r=>r!==history.at(-1)?.reply);const options=pool.length?pool:replies;return options[Math.floor(Math.random()*options.length)];}
 
 const learning=makeLearning(canonical);
+const conversation=makeConversation(canonical,conversationConfig);
 const composer=makeComposer(composition,canonical);
 const matcher=makeMatcher(dialogues,lexicon,canonical);
 const neural=makeNeural(canonical,lexicon).classifier(neuralModel);
@@ -41,7 +44,7 @@ function respond(message,state,mode='normal',adult=false,profile){
  if(typeof profile==='string'&&Object.hasOwn(profiles,profile))state.profile=profile;
  if(typeof state.profile!=='string'||!Object.hasOwn(profiles,state.profile))state.profile='equilibrada';
  const style=profiles[state.profile], ctx=state.context;
- if(ctx.mode!==mode){ctx.topic=null;ctx.ttl=0;ctx.mode=mode;}
+ if(ctx.mode!==mode){ctx.topic=null;ctx.ttl=0;ctx.usedFollowups=[];ctx.mode=mode;}
  ctx.ttl=Math.max(0,(ctx.ttl||0)-1);if(!ctx.ttl)ctx.topic=null;
  let reply,intent='desconhecido',composed=false,emotional=false;
  const raw=String(message).trim();
@@ -52,7 +55,9 @@ function respond(message,state,mode='normal',adult=false,profile){
  const d=matched?.dialogue;
  const fact=factsIndex.get(input);
  const expressed=emotion.detect(raw);
- if(name){state.facts.name=name[1].trim();reply='Prazer, '+state.facts.name+'!';intent='nome';}
+ const episodic=conversation.handle(raw,state,mode);
+ if(episodic){reply=episodic.reply;intent=episodic.intent;ctx.topic=null;ctx.ttl=0;}
+ else if(name){state.facts.name=name[1].trim();reply='Prazer, '+state.facts.name+'!';intent='nome';}
  else if(/^(qual (e )?meu nome|lembra (do )?meu nome)$/.test(input)){reply=state.facts.name?'Você me disse que se chama '+state.facts.name+'.':'Ainda não sei seu nome.';intent='memoria';}
  else if(/^(o que (eu )?gosto|do que (eu )?gosto|quais (sao )?minhas preferencias|voce lembra do que eu gosto|o que voce sabe sobre mim)$/.test(input)){
   const likes=state.facts.preferences.filter(p=>p.likes).map(p=>p.value);
@@ -90,10 +95,11 @@ function respond(message,state,mode='normal',adult=false,profile){
   if(!d.mode){const generated=composer.compose(state,intent,d.topic,state.profile);if(generated){reply=generated;composed=true;}}
   if(d.topic)composer.remember(state,d.topic,mode);
   if(d.clearTopic){ctx.topic=null;ctx.ttl=0;}
-  else if(d.topic){ctx.topic=d.topic;ctx.ttl=3;}
+  else if(d.topic){if(ctx.topic!==d.topic)ctx.usedFollowups=[];ctx.topic=d.topic;ctx.ttl=3;}
   else if(!['saudacao','agradecimento'].includes(intent)){ctx.topic=null;ctx.ttl=0;}
  }
  if(!reply&&expressed){reply=choose(emotionConfig.responses[expressed.label],state.history);intent='emocao';emotional=true;ctx.topic=null;ctx.ttl=0;}
+ if(!reply&&ctx.topic){const followup=conversation.followup(raw,ctx);if(followup){reply=followup;intent='continuidade';}}
  if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&/^(me conta mais|conte mais|fala mais|e depois|continua falando|vamos continuar)$/.test(input)){reply=choose(topics[ctx.topic],state.history);intent='continuidade';}
  if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&!raw.includes('?')&&input.split(' ').length<=8&&!/\b(nao|nunca|nem)\b/.test(input)){
   reply=choose(topics[ctx.topic],state.history);intent='continuidade';
@@ -104,4 +110,4 @@ function respond(message,state,mode='normal',adult=false,profile){
  return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,composed,method:emotional?'emotion':intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:emotional?expressed.score:intent===d?.intent?matched.confidence:null};
 }
 
-module.exports={respond,normalize,learning,composer,emotion};
+module.exports={respond,normalize,learning,composer,emotion,conversation};

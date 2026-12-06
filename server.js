@@ -1,6 +1,6 @@
 'use strict';
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
-const {respond,learning}=require('./engine');
+const {respond,learning,normalize}=require('./engine');
 const file=path.join(__dirname,'data','local.json');
 let state={facts:{},history:[]};
 if(fs.existsSync(file)) state=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -30,9 +30,9 @@ const server=http.createServer(async(req,res)=>{
           return json(200,result);
         }catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
       }
-      if(req.url==='/api/reset'){state={facts:{},history:[]};save();return json(200,{ok:true});}
-      if(typeof data.message!=='string'||!data.message.trim()||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
-      const result=respond(data.message,state,data.mode,data.adult,data.profile);save();return json(200,result);
+      if(req.url==='/api/reset'){const previous=state;state={facts:{},history:[]};try{save();}catch(err){state=previous;throw err;}return json(200,{ok:true});}
+      if(typeof data.message!=='string'||!normalize(data.message)||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
+      const next=JSON.parse(JSON.stringify(state));const result=respond(data.message,next,data.mode,data.adult,data.profile);const previous=state;state=next;try{save();}catch(err){state=previous;throw err;}return json(200,result);
     }
     json(404,{error:'Não encontrado'});
   }catch(err){json(500,{error:'Não foi possível concluir a operação.'});}

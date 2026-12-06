@@ -93,3 +93,22 @@ test("regra emocional preservada",()=>assert.ok((()=>{return respond("estou tris
 test("continuidade explícita com interrogação",()=>assert.ok((()=>{const s={};respond("vamos falar de música",s);return respond("me conta mais?",s).intent==="continuidade";})()));
 test("fallback encerra assunto antigo",()=>assert.ok((()=>{const s={};respond("vamos falar de música",s);respond("qual a capital da Islândia?",s);return s.context.topic===null;})()));
 test("flerte não é ativado por emoção",()=>assert.ok((()=>{return respond("estou radiante e feliz com a conquista",{},'flerte',false).method==='emotion';})()));
+
+test("registra acontecimento explícito",()=>assert.ok((()=>{const s={};respond("Lembre que terminei meu projeto",s);return s.events[0].value==="terminei meu projeto";})()));
+test("recupera registro",()=>assert.ok((()=>{const s={};respond("Lembre que terminei meu projeto",s);return respond("O que pedi para lembrar?",s).reply.includes("terminei meu projeto");})()));
+test("registro persistente",()=>assert.ok((()=>{const s={};respond("Lembre que terminei meu projeto",s);return respond("O que pedi para lembrar?",JSON.parse(JSON.stringify(s))).reply.includes("terminei meu projeto");})()));
+test("não registra automaticamente",()=>assert.ok((()=>{const s={};respond("terminei meu projeto",s);return !s.events||s.events.length===0;})()));
+test("registros separados por modo",()=>assert.ok((()=>{const s={};respond("Lembre que tenho um projeto",s,"romantico");return respond("O que pedi para lembrar?",s).reply.startsWith("Ainda não");})()));
+test("registro duplicado atualizado",()=>assert.ok((()=>{const s={};respond("Lembre que terminei meu projeto",s);respond("Lembre que TERMINEI MEU PROJETO!",s);return s.events.length===1;})()));
+test("remoção exata",()=>assert.ok((()=>{const s={};respond("Lembre que terminei meu projeto",s);respond("Esqueça o acontecimento terminei meu projeto",s);return s.events.length===0;})()));
+test("remoção não afeta preferências",()=>assert.ok((()=>{const s={};respond("gosto de jazz",s);respond("Esqueça o acontecimento jazz",s);return s.facts.preferences.length===1;})()));
+test("limite de registros",()=>assert.ok((()=>{const s={};for(let i=0;i<101;i++)respond("Lembre que evento "+i,s);return s.events.length===100;})()));
+test("referência última mensagem",()=>assert.ok((()=>{const s={};respond("oi",s);return respond("O que eu disse antes?",s).reply.includes("“oi”");})()));
+test("referência última resposta",()=>assert.ok((()=>{const s={};const a=respond("oi",s);return respond("Qual foi sua última resposta?",s).reply.includes(a.reply);})()));
+test("referência não cruza modos",()=>assert.ok((()=>{const s={};respond("oi",s,"romantico");return respond("O que eu disse antes?",s).reply.startsWith("Não há");})()));
+test("continuidade específica jogos",()=>assert.ok((()=>{const s={};respond("vamos falar de jogos",s);const r=respond("Minecraft",s);return r.intent==="continuidade"&&r.reply.includes("Minecraft");})()));
+test("continuidade específica música",()=>assert.ok((()=>{const s={};respond("vamos falar de música",s);return respond("rock",s).reply.includes("rock");})()));
+test("continuidade não infere preferência",()=>assert.ok((()=>{const s={};respond("vamos falar de jogos",s);respond("Minecraft",s);return s.facts.preferences.length===0;})()));
+test("continuidade varia",()=>assert.ok((()=>{const s={};respond("vamos falar de jogos",s);return respond("Minecraft",s).reply!==respond("Minecraft",s).reply;})()));
+test("consulta vazia",()=>assert.ok((()=>{return respond("O que pedi para lembrar?",{}).reply.startsWith("Ainda não");})()));
+test("consulta não inventa registro",()=>assert.ok((()=>{const s={};respond("Lembre que terminei meu projeto",s);respond("Esqueça o acontecimento terminei meu projeto",s);return !respond("O que pedi para lembrar?",s).reply.includes("terminei meu projeto");})()));
