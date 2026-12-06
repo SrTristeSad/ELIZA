@@ -1,4 +1,4 @@
-# ELIZA Studio 0.3.1 — experimental
+# ELIZA Studio 0.4.0 — experimental
 
 Ferramenta independente do chat para preparar corpus e treinar modelos experimentais.
 
@@ -34,3 +34,7 @@ Cole textos, importe TXT/TSV/JSON/JSONL, revise e prepare o vocabulário BPE. O 
 ## Se não iniciar
 
 Extraia o ZIP por completo. Execute DIAGNOSTICO.bat. A janela mostra o erro e permanece aberta. O arquivo studio-startup.log guarda os detalhes da inicialização. O inicializador verifica Python 3.10+, tenta o ambiente .venv, py e python; o servidor tenta portas 7860–7870 quando necessário. Nenhum dado da biblioteca é apagado. Não envie o log sem revisar caminhos pessoais.
+
+## Limpeza automática e WhatsApp
+
+Use Revisar automaticamente para comparar original e prévia limpa antes de salvar. O filtro remove linhas exatas de publicidade/navegação, numeração explícita de páginas, separadores, tags HTML conhecidas, links isolados, caracteres invisíveis e parágrafos longos adjacentes idênticos. Não reescreve a história nem corrige gramática por IA. Importação do WhatsApp: exporte TXT sem mídia, abra Diálogos, escolha WhatsApp, informe o nome exato do participante que fornecerá respostas e um código anônimo da conversa. Somente conversas individuais e formatos Android/iOS reconhecidos. Não use mensagens sem autorização. O original não é armazenado; nomes, horários e mensagens com mídia, links ou possíveis dados pessoais são descartados/mascarados. Revisão obrigatória antes do treino. Use o mesmo código para novas exportações da mesma conversa. O filtro não garante anonimização completa.

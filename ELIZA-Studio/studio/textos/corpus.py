@@ -6,6 +6,7 @@ import unicodedata
 from collections import defaultdict
 from studio.tokenizacao.bpe import ByteBPE, normalize
 from studio.limpeza.cleaner import PII
+from studio.textos.cleanup import scrub
 from studio.shared.io import SPLITS
 
 MAX_DOCUMENT_BYTES=1024*1024
@@ -22,18 +23,18 @@ def metadata(value, field, limit=160):
         raise ValueError('Informe '+field+' válido.')
     return value.strip()
 
-def clean_text(raw):
+def clean_with_report(raw):
     if not isinstance(raw,str) or len(raw.encode('utf-8'))>MAX_DOCUMENT_BYTES:
         raise ValueError('Limite de 1 MiB por documento.')
-    text=unicodedata.normalize('NFC',raw.replace('\r\n','\n').replace('\r','\n'))
-    text=''.join(c for c in text if c in '\n\t' or unicodedata.category(c) not in ('Cc','Cf','Cs'))
-    text='\n'.join(' '.join(line.split()) for line in text.split('\n'))
-    text=re.sub(r'\n{3,}','\n\n',text).strip()
+    text,report=scrub(raw)
     if not text or not any(c.isalnum() for c in text):
         raise ValueError('Texto vazio ou inválido.')
     if PII.search(text):
         raise ValueError('Possível e-mail, CPF ou telefone no texto. Revise antes de importar.')
-    return text
+    return text,dict(report,original_characters=len(raw),cleaned_characters=len(text))
+
+def clean_text(raw):
+    return clean_with_report(raw)[0]
 
 def paragraphs(text):
     return [p.strip() for p in re.split(r'\n\s*\n',text) if p.strip()]
@@ -44,9 +45,9 @@ def stats(text):
 
 def document(ident,title,category,source,text,reviewed=False):
     title=metadata(title,'título');category=metadata(category,'categoria',80);source=metadata(source,'origem da obra')
-    text=clean_text(text)
+    text,report=clean_with_report(text)
     return dict(id=metadata(ident,'identificador'),title=title,category=category,source=source,text=text,
-                reviewed=reviewed is True,sha256=fingerprint(text),statistics=stats(text))
+                reviewed=reviewed is True,sha256=fingerprint(text),statistics=stats(text),cleanup=report)
 
 def divide(docs):
     if len(docs)<3:raise ValueError('Adicione pelo menos três obras independentes para treino, validação e teste.')

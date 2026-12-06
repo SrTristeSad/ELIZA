@@ -85,6 +85,10 @@ def make_server(root=ROOT, port=7860):
                 if not isinstance(body,dict):raise ValueError('Objeto inválido.')
                 with workspace.lock:
                     route=self.path
+                    if route=='/api/texts/preview':
+                        from studio.textos.corpus import clean_with_report
+                        cleaned,report=clean_with_report(body.get('text'))
+                        return self.respond(200,{'text':cleaned,'report':report})
                     if route.startswith('/api/texts/'):
                         if route=='/api/texts/add':library.add(body)
                         elif route=='/api/texts/edit':library.edit(body)
@@ -94,6 +98,7 @@ def make_server(root=ROOT, port=7860):
                         else:return self.respond(404,{'error':'Rota não encontrada.'})
                         return self.respond(200,library.state())
                     if route=='/api/import':workspace.import_text(body.get('text'),body.get('format'),body.get('source'),body.get('prompt'))
+                    elif route=='/api/whatsapp':workspace.import_whatsapp(body)
                     elif route=='/api/example':workspace.example()
                     elif route=='/api/review':workspace.review(body.get('id'),body.get('prompt'),body.get('reply'),body.get('approve'))
                     elif route=='/api/remove':workspace.remove(body.get('id'))

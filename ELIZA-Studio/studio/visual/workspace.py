@@ -73,6 +73,15 @@ class Workspace:
             rows.append(row)
         self.change(self.data['rows']+rows)
 
+    def import_whatsapp(self, body):
+        from studio.importacao.whatsapp import import_pairs
+        raw=body.get('text')
+        if not isinstance(raw,str) or len(raw.encode('utf-8'))>MAX_BYTES:raise ValueError('Limite de 16 MiB por exportação.')
+        rows,report=import_pairs(raw,body.get('speaker'),body.get('source'),body.get('confirmed'))
+        if len(rows)+len(self.data['rows'])>MAX_ROWS:raise ValueError('Limite de 20.000 pares.')
+        self.change(self.data['rows']+rows)
+        self.save({**self.data,'report':{**self.data['report'],'whatsapp':report}})
+
     def example(self):
         seed=read_rows(self.root/'datasets'/'seed.json')
         if len(self.data['rows'])+len(seed)>MAX_ROWS:raise ValueError('Limite de pares excedido.')
