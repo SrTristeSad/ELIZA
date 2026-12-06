@@ -76,3 +76,7 @@ O [ELIZA Studio](research/hybrid/README.md) treina GRU e Markov em CPU no GitHub
 ## Limites conhecidos
 
 A conversação aberta continua limitada. Não há busca online nem LLM externo; perguntas fora do repertório podem receber uma resposta alternativa. A revisão não constitui certificação de segurança nem substitui testes no computador do usuário. Não foram removidos dados, personagens, backups ou modelos do histórico Git.
+
+## ELIZA Studio — preparação leve de dados
+
+A preparação de corpus agora é independente do treinamento. Veja [guia do Studio](research/hybrid/STUDIO.md) para limpeza, revisão, divisão, tokenização BPE e treinamento opcional. A preparação roda apenas com a biblioteca padrão do Python, não altera o chat e não acessa o histórico pessoal.

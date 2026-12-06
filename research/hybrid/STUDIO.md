@@ -1,0 +1,51 @@
+# ELIZA Studio — preparação leve do corpus
+
+A preparação de dados funciona separadamente do chat, sem PyTorch, NumPy, GPU, VPS ou dependências externas. Requer Python 3.10+; Node.js só é usado para exportar a base de demonstração incluída no repositório. Nenhuma leitura automática de data/local.json. Nenhum dado local é enviado ao GitHub.
+
+## Etapas independentes
+
+Use o terminal na raiz do projeto. Os comandos abaixo usam apenas exemplos autorais incluídos no projeto.
+
+```bash
+node research/hybrid/prepare.js hybrid-output/seed.json
+python research/hybrid/pipeline.py clean hybrid-output/seed.json hybrid-output/clean
+python research/hybrid/pipeline.py split hybrid-output/clean/cleaned.json hybrid-output/split.json
+python research/hybrid/pipeline.py tokenize hybrid-output/split.json hybrid-output/prepared.json --vocab 512
+```
+
+- **Limpeza:** normalização Unicode NFC, espaços, validação dos campos, deduplicação, preservação de acentos, gírias, pontuação e maiúsculas. Links, marcação HTML, caracteres de controle invisíveis e possíveis dados pessoais são rejeitados, não reparados silenciosamente. Não é um filtro exaustivo de privacidade nem detector de idioma, licença ou qualidade semântica.
+- **Revisão:** cleaned.json contém apenas pares explicitamente marcados reviewed:true; pending.json contém pares que precisam de revisão humana. clean-report.json informa motivos e posições dos rejeitados, sem repetir seus textos. A marcação reviewed:true só deve ser feita após conferir relevância, autorização/licença e privacidade. O formato atual aceita somente modo normal em português; não é um corpus geral de livros ou prosa solta.
+- **Divisão:** aproximadamente 80/10/10, agrupando origem de conversas, prompts e respostas normalizados iguais para reduzir vazamento. Proporções podem variar por tamanho dos grupos. Não detecta paráfrases.
+- **Tokenização:** BPE de bytes aprendido somente no treino (261–1024 tokens totais, padrão 512); exporta vocabulário, merges, IDs de tokens dos três conjuntos e estatísticas. Não remove palavras desconhecidas. Rejeita campos com mais de 160 tokens, em vez de truncar silenciosamente. O modelo usa a normalização em minúsculas do tokenizador; a limpeza preserva o texto original normalizado.
+
+Arquivos existentes não são sobrescritos. Escolha um novo diretório/arquivo para repetir o processo. Limite de 16 MiB de entrada e 20.000 pares; o BPE em Python é adequado para corpora pequenos, não para bilhões de tokens.
+
+## Importar dados próprios
+
+JSON (lista de objetos) ou JSONL (um objeto por linha):
+
+```json
+{"id":"meu-001","source":"meu-corpus-autoral","group":"conversa-001","mode":"normal","category":"social","language":"pt-BR","prompt":"Tudo bem?","reply":"Tudo certo! E você?","reviewed":false}
+```
+
+Também aceita TXT/TSV com pergunta e resposta separadas por TAB, uma por linha. Texto sem pares é recusado. Informe a origem e use arquivos UTF-8:
+
+```bash
+python research/hybrid/pipeline.py clean meus-pares.tsv hybrid-output/importacao --source meu-corpus-autoral
+```
+
+Revise pending.json em editor, retire registros inadequados e marque os aprovados como reviewed:true. Para incorporar os aprovados da primeira rodada, reúna-os com os registros revisados em uma nova lista JSON e execute clean novamente, em outro diretório. Não envie corpus privado, dados pessoais ou arquivos sem direitos de uso para repositórios públicos.
+
+## Treinar posteriormente
+
+A preparação não inicia o treinamento. Quando aprovar a base, instale as dependências de pesquisa em ambiente virtual:
+
+```bash
+python -m pip install numpy==2.2.6
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+python research/hybrid/hybrid.py train hybrid-output/split.json hybrid-output/model --prepared hybrid-output/prepared.json --epochs 20 --hidden 256
+```
+
+O treinamento utiliza vocabulário e IDs pré-calculados, verifica o hash da divisão e a decodificação dos tokens; não reaprende o BPE. O parâmetro --prepared é opcional para compatibilidade com os experimentos anteriores. A inferência continua separada e o modelo não é ativado automaticamente no chat.
+
+No GitHub Actions, escolha **ELIZA Studio - Prepare or train**: stage=prepare (padrão) prepara e publica apenas a base autoral incluída; stage=train também instala PyTorch, treina e exporta pesos. Ambos são manuais. Não existe envio automático de dados locais para a nuvem.

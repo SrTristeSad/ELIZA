@@ -1,7 +1,12 @@
-name: Train ELIZA hybrid v3 (experimental)
+name: ELIZA Studio - Prepare or train
 on:
   workflow_dispatch:
     inputs:
+      stage:
+        description: 'Prepare only or prepare and train'
+        type: choice
+        options: [prepare, train]
+        default: prepare
       epochs:
         description: "Epochs (1-60)"
         default: "30"
@@ -28,19 +33,40 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Test corpus pipeline and tokenizer
+        run: python -m unittest discover -s research/hybrid -p 'test_*.py' -v
+      - name: Export built-in example pairs
+        run: node research/hybrid/prepare.js hybrid-output/seed.json
+      - name: Clean
+        run: python research/hybrid/pipeline.py clean hybrid-output/seed.json hybrid-output/clean
+      - name: Split without leakage
+        run: python research/hybrid/pipeline.py split hybrid-output/clean/cleaned.json hybrid-output/split.json
+      - name: Learn BPE and encode dataset
+        run: python research/hybrid/pipeline.py tokenize hybrid-output/split.json hybrid-output/prepared.json
+      - name: Upload prepared built-in dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: eliza-studio-prepared
+          path: |
+            hybrid-output/clean/clean-report.json
+            hybrid-output/clean/cleaned.json
+            hybrid-output/split.json
+            hybrid-output/prepared.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Install CPU training dependencies
+        if: inputs.stage == 'train'
         run: |
           python -m pip install numpy==2.2.6
           python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-      - name: Test byte BPE tokenizer
-        run: python -m unittest discover -s research/hybrid -p 'test_*.py' -v
-      - name: Prepare reviewed everyday dialogues
-        run: node research/hybrid/prepare.js hybrid-output/split.json
       - name: Train GRU and Markov
-        run: python research/hybrid/hybrid.py train hybrid-output/split.json hybrid-output/model --epochs "$EPOCHS" --hidden 256
+        if: inputs.stage == 'train'
+        run: python research/hybrid/hybrid.py train hybrid-output/split.json hybrid-output/model --prepared hybrid-output/prepared.json --epochs "$EPOCHS" --hidden 256
       - name: Smoke test exported weights
+        if: inputs.stage == 'train'
         run: python research/hybrid/hybrid.py generate hybrid-output/model "Como foi seu dia?"
       - name: Upload runtime candidate
+        if: inputs.stage == 'train'
         uses: actions/upload-artifact@v4
         with:
           name: eliza-hybrid-runtime
@@ -51,6 +77,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Upload developer checkpoint
+        if: inputs.stage == 'train'
         uses: actions/upload-artifact@v4
         with:
           name: eliza-hybrid-checkpoint

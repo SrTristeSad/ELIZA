@@ -4,7 +4,7 @@ O objetivo é produzir os pesos fora do PC do usuário. O experimento utiliza so
 
 ## GitHub Actions
 
-Abra [Actions](https://github.com/SrTristeSad/ELIZA/actions/workflows/train-hybrid.yml), selecione **Run workflow**, informe as épocas (1 a 60; padrão 20) e execute na branch main. A criação/alteração do próprio workflow em main também dispara um teste de treinamento. Nenhuma execução recorrente. Limite de 20 minutos por job. O treinamento usa CPU; não requer segredos ou permissões de escrita.
+Abra [Actions](https://github.com/SrTristeSad/ELIZA/actions/workflows/train-hybrid.yml), selecione **Run workflow**, informe as épocas (1 a 60; padrão 20) e execute na branch main. O workflow atual é manual; escolha stage=prepare ou stage=train. Nenhuma execução recorrente. Limite de 20 minutos por job. O treinamento usa CPU; não requer segredos ou permissões de escrita.
 
 O preparador Node valida o corpus, filtra o modo normal e separa conversas e prompts equivalentes entre treino, validação e teste, usando o método existente. O vocabulário (máximo 1024 tokens) e o Markov são aprendidos apenas no treino. Uma GRU com embedding 128 e estado oculto 448 é treinada com PyTorch: prevê tokens da resposta condicionada à mensagem, ignorando a perda dos tokens do prompt. O número real de parâmetros depende do vocabulário; não é fixo. Salva o melhor checkpoint segundo NLL de validação. O pacote exportado contém pesos float32 comprimidos em NPZ (não INT8), vocabulário, probabilidades Markov de ordem variável 0–3 e relatório. Checkpoint separado contém também o otimizador; retomada automática não implementada.
 
@@ -48,3 +48,7 @@ O formato 3 concatena a média dos embeddings da mensagem aos embeddings de cada
 ## Revisão 4.2.0 — pesquisa isolada
 
 O terceiro treinamento (run 47604305904) concluiu com 591.872 parâmetros e NLL híbrida 4,0280 contra 4,0466 da v2 no mesmo conjunto. A diferença de NLL com prompts trocados aumentou de 0,00315 para 0,01937, ainda pequena. As frases continuam incoerentes; nenhuma das três versões foi aprovada para chat. Mantemos o formato 3 e a compatibilidade com formatos anteriores como pesquisa, sem baixar ou carregar pesos no servidor de produção. Não há mais treinamento por push: use Run workflow manualmente. Os antigos artefatos de Actions são temporários. O pipeline de qualidade do aplicativo é independente.
+
+## Pipeline independente de preparação
+
+A partir da revisão do Studio, a limpeza, revisão, divisão e tokenização são comandos separados sem dependências externas. Veja [STUDIO.md](STUDIO.md) para os comandos atuais. O workflow prepara a base antes de instalar as dependências de treinamento e aceita execução somente de preparação. As instruções anteriores são históricas.

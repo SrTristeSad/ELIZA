@@ -99,7 +99,11 @@ def train(args):
     if not all((tr,va,te)): raise ValueError('All splits must be nonempty')
     for row in tr+va+te:
         if row.get('mode')!='normal' or row.get('reviewed') is not True or row.get('category')=='conhecimento': raise ValueError('Only reviewed everyday dialogue')
-    vocab=ByteBPE.fit([r[field] for r in tr for field in ('prompt','reply')],size=512,min_count=3)
+    if args.prepared:
+        from pipeline import load_prepared
+        vocab=load_prepared(args.prepared,args.input,data)
+    else:
+        vocab=ByteBPE.fit([r[field] for r in tr for field in ('prompt','reply')],size=512,min_count=3)
     words=vocab.words
     for r in tr+va+te:
         if any(len(vocab.encode(r[field]))>160 for field in ('prompt','reply')):raise ValueError('Dialogue exceeds 160 subwords; split before training')
@@ -179,10 +183,11 @@ def train(args):
     report['prompt_sensitivity_nll_delta']=report['shuffled_prompt_test']['nll']-report['selected_test']['nll']
     report['reference_v2']={'data_sha256':'1ea1a6c400f05738f1148078f922703cf0aabca7710e145781a6eb4881daef34','selected_test_nll':4.0466439214713805,'prompt_sensitivity_nll_delta':0.0031499507951156}
     report['same_data_as_v2']=report['data_sha256']==report['reference_v2']['data_sha256']
+    report['prepared_sha256']=digest(args.prepared) if args.prepared else None
     (args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps(report,ensure_ascii=False,indent=2))
 
 def main():
-    p=argparse.ArgumentParser();s=p.add_subparsers(dest='command',required=True);t=s.add_parser('train');t.add_argument('input',type=Path);t.add_argument('output',type=Path);t.add_argument('--epochs',type=int,default=20,choices=range(1,61));t.add_argument('--hidden',type=int,default=448,choices=[64,128,256,448]);g=s.add_parser('generate');g.add_argument('model',type=Path);g.add_argument('prompt');g.add_argument('--alpha',type=float,default=.35);g.add_argument('--seed',type=int,default=42);a=p.parse_args()
+    p=argparse.ArgumentParser();s=p.add_subparsers(dest='command',required=True);t=s.add_parser('train');t.add_argument('input',type=Path);t.add_argument('output',type=Path);t.add_argument('--epochs',type=int,default=20,choices=range(1,61));t.add_argument('--hidden',type=int,default=448,choices=[64,128,256,448]);t.add_argument('--prepared',type=Path,help='Use previously prepared tokenizer and cached token IDs');g=s.add_parser('generate');g.add_argument('model',type=Path);g.add_argument('prompt');g.add_argument('--alpha',type=float,default=.35);g.add_argument('--seed',type=int,default=42);a=p.parse_args()
     if a.command=='train':train(a)
     else:print(Runtime(a.model).generate(a.prompt,a.alpha,a.seed))
 if __name__=='__main__':main()
