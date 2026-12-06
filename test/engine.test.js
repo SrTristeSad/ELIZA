@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {respond,learning:learn,composer:comp}=require('../engine');
+const {respond,learning:learn,composer:comp,emotion}=require('../engine');
 test("saudação acentuada",()=>assert.ok((()=>respond("Olá!",{}).intent==="saudacao")()));
 test("abreviação",()=>assert.ok((()=>respond("vc é uma ia?",{}).intent==="identidade")()));
 test("nome",()=>assert.ok((()=>{const s={};respond("Me chamo Alex",s);return respond("qual meu nome?",s).reply.includes("Alex")})()));
@@ -81,3 +81,15 @@ test("flerte não inferido",()=>assert.ok((()=>{return respond("me manda uma can
 test("fatos mantêm prioridade",()=>assert.ok((()=>{return respond("o que e javascript",{}).method==="knowledge";})()));
 test("aprendizado mantém prioridade",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"ando ouvindo discos de várias bandas",reply:"Resposta minha"});return respond("ando ouvindo discos de várias bandas",s).reply==="Resposta minha";})()));
 test("regra mantém prioridade",()=>assert.ok((()=>{return respond("vamos falar de musica",{}).method==="pattern";})()));
+
+test("emoção integrada",()=>assert.ok((()=>{const r=respond("estou radiante e feliz com a conquista",{});return r.intent==='emocao'&&r.method==='emotion';})()));
+test("terceira pessoa não classificada",()=>assert.ok((()=>{return emotion.detect("minha irmã está triste")===null;})()));
+test("negação não classificada",()=>assert.ok((()=>{return emotion.detect("não estou feliz")===null;})()));
+test("sentimento misto não classificado",()=>assert.ok((()=>{return emotion.detect("estou feliz mas triste")===null;})()));
+test("pergunta não classificada",()=>assert.ok((()=>{return emotion.detect("estou triste?")===null;})()));
+test("emoção não registrada como fato",()=>assert.ok((()=>{const s={};respond("estou radiante e feliz com a conquista",s);return !Object.hasOwn(s.facts,'emotion')&&!Object.hasOwn(s.history[0],'emotion');})()));
+test("aprendizado prevalece sobre emoção",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"estou radiante e feliz com a conquista",reply:"Resposta personalizada"});return respond("estou radiante e feliz com a conquista",s).reply==="Resposta personalizada";})()));
+test("regra emocional preservada",()=>assert.ok((()=>{return respond("estou triste",{}).intent==="tristeza";})()));
+test("continuidade explícita com interrogação",()=>assert.ok((()=>{const s={};respond("vamos falar de música",s);return respond("me conta mais?",s).intent==="continuidade";})()));
+test("fallback encerra assunto antigo",()=>assert.ok((()=>{const s={};respond("vamos falar de música",s);respond("qual a capital da Islândia?",s);return s.context.topic===null;})()));
+test("flerte não é ativado por emoção",()=>assert.ok((()=>{return respond("estou radiante e feliz com a conquista",{},'flerte',false).method==='emotion';})()));

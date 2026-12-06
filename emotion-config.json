@@ -1,0 +1,223 @@
+{
+  "lexicon": {
+    "groups": [
+      [
+        "animado",
+        "animada"
+      ],
+      [
+        "abatido",
+        "abatida"
+      ],
+      [
+        "desolado",
+        "desolada"
+      ],
+      [
+        "desanimado",
+        "desanimada"
+      ],
+      [
+        "melancolico",
+        "melancolica"
+      ],
+      [
+        "sozinho",
+        "sozinha"
+      ],
+      [
+        "aflito",
+        "aflita"
+      ],
+      [
+        "apreensivo",
+        "apreensiva"
+      ],
+      [
+        "ansioso",
+        "ansiosa"
+      ],
+      [
+        "preocupado",
+        "preocupada"
+      ],
+      [
+        "inquieto",
+        "inquieta"
+      ],
+      [
+        "furioso",
+        "furiosa"
+      ],
+      [
+        "irritado",
+        "irritada"
+      ],
+      [
+        "indignado",
+        "indignada"
+      ],
+      [
+        "esgotado",
+        "esgotada"
+      ],
+      [
+        "exausto",
+        "exausta"
+      ],
+      [
+        "cansado",
+        "cansada"
+      ],
+      [
+        "fatigado",
+        "fatigada"
+      ],
+      [
+        "sonolento",
+        "sonolenta"
+      ]
+    ],
+    "stopWords": [
+      "eu",
+      "me",
+      "com",
+      "de",
+      "do",
+      "da",
+      "essa",
+      "esse",
+      "o",
+      "a",
+      "um",
+      "uma",
+      "muito",
+      "muita",
+      "hoje",
+      "e"
+    ],
+    "fuzzyIntents": [
+      "alegria",
+      "tristeza",
+      "ansiedade",
+      "raiva",
+      "cansaco"
+    ]
+  },
+  "cues": {
+    "alegria": [
+      "radiante",
+      "contente",
+      "feliz",
+      "alegria",
+      "animado",
+      "animada",
+      "satisfeita",
+      "satisfeito",
+      "alegre",
+      "empolgado",
+      "empolgada",
+      "realizado",
+      "realizada",
+      "felicidade"
+    ],
+    "tristeza": [
+      "abatido",
+      "abatida",
+      "desolado",
+      "desolada",
+      "triste",
+      "tristeza",
+      "desanimado",
+      "desanimada",
+      "melancolico",
+      "melancolica",
+      "decepcionado",
+      "decepcionada",
+      "sozinho",
+      "sozinha",
+      "vazio",
+      "vazia"
+    ],
+    "ansiedade": [
+      "aflito",
+      "aflita",
+      "apreensivo",
+      "apreensiva",
+      "ansioso",
+      "ansiosa",
+      "preocupacao",
+      "preocupado",
+      "preocupada",
+      "nervoso",
+      "nervosa",
+      "inquieto",
+      "inquieta",
+      "angustiado",
+      "angustiada",
+      "tenso",
+      "tensa"
+    ],
+    "raiva": [
+      "furioso",
+      "furiosa",
+      "raiva",
+      "irritado",
+      "irritada",
+      "indignado",
+      "indignada",
+      "frustrado",
+      "frustrada",
+      "revoltado",
+      "revoltada",
+      "zangado",
+      "zangada",
+      "enfurecido",
+      "enfurecida",
+      "odio"
+    ],
+    "cansaco": [
+      "esgotado",
+      "esgotada",
+      "exausto",
+      "exausta",
+      "cansado",
+      "cansada",
+      "cansaco",
+      "sonolento",
+      "sonolenta",
+      "fatigado",
+      "fatigada",
+      "sono"
+    ]
+  },
+  "responses": {
+    "alegria": [
+      "Que bom! O que contribuiu para esse momento?",
+      "Parece que aconteceu algo positivo. Quer contar mais?"
+    ],
+    "tristeza": [
+      "Pelo que você escreveu, parece que algo está te entristecendo. Quer falar sobre isso?",
+      "Quer contar o que aconteceu ou prefere mudar de assunto?"
+    ],
+    "ansiedade": [
+      "Parece que alguma coisa está te preocupando. Quer contar o que está acontecendo?",
+      "O que mais está te deixando apreensivo nesse momento?"
+    ],
+    "raiva": [
+      "Parece que algo te incomodou bastante. O que aconteceu?",
+      "Quer explicar o que provocou essa reação?"
+    ],
+    "cansaco": [
+      "Parece que seu dia exigiu bastante de você. Conseguiu descansar?",
+      "O que mais tomou sua energia hoje?"
+    ]
+  },
+  "tone": {
+    "alegria": "animada",
+    "tristeza": "acolhedora",
+    "ansiedade": "acolhedora",
+    "raiva": "acolhedora",
+    "cansaco": "tranquila"
+  }
+}

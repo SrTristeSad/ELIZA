@@ -1,0 +1,165 @@
+{
+  "corpus": {
+    "alegria": [
+      "estou radiante com essa notícia",
+      "me sinto contente com meu progresso",
+      "estou feliz com o resultado",
+      "sinto muita alegria hoje",
+      "estou animado com a novidade",
+      "estou satisfeita com a conquista",
+      "estou muito alegre",
+      "estou empolgado com meu dia",
+      "me sinto realizado",
+      "estou sorrindo de felicidade"
+    ],
+    "tristeza": [
+      "estou abatido com o que aconteceu",
+      "me sinto desolado ultimamente",
+      "estou triste com essa perda",
+      "sinto uma tristeza profunda",
+      "estou desanimada com tudo",
+      "me sinto melancólico",
+      "estou decepcionado com a situação",
+      "me sinto sozinho em casa",
+      "estou chorando de tristeza",
+      "me sinto vazio e triste"
+    ],
+    "ansiedade": [
+      "estou aflito com a situação",
+      "me sinto apreensivo com amanhã",
+      "estou ansiosa pela notícia",
+      "sinto muita preocupação",
+      "estou nervoso com o resultado",
+      "me sinto inquieta antes da prova",
+      "estou preocupado com o futuro",
+      "me sinto angustiado",
+      "estou tenso com a reunião",
+      "estou apreensiva com a decisão"
+    ],
+    "raiva": [
+      "estou furioso com essa atitude",
+      "sinto muita raiva disso",
+      "estou irritado com a situação",
+      "me sinto indignada com a injustiça",
+      "estou frustrado com o erro",
+      "estou revoltado com o ocorrido",
+      "estou zangada com a discussão",
+      "me sinto enfurecido",
+      "estou com ódio dessa situação",
+      "estou irritada com o atraso"
+    ],
+    "cansaco": [
+      "estou esgotado depois do trabalho",
+      "me sinto exausta depois do dia",
+      "estou cansado de estudar",
+      "sinto muito cansaço",
+      "estou sonolento hoje",
+      "estou fatigada depois da caminhada",
+      "me sinto sem energia",
+      "estou exausto com a rotina",
+      "estou com sono",
+      "me sinto esgotada fisicamente"
+    ],
+    "desconhecido": [
+      "estou trabalhando no escritório",
+      "estou lendo um livro",
+      "estou procurando um filme",
+      "me sinto pronto para estudar",
+      "estou em casa hoje",
+      "estou com fome",
+      "estou escrevendo código",
+      "estou jogando no computador",
+      "estou fazendo café",
+      "sinto o cheiro da comida",
+      "sinto frio",
+      "estou com calor",
+      "estou ouvindo música",
+      "estou vendo uma notícia",
+      "me sinto curioso sobre esse assunto",
+      "estou planejando um passeio",
+      "me sinto bem e mal ao mesmo tempo",
+      "estou falando sobre tristeza e alegria",
+      "estou estudando emoções humanas",
+      "estou feliz e triste",
+      "estou conversando sobre raiva",
+      "estou pensando em uma história",
+      "me sinto diferente",
+      "estou aqui",
+      "estou com vontade de viajar"
+    ]
+  },
+  "validation": [
+    [
+      "alegria",
+      "estou radiante e feliz com a conquista"
+    ],
+    [
+      "alegria",
+      "me sinto contente com essa novidade"
+    ],
+    [
+      "tristeza",
+      "me sinto abatido e melancólico"
+    ],
+    [
+      "tristeza",
+      "estou desolado com essa perda"
+    ],
+    [
+      "ansiedade",
+      "me sinto apreensivo e inquieto"
+    ],
+    [
+      "ansiedade",
+      "estou aflito com o futuro"
+    ],
+    [
+      "raiva",
+      "estou furioso e indignado"
+    ],
+    [
+      "raiva",
+      "sinto raiva com essa injustiça"
+    ],
+    [
+      "cansaco",
+      "estou fatigado e sonolento"
+    ],
+    [
+      "cansaco",
+      "me sinto esgotado depois do trabalho"
+    ],
+    [
+      "desconhecido",
+      "minha irmã está triste"
+    ],
+    [
+      "desconhecido",
+      "não estou feliz"
+    ],
+    [
+      "desconhecido",
+      "estou feliz mas triste"
+    ],
+    [
+      "desconhecido",
+      "estou lendo um romance"
+    ],
+    [
+      "desconhecido",
+      "estou com fome"
+    ],
+    [
+      "desconhecido",
+      "você está triste?"
+    ],
+    [
+      "desconhecido",
+      "estou pensando em um filme triste"
+    ],
+    [
+      "desconhecido",
+      "me sinto curioso sobre música"
+    ]
+  ]
+}

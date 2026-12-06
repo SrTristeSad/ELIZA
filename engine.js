@@ -9,6 +9,9 @@ const {makeComposer} = require('./composer');
 const composition = require('./composition.json');
 const {makeNeural}=require('./neural');
 const neuralModel=require('./neural-model.json');
+const {makeEmotion}=require('./emotion');
+const emotionConfig=require('./emotion-config.json');
+const emotionModel=require('./emotion-model.json');
 
 const {normalize,canonical}=require('./text');
 
@@ -18,6 +21,7 @@ const learning=makeLearning(canonical);
 const composer=makeComposer(composition,canonical);
 const matcher=makeMatcher(dialogues,lexicon,canonical);
 const neural=makeNeural(canonical,lexicon).classifier(neuralModel);
+const emotion=makeEmotion(canonical,emotionConfig,makeNeural(canonical,emotionConfig.lexicon),emotionModel);
 const neuralTopics=new Map(dialogues.filter(d=>!d.mode&&lexicon.fuzzyIntents.includes(d.intent)).map(d=>[d.intent,d]));
 const factsIndex=new Map(knowledge.flatMap(f=>f.patterns.map(p=>[canonical(p),f])));
 function matchIntent(input,mode,raw){
@@ -39,7 +43,7 @@ function respond(message,state,mode='normal',adult=false,profile){
  const style=profiles[state.profile], ctx=state.context;
  if(ctx.mode!==mode){ctx.topic=null;ctx.ttl=0;ctx.mode=mode;}
  ctx.ttl=Math.max(0,(ctx.ttl||0)-1);if(!ctx.ttl)ctx.topic=null;
- let reply,intent='desconhecido',composed=false;
+ let reply,intent='desconhecido',composed=false,emotional=false;
  const raw=String(message).trim();
  const name=raw.match(/^(?:me chamo|meu nome é|meu nome e)\s+([\p{L}][\p{L} '\-]{0,59})[.!]?$/iu);
  const preference=!raw.includes('?')&&raw.match(/^(?:(eu)\s+)?(?:(não|nao)\s+)?(gosto de|adoro|prefiro)\s+(.{1,100}?)\s*[.!]?$/iu);
@@ -47,6 +51,7 @@ function respond(message,state,mode='normal',adult=false,profile){
  const matched=matchIntent(input,mode,raw);
  const d=matched?.dialogue;
  const fact=factsIndex.get(input);
+ const expressed=emotion.detect(raw);
  if(name){state.facts.name=name[1].trim();reply='Prazer, '+state.facts.name+'!';intent='nome';}
  else if(/^(qual (e )?meu nome|lembra (do )?meu nome)$/.test(input)){reply=state.facts.name?'Você me disse que se chama '+state.facts.name+'.':'Ainda não sei seu nome.';intent='memoria';}
  else if(/^(o que (eu )?gosto|do que (eu )?gosto|quais (sao )?minhas preferencias|voce lembra do que eu gosto|o que voce sabe sobre mim)$/.test(input)){
@@ -88,13 +93,15 @@ function respond(message,state,mode='normal',adult=false,profile){
   else if(d.topic){ctx.topic=d.topic;ctx.ttl=3;}
   else if(!['saudacao','agradecimento'].includes(intent)){ctx.topic=null;ctx.ttl=0;}
  }
+ if(!reply&&expressed){reply=choose(emotionConfig.responses[expressed.label],state.history);intent='emocao';emotional=true;ctx.topic=null;ctx.ttl=0;}
+ if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&/^(me conta mais|conte mais|fala mais|e depois|continua falando|vamos continuar)$/.test(input)){reply=choose(topics[ctx.topic],state.history);intent='continuidade';}
  if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&!raw.includes('?')&&input.split(' ').length<=8&&!/\b(nao|nunca|nem)\b/.test(input)){
   reply=choose(topics[ctx.topic],state.history);intent='continuidade';
  }
- if(!reply)reply=choose(style.fallback,state.history);
- ctx.mood=['tristeza','ansiedade','raiva'].includes(intent)?'acolhedora':['humor','flerte','provocacao'].includes(intent)?'brincalhona':['continuidade','preferencia'].includes(intent)?'curiosa':'neutra';
- state.history.push({message,reply,intent,mode,composed,method:intent===d?.intent?matched.method:null,time:new Date().toISOString()});state.history=state.history.slice(-200);
- return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,composed,method:intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:intent===d?.intent?matched.confidence:null};
+ if(!reply){reply=choose(style.fallback,state.history);ctx.topic=null;ctx.ttl=0;}
+ ctx.mood=emotional?emotionConfig.tone[expressed.label]:['tristeza','ansiedade','raiva'].includes(intent)?'acolhedora':['humor','flerte','provocacao'].includes(intent)?'brincalhona':['continuidade','preferencia'].includes(intent)?'curiosa':'neutra';
+ state.history.push({message,reply,intent,mode,composed,method:emotional?'emotion':intent===d?.intent?matched.method:null,time:new Date().toISOString()});state.history=state.history.slice(-200);
+ return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,composed,method:emotional?'emotion':intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:emotional?expressed.score:intent===d?.intent?matched.confidence:null};
 }
 
-module.exports={respond,normalize,learning,composer};
+module.exports={respond,normalize,learning,composer,emotion};

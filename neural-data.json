@@ -19,7 +19,11 @@
       "estou zerando um jogo de aventura",
       "gosto de partidas no videogame",
       "quero conversar sobre jogos eletrônicos",
-      "joguei no console ontem"
+      "joguei no console ontem",
+      "passei horas jogando no console",
+      "joguei durante a tarde no videogame",
+      "estou jogando uma aventura no console",
+      "ontem joguei partidas no console"
     ],
     "tecnologia": [
       "estou desenvolvendo software",
@@ -33,7 +37,11 @@
       "quero pintar uma tela",
       "ando praticando desenho artístico",
       "estou desenhando personagens",
-      "quero conversar sobre técnicas de pintura"
+      "quero conversar sobre técnicas de pintura",
+      "estou criando desenhos e ilustrações digitais",
+      "faço ilustrações e desenhos de personagens",
+      "estou praticando desenhos artísticos",
+      "ando produzindo ilustrações"
     ],
     "viagem": [
       "quero explorar destinos turísticos",
@@ -47,14 +55,22 @@
       "tive uma reunião no emprego",
       "meu expediente está corrido",
       "estou ocupado com tarefas do trabalho",
-      "fui ao escritório trabalhar"
+      "fui ao escritório trabalhar",
+      "meu expediente no escritório foi cansativo",
+      "tive um expediente longo na empresa",
+      "estou no escritório durante o expediente",
+      "meu dia de trabalho no escritório foi corrido"
     ],
     "estudos": [
       "estou revisando matérias da escola",
       "tenho que estudar para uma avaliação",
       "estou preparando uma apresentação da faculdade",
       "estou lendo material da aula",
-      "quero aprender uma matéria da escola"
+      "quero aprender uma matéria da escola",
+      "estou revisando conteúdo para a prova",
+      "estou estudando o conteúdo de uma avaliação",
+      "revisei as matérias para uma avaliação",
+      "estou preparando conteúdo da escola para estudar"
     ],
     "livros": [
       "estou lendo um romance literário",
@@ -230,6 +246,40 @@
     [
       "desconhecido",
       "não quero falar de música"
+    ]
+  ],
+  "followupValidation": [
+    [
+      "jogos",
+      "joguei uma aventura durante horas no videogame"
+    ],
+    [
+      "arte",
+      "produzi ilustrações de personagens digitais"
+    ],
+    [
+      "trabalho",
+      "tive um dia longo de expediente na empresa"
+    ],
+    [
+      "estudos",
+      "revisei matérias da escola para a prova"
+    ],
+    [
+      "desconhecido",
+      "qual a capital da Suécia?"
+    ],
+    [
+      "desconhecido",
+      "quero uma cantada engraçada"
+    ],
+    [
+      "desconhecido",
+      "não quero estudar para a prova"
+    ],
+    [
+      "desconhecido",
+      "gostaria de falar de filmes e jogos"
     ]
   ]
 }
