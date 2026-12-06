@@ -226,3 +226,7 @@ Testes do pipeline sem pesos: `python -m unittest -v test_translate_corpus`. O t
 A tela principal passou a ter uma barra lateral recolhível com personagens, memória, aprendizado, configurações e ferramentas, um cabeçalho compacto e uma área de conversa sem moldura. As ações de corrigir e guardar resposta estão no menu de três pontos de cada mensagem; copiar fica disponível junto ao menu. O campo de mensagem cresce com o texto, Enter envia e Shift+Enter insere nova linha. O tema individual permanece disponível. Em telas estreitas a barra lateral abre sob demanda. Não foram removidas funções ou migrados dados.
 
 O módulo social-checkin distingue perguntas diretas à assistente, incluindo "tudo bem?", "esta bem?" e abreviações, de afirmações como "estou bem". Respostas recíprocas exigem contexto social recente do mesmo modo; o aprendizado explícito e comandos protegidos mantêm prioridade. A melhoria é baseada em padrões explícitos, não em um novo modelo de linguagem. Não amplia o repertório de conteúdo sexual explícito. A compreensão geral continua limitada. Testes unitários em test/social-checkin.test.js.
+
+## ELIZA Studio — experimento GRU + Markov
+
+O treinamento separado da aplicação está em [hybrid/README.md](hybrid/README.md). O workflow do GitHub Actions prepara dados, treina em CPU, valida e exporta pesos prontos para inferência. Ainda não está integrado ao chat e não é uma atualização do modelo conversacional de produção.

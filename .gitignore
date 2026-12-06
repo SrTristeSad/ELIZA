@@ -8,3 +8,5 @@ data/corpus-*.json*
 data/translation-model/
 .venv-translation/
 __pycache__/
+
+hybrid-output/
