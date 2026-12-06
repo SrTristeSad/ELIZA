@@ -139,9 +139,9 @@ Em **Personagens → Estilo avançado**, configure expressão característica (a
 
 ## Próxima etapa reservada — ELIZA 3.6
 
-Status: pendente, pausada a pedido do criador após a versão 3.5. Retomar após discutir a viabilidade de geração local de imagens com baixo consumo de memória.
+Status: retomada e implementada na versão 3.6. A pesquisa de geração local de imagens permanece separada.
 
-Escopo registrado, ainda não implementado:
+Escopo retomado:
 - Avatares personalizados.
 - Galeria de personagens.
 - Interface de conversação mais moderna.
@@ -150,3 +150,9 @@ Escopo registrado, ainda não implementado:
 - Importação e exportação de fichas de personagens.
 
 A investigação de geração de imagens é separada e não altera automaticamente o escopo da versão 3.6.
+
+## Motor 3.6 — galeria, aparência e fichas portáteis
+
+Abra **Galeria** para alternar entre personagens, criar novos e exportar/importar fichas JSON. O editor **Personagens** permite tema escuro/claro, cinco cores, símbolos e avatar importado de PNG, JPEG ou WebP. O navegador recorta e reduz a imagem a 96 × 96 pixels PNG antes de enviar. O servidor restringe o formato, tamanho e dimensões declaradas do PNG; não aceita SVG, links remotos nem outros tipos de imagem. A imagem é armazenada localmente na ficha. A interface usa cores e temas por personagem e um layout responsivo; o repertório avançado agora possui linhas editáveis de modo, intenção e resposta, sem JSON manual.
+
+O formato de intercâmbio é `{format:"eliza-character",version:1,character:{name,description,greeting,profile,style,appearance}}`. Exporta somente os campos da ficha; não exporta identificador, histórico, fatos, preferências nem respostas ensinadas. Importa como novo personagem com novo identificador e memória vazia, sujeito ao limite de 20 personagens e às validações existentes. A aparência é preservada ao apagar memória. As fichas antigas recebem valores padrão e não exigem conversão manual. Não há geração neural de imagens nesta versão, nem sincronização externa. O avatar é um arquivo fornecido pelo usuário, não uma imagem produzida por IA. Faça backup de `data/local.json` antes de atualizar.

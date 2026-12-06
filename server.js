@@ -31,9 +31,9 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET' && req.url==='/api/dataset/example')return json(200,require('./dataset-extra.json'));
     if(req.method==='GET' && req.url==='/api/history')return json(200,history('eliza'));
     if(req.method==='GET' && req.url==='/api/characters')return json(200,{characters:characters.list(db)});
-    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language','/api/dataset/validate','/api/characters/create','/api/characters/update','/api/characters/remove','/api/characters/history'].includes(req.url)){
+    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language','/api/dataset/validate','/api/characters/create','/api/characters/update','/api/characters/remove','/api/characters/history','/api/characters/export','/api/characters/import'].includes(req.url)){
       if(!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin) || !req.headers['content-type']?.startsWith('application/json')) return json(403,{error:'Origem inválida'});
-      let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/api/dataset/validate'?dataset.limits.bytes:req.url.startsWith('/api/characters/')?32768:8192))return json(413,{error:'Mensagem longa demais'});}
+      let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/api/dataset/validate'?dataset.limits.bytes:req.url.startsWith('/api/characters/')?131072:8192))return json(413,{error:'Mensagem longa demais'});}
       let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
       if(!data||typeof data!=='object'||Array.isArray(data))return json(400,{error:'Dados inválidos'});
       if(req.url==='/api/dataset/validate'){
@@ -50,9 +50,10 @@ const server=http.createServer(async(req,res)=>{
       if(req.url.startsWith('/api/characters/')){
         try{
           if(req.url==='/api/characters/history')return json(200,history(data.characterId));
-          if(req.url!=='/api/characters/create'&&typeof data.characterId!=='string')throw new RangeError('Selecione um personagem.');
+          if(req.url==='/api/characters/export')return json(200,characters.exportCard(db,data.characterId));
+          if(!['/api/characters/create','/api/characters/import'].includes(req.url)&&typeof data.characterId!=='string')throw new RangeError('Selecione um personagem.');
           const next=clone();
-          const result=req.url==='/api/characters/create'?{character:characters.create(next,data)}:req.url==='/api/characters/update'?{character:characters.update(next,data.characterId,data)}:{removed:characters.remove(next,data.characterId)};
+          const result=req.url==='/api/characters/import'?{character:characters.importCard(next,data.card)}:req.url==='/api/characters/create'?{character:characters.create(next,data)}:req.url==='/api/characters/update'?{character:characters.update(next,data.characterId,data)}:{removed:characters.remove(next,data.characterId)};
           commit(next);return json(200,result);
         }catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
       }
