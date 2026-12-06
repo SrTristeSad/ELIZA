@@ -1,4 +1,4 @@
-name: Train ELIZA hybrid v2 (experimental)
+name: Train ELIZA hybrid v3 (experimental)
 on:
   workflow_dispatch:
     inputs:

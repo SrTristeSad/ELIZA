@@ -234,3 +234,7 @@ O treinamento separado da aplicação está em [hybrid/README.md](hybrid/README.
 ### Experimento híbrido 2
 
 O treinamento seguinte usa vocabulário byte BPE, mais pares cotidianos autorais/derivados, regularização e parada antecipada. Veja [hybrid/README.md](hybrid/README.md). Não altera o chat de produção.
+
+### Experimento híbrido 3
+
+Condicionamento persistente pela mensagem e perda contrastiva para investigar se a GRU usa o contexto do usuário. Mesmos dados do experimento 2; avaliação e detalhes em [hybrid/README.md](hybrid/README.md).
