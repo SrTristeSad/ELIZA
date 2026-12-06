@@ -136,3 +136,17 @@ A memória antiga `data/local.json` é migrada em memória para a estrutura vers
 ## Motor 3.5 — estilo individual dos personagens
 
 Em **Personagens → Estilo avançado**, configure expressão característica (até 60 caracteres), até oito interesses temáticos, humor, carinho e flerte em três níveis, e até 20 respostas personalizadas por modo e intenção. O repertório avançado usa JSON com objetos `{mode,intent,reply}`, aceitando as intenções listadas no editor. Exemplo: `[{"mode":"normal","intent":"tecnologia","reply":"Vamos testar essa ideia."}]`. As respostas são texto local informado pelo usuário, não fatos verificados nem treinamento de pesos. O estilo funciona como uma camada determinística de seleção e prefixos sobre intenções conversacionais permitidas. Interesses orientam a escolha de assunto; não são memórias do usuário. Humor e expressão atuam em saudações e brincadeiras; carinho e flerte atuam somente nas intenções do respectivo modo, com flerte condicionado à confirmação autodeclarada. O nível padrão não acrescenta prefixos; não desativa o repertório original do modo. Não altera emoções delicadas, comandos de limite, memória, fatos, respostas ensinadas ou gramática. Referências compostas a preferências pessoais são preservadas. O estilo é salvo na ficha do personagem, inclusive após apagar memória, e personagens antigos recebem configuração padrão sem migração destrutiva. A descrição continua sendo apresentação, não prompt livre. Todos compartilham pesos neurais; não há treinamento individual. O editor de repertório é textual (JSON), não uma tabela visual.
+
+## Próxima etapa reservada — ELIZA 3.6
+
+Status: pendente, pausada a pedido do criador após a versão 3.5. Retomar após discutir a viabilidade de geração local de imagens com baixo consumo de memória.
+
+Escopo registrado, ainda não implementado:
+- Avatares personalizados.
+- Galeria de personagens.
+- Interface de conversação mais moderna.
+- Temas e cores individuais.
+- Editor visual de repertório, sem edição manual de JSON.
+- Importação e exportação de fichas de personagens.
+
+A investigação de geração de imagens é separada e não altera automaticamente o escopo da versão 3.6.
