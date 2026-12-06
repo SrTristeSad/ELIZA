@@ -9,3 +9,6 @@ hybrid-output/
 .venv/
 __pycache__/
 *.pyc
+
+workspace/
+node_modules/

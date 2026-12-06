@@ -2,15 +2,21 @@
 setlocal
 cd /d "%~dp0"
 where py >nul 2>&1
-if not errorlevel 1 (
-  if "%~1"=="" (py -3 -m studio.pipeline --help) else (py -3 -m studio.pipeline %*)
-  exit /b
-)
+if not errorlevel 1 goto launcher
 where python >nul 2>&1
 if errorlevel 1 (
-  echo Instale Python 3.10 ou superior.
+  echo Instale Python 3.10 ou superior: https://www.python.org/downloads/
   pause
   exit /b 1
 )
-if "%~1"=="" (python -m studio.pipeline --help) else (python -m studio.pipeline %*)
-exit /b %ERRORLEVEL%
+python -m studio.visual.server %*
+goto done
+:launcher
+py -3 -m studio.visual.server %*
+:done
+set "RESULT=%ERRORLEVEL%"
+if not "%RESULT%"=="0" (
+  echo O Studio nao iniciou. Confira o erro acima.
+  pause
+)
+exit /b %RESULT%

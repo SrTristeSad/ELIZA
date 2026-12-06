@@ -5,7 +5,7 @@ Dois produtos independentes no mesmo repositório.
 | Produto | Função | Versão |
 |---|---|---|
 | [ELIZA Chatbot](ELIZA-Chatbot/) | Conversas, personagens, memória e inteligência local | 4.2.1 |
-| [ELIZA Studio](ELIZA-Studio/) | Limpeza, tokenização, preparação e treinamento experimental | 0.1.0 |
+| [ELIZA Studio](ELIZA-Studio/) | Limpeza, tokenização, preparação e treinamento experimental | 0.2.0 |
 
 ## ELIZA Chatbot
 
@@ -13,7 +13,7 @@ Abra a pasta [ELIZA-Chatbot](ELIZA-Chatbot/), instale Node.js 22 ou superior e e
 
 ## ELIZA Studio
 
-Abra a pasta [ELIZA-Studio](ELIZA-Studio/). O preparador usa Python 3.10+ e a base de exemplo própria; o treinamento requer dependências opcionais. Veja o [guia completo](ELIZA-Studio/STUDIO.md). Não precisa executar ou instalar o Chatbot. Os pesos GRU + Markov são experimentais e ainda não estão integrados ao chat.
+Abra a pasta [ELIZA-Studio](ELIZA-Studio/) e execute `INICIAR.bat` para abrir o painel local. O preparador usa Python 3.10+ e a base de exemplo própria; o treinamento requer dependências opcionais. Veja o [guia completo](ELIZA-Studio/STUDIO.md). Não precisa executar ou instalar o Chatbot. Os pesos GRU + Markov são experimentais e ainda não estão integrados ao chat.
 
 ## Atualizar instalações antigas
 

@@ -1,4 +1,4 @@
-# ELIZA Studio 0.1.0 — experimental
+# ELIZA Studio 0.2.0 — experimental
 
 Ferramenta independente do chat para preparar corpus e treinar modelos experimentais.
 
@@ -25,4 +25,8 @@ ELIZA-Studio/
 
 Abra esta pasta (ELIZA-Studio) e execute: `python -m studio.pipeline --help` ou `python -m studio.train --help`. O chat não importa o Studio. A preparação usa somente a biblioteca padrão do Python; treinamento opcional requer NumPy e PyTorch. A inferência experimental não está aprovada para o chat.
 
-A base de demonstração própria não depende dos arquivos do Chatbot. `INICIAR.bat` abre a ajuda da CLI (não é interface gráfica). Python 3.10+ é necessário; Node.js é opcional se você copiar datasets/seed.json diretamente para a etapa clean.
+A base de demonstração própria não depende dos arquivos do Chatbot. `INICIAR.bat` inicia o servidor local e abre a interface visual em http://127.0.0.1:7860. Mantenha o terminal aberto. Python 3.10+ é necessário; Node.js é opcional se você copiar datasets/seed.json diretamente para a etapa clean.
+
+## Painel visual
+
+Cole textos, importe TXT/TSV/JSON/JSONL, revise e prepare o vocabulário BPE. O rascunho é salvo em workspace/draft.json (sem criptografia, ignorado pelo Git); os pacotes ficam em hybrid-output/. Texto livre precisa de uma pergunta correspondente. O painel mostra o comando de treinamento local; a execução neural permanece separada e requer as dependências opcionais.
