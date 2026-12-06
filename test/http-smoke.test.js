@@ -45,11 +45,20 @@ test('servidor real: paginas, chat, memoria, isolamento e persistencia', {timeou
    const r=await fetch(base+route,{...(data===undefined?{}:{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify(data)}),signal:AbortSignal.timeout(4000)});
    const body=await r.json();assert.equal(r.status,expected,route+': '+JSON.stringify(body));return body;
   }
+  // An invalid optional model must not stop the stable chat.
+  fs.mkdirSync(path.join(tmp,'data'),{recursive:true});
+  fs.writeFileSync(path.join(tmp,'data','conditional-local.json'),'{invalid');
   await boot();
+  await call('/api/language',{model:'conditional',prompt:'oi'},503);
   for(const route of ['/','/dataset','/corpus-review','/rhythm.js']){
    const r=await fetch(base+route,{signal:AbortSignal.timeout(4000)});assert.equal(r.status,200,route);assert.ok((await r.text()).length>100);
   }
   const first=await call('/api/chat',{message:'oi',mode:'normal'});assert.equal(typeof first.reply,'string');assert.ok(first.reply.length);assert.equal(typeof first.turnId,'string');
+  const check=await call('/api/chat',{message:'tudo bem?',mode:'normal',experimental:true});assert.equal(check.method,'social-checkin');
+  const after=await call('/api/chat',{message:'esta bem ?',mode:'normal'});assert.equal(after.intent,'estado_assistente');
+  const topic=await call('/api/chat',{message:'vamos falar de música',mode:'normal',experimental:true});assert.notEqual(topic.method,'neural-dialogue-ranked');
+  const follow=await call('/api/chat',{message:'rock',mode:'normal'});assert.equal(follow.intent,'continuidade');
+  const otherText=await call('/api/chat',{message:'zzzzzz qqqqqq',mode:'normal'});assert.equal(otherText.intent,'desconhecido');assert.equal(otherText.topic,null);
   const remember=await call('/api/chat',{message:'Lembre que aprendi Python',mode:'normal'});assert.equal(remember.intent,'episodio');
   const records=await call('/api/memory/list',{mode:'normal',query:'Python'});assert.ok(records.entries.some(r=>r.type==='event'));
   await call('/api/memory/save',{id:first.turnId,mode:'normal'});

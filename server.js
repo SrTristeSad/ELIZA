@@ -4,17 +4,24 @@ const {respond,learning,normalize}=require('./engine');
 const corpusAPI=require('./corpus');
 const corpusLocal=path.join(__dirname,'data','corpus-reviewed.json');
 const corpus=corpusAPI.create([...require('./corpus-original.json'),...(fs.existsSync(corpusLocal)?JSON.parse(fs.readFileSync(corpusLocal,'utf8')):[])]);
-const {makeLanguage}=require('./language');
-const language=makeLanguage(require('./language-corpus.json'));
-const neuralLanguage=require('./neural-language').create(require('./language-corpus.json'),require('./neural-language-models.json'));
+// Research engines are not part of the conversation pipeline and load only on demand.
 const dataset=require('./dataset');
-const expanded=dataset.merge(require('./conditional-data.json'),require('./dataset-extra.json'));
-const localModel=path.join(__dirname,'data','conditional-local.json');
-const bundle=fs.existsSync(localModel)?JSON.parse(fs.readFileSync(localModel,'utf8')):{version:1,groups:expanded.groups,models:require('./dataset-expanded-models.json')};
-if(bundle.version!==1)throw Error('Modelo local incompatível.');
-const conditional=require('./conditional-language').create(dataset.validate(bundle.groups).groups,bundle.models);
-const contextData=require('./context-data.json');
-const contextual=require('./contextual').makeContextual(require('./text').canonical,contextData.topics,require('./composition.json'),contextData.commands,require('./context-network'),require('./context-model.json'));
+let expanded,labModels;
+function getExpanded(){return expanded??=dataset.merge(require('./conditional-data.json'),require('./dataset-extra.json'));}
+function getLabModel(model){
+  labModels??=new Map();
+  if(labModels.has(model))return labModels.get(model);
+  let generator;
+  if(model==='trigram')generator=require('./language').makeLanguage(require('./language-corpus.json'));
+  else if(model==='neural')generator=require('./neural-language').create(require('./language-corpus.json'),require('./neural-language-models.json'));
+  else{
+    const local=path.join(__dirname,'data','conditional-local.json');
+    const bundle=fs.existsSync(local)?JSON.parse(fs.readFileSync(local,'utf8')):{version:1,groups:getExpanded().groups,models:require('./dataset-expanded-models.json')};
+    if(bundle.version!==1)throw new RangeError('Modelo experimental incompatível.');
+    generator=require('./conditional-language').create(dataset.validate(bundle.groups).groups,bundle.models);
+  }
+  labModels.set(model,generator);return generator;
+}
 const file=path.join(__dirname,'data','local.json');
 const {characters}=require('./characters');
 const characterStyle=require('./character-style');
@@ -45,15 +52,15 @@ const server=http.createServer(async(req,res)=>{
       let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
       if(!data||typeof data!=='object'||Array.isArray(data))return json(400,{error:'Dados inválidos'});
       if(req.url==='/api/dataset/validate'){
-        try{return json(200,dataset.merge(expanded.groups,data.groups).stats);}catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
+        try{return json(200,dataset.merge(getExpanded().groups,data.groups).stats);}catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
       }
       if(req.url==='/api/language'){
         try{
           const model=data.model??'trigram';
           if(!['trigram','neural','conditional'].includes(model))return json(400,{error:'Modelo inválido'});
-          return json(200,(model==='conditional'?conditional:model==='neural'?neuralLanguage:language).generate(data));
+          return json(200,getLabModel(model).generate(data));
         }
-        catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
+        catch(err){if(err instanceof RangeError)return json(400,{error:err.message});console.warn('Laboratório indisponível:',err?.name);return json(503,{error:'Modelo experimental indisponível. O chat continua funcionando.'});}
       }
       if(req.url.startsWith('/api/characters/')){
         try{
@@ -89,8 +96,10 @@ const server=http.createServer(async(req,res)=>{
       }
       if(req.url==='/api/reset'){const next=clone();characters.reset(next,selected.id);commit(next);return json(200,{ok:true});}
       if(typeof data.message!=='string'||!normalize(data.message)||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
-      const next=clone(),card=characters.get(next,selected.id),state=card.state;const snapshot=contextual.capture(state,data);
-      const result=characterStyle.apply(card,characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile,corpus),state,data),state,snapshot)),data);const last=state.history.at(-1);if(last)Object.assign(last,{id:randomUUID(),mood:result.mood,method:result.method,composed:result.composed});const archived=last?longMemory.autoSave(state,last,data):null;commit(next);return json(200,{...result,turnId:last?.id,archived});
+      const next=clone(),card=characters.get(next,selected.id),state=card.state;
+      const base=respond(data.message,state,data.mode,data.adult,data.profile,corpus);
+      const result=characterStyle.apply(card,characters.adapt(card,base),data);
+      const last=state.history.at(-1);if(last)Object.assign(last,{id:randomUUID(),reply:result.reply,intent:result.intent,topic:result.topic,mood:result.mood,method:result.method,composed:result.composed});const archived=last?longMemory.autoSave(state,last,data):null;commit(next);return json(200,{...result,turnId:last?.id,archived});
     }
     json(404,{error:'Não encontrado'});
   }catch(err){console.error('Falha interna:',err?.code||err?.name||'Error');if(!res.headersSent)json(500,{error:'Não foi possível concluir a operação.'});else res.destroy();}

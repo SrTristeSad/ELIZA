@@ -133,3 +133,5 @@ test("novo repertório flerte",()=>assert.ok((()=>{return respond("manda uma can
 test("novo repertório flerte restrito",()=>assert.ok((()=>{return respond("manda uma cantada nerd",{}).intent!=="flerte_humor";})()));
 test("limite novo de flerte",()=>assert.ok((()=>{return respond("chega de flerte",{},"flerte",true).intent==="limite";})()));
 test("pausa limpa tópico",()=>assert.ok((()=>{const s={};respond("vamos falar de música",s);respond("prefiro nao falar disso",s);return s.context.topic===null;})()));
+
+ test("texto desconhecido não herda assunto",()=>{const s={};respond("vamos falar de música",s);const r=respond("zzzzzz qqqqqq",s);assert.equal(r.intent,"desconhecido");assert.equal(r.topic,null);});

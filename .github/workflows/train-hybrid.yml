@@ -6,10 +6,6 @@ on:
         description: "Epochs (1-60)"
         default: "30"
         type: string
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/train-hybrid.yml'
 permissions:
   contents: read
 concurrency:

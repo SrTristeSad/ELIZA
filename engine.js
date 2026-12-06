@@ -125,9 +125,7 @@ function respond(message,state,mode='normal',adult=false,profile,corpus){
   const hit=corpus.find(raw,mode,adult,state.history.slice(-5).map(t=>t.reply));
   if(hit){reply=hit.reply;intent='corpus_dialogo';linguistic=hit.method;extra={source:hit.source,corpusId:hit.id};ctx.topic=null;ctx.ttl=0;ctx.usedFollowups=[];}
  }
- if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&!raw.includes('?')&&input.split(' ').length<=8&&!/\b(nao|nunca|nem)\b/.test(input)){
-  reply=choose(topics[ctx.topic],state.history);intent='continuidade';
- }
+ // Unrecognized short utterances must not be interpreted as consent to continue an unrelated topic.
  if(!reply){reply=choose(style.fallback,state.history);ctx.topic=null;ctx.ttl=0;}
  ctx.mood=emotional?emotionConfig.tone[expressed.label]:['tristeza','ansiedade','raiva'].includes(intent)?'acolhedora':['humor','flerte','provocacao'].includes(intent)?'brincalhona':['continuidade','preferencia'].includes(intent)?'curiosa':'neutra';
  state.history.push({message,reply,intent,mode,topic:ctx.topic,composed,method:linguistic|| (grammatical?'grammar':emotional?'emotion':intent===d?.intent?matched.method:null),...extra,time:new Date().toISOString()});state.history=state.history.slice(-200);
