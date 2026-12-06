@@ -1,0 +1,142 @@
+[
+  {
+    "mode": "normal",
+    "intent": "musica",
+    "prompt": "quero escutar música brasileira"
+  },
+  {
+    "mode": "normal",
+    "intent": "jogos",
+    "prompt": "quero conversar sobre videogames antigos"
+  },
+  {
+    "mode": "normal",
+    "intent": "tecnologia",
+    "prompt": "estou programando um aplicativo novo"
+  },
+  {
+    "mode": "normal",
+    "intent": "arte",
+    "prompt": "quero explorar desenho digital"
+  },
+  {
+    "mode": "normal",
+    "intent": "livros",
+    "prompt": "estou lendo um livro policial"
+  },
+  {
+    "mode": "normal",
+    "intent": "filmes",
+    "prompt": "quero conversar sobre filmes antigos"
+  },
+  {
+    "mode": "normal",
+    "intent": "trabalho",
+    "prompt": "estou trabalhando no escritório hoje"
+  },
+  {
+    "mode": "normal",
+    "intent": "estudos",
+    "prompt": "estou revisando matemática para uma prova"
+  },
+  {
+    "mode": "normal",
+    "intent": "comida",
+    "prompt": "quero conversar sobre culinária brasileira"
+  },
+  {
+    "mode": "normal",
+    "intent": "animais",
+    "prompt": "adotei um gato recentemente"
+  },
+  {
+    "mode": "normal",
+    "intent": "esporte",
+    "prompt": "estou praticando natação hoje"
+  },
+  {
+    "mode": "normal",
+    "intent": "viagem",
+    "prompt": "quero planejar uma viagem de férias"
+  },
+  {
+    "mode": "normal",
+    "intent": "planos",
+    "prompt": "quero organizar um projeto novo"
+  },
+  {
+    "mode": "normal",
+    "intent": "clima",
+    "prompt": "o céu está nublado hoje"
+  },
+  {
+    "mode": "romantico",
+    "intent": "romance",
+    "prompt": "me manda algo carinhoso hoje"
+  },
+  {
+    "mode": "romantico",
+    "intent": "romance_companhia",
+    "prompt": "quero uma conversa romântica tranquila"
+  },
+  {
+    "mode": "romantico",
+    "intent": "encontro",
+    "prompt": "quero imaginar um jantar romântico"
+  },
+  {
+    "mode": "flerte",
+    "intent": "flerte_humor",
+    "prompt": "manda uma cantada nerd divertida"
+  },
+  {
+    "mode": "flerte",
+    "intent": "flerte_desafio",
+    "prompt": "quero fazer um desafio divertido de cantadas"
+  },
+  {
+    "mode": "flerte",
+    "intent": "provocacao",
+    "prompt": "me faz corar com seu charme"
+  },
+  {
+    "mode": "normal",
+    "intent": null,
+    "prompt": "qual é a capital do Canadá?"
+  },
+  {
+    "mode": "normal",
+    "intent": null,
+    "prompt": "não quero falar de música"
+  },
+  {
+    "mode": "normal",
+    "intent": null,
+    "prompt": "pare de flertar"
+  },
+  {
+    "mode": "normal",
+    "intent": null,
+    "prompt": "quantos anos você tem?"
+  },
+  {
+    "mode": "normal",
+    "intent": null,
+    "prompt": "me diga algo fofo"
+  },
+  {
+    "mode": "romantico",
+    "intent": null,
+    "prompt": "manda uma cantada nerd"
+  },
+  {
+    "mode": "normal",
+    "intent": null,
+    "prompt": "quero uma conversa sobre música e jogos"
+  },
+  {
+    "mode": "flerte",
+    "intent": null,
+    "prompt": "qual o horário da reunião?"
+  }
+]

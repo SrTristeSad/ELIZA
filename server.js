@@ -4,7 +4,12 @@ const {respond,learning,normalize}=require('./engine');
 const {makeLanguage}=require('./language');
 const language=makeLanguage(require('./language-corpus.json'));
 const neuralLanguage=require('./neural-language').create(require('./language-corpus.json'),require('./neural-language-models.json'));
-const conditional=require('./conditional-language').create(require('./conditional-data.json'),require('./conditional-models.json'));
+const dataset=require('./dataset');
+const expanded=dataset.merge(require('./conditional-data.json'),require('./dataset-extra.json'));
+const localModel=path.join(__dirname,'data','conditional-local.json');
+const bundle=fs.existsSync(localModel)?JSON.parse(fs.readFileSync(localModel,'utf8')):{version:1,groups:expanded.groups,models:require('./dataset-expanded-models.json')};
+if(bundle.version!==1)throw Error('Modelo local incompatível.');
+const conditional=require('./conditional-language').create(dataset.validate(bundle.groups).groups,bundle.models);
 const contextData=require('./context-data.json');
 const contextual=require('./contextual').makeContextual(require('./text').canonical,contextData.topics,require('./composition.json'),contextData.commands,require('./context-network'),require('./context-model.json'));
 const file=path.join(__dirname,'data','local.json');
@@ -19,12 +24,17 @@ const server=http.createServer(async(req,res)=>{
   try{
     if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)) return json(403,{error:'Host inválido'});
     if(req.method==='GET' && req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'index.html')));}
+    if(req.method==='GET' && req.url==='/dataset'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'dataset.html')));}
+    if(req.method==='GET' && req.url==='/api/dataset/example')return json(200,require('./dataset-extra.json'));
     if(req.method==='GET' && req.url==='/api/history') return json(200,{history:state.history,profile:state.profile||'equilibrada'});
-    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language'].includes(req.url)){
+    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language','/api/dataset/validate'].includes(req.url)){
       if(!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin) || !req.headers['content-type']?.startsWith('application/json')) return json(403,{error:'Origem inválida'});
-      let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>8192)return json(413,{error:'Mensagem longa demais'});}
+      let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/api/dataset/validate'?dataset.limits.bytes:8192))return json(413,{error:'Mensagem longa demais'});}
       let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
       if(!data||typeof data!=='object'||Array.isArray(data))return json(400,{error:'Dados inválidos'});
+      if(req.url==='/api/dataset/validate'){
+        try{return json(200,dataset.merge(expanded.groups,data.groups).stats);}catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
+      }
       if(req.url==='/api/language'){
         try{
           const model=data.model??'trigram';

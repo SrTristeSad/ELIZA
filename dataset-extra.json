@@ -1,0 +1,162 @@
+[
+  {
+    "intent": "trabalho",
+    "mode": "normal",
+    "prompts": [
+      "meu trabalho",
+      "fui trabalhar",
+      "estou trabalhando no escritório",
+      "tive uma reunião no trabalho",
+      "meu expediente está corrido"
+    ],
+    "answers": [
+      "Qual tarefa ocupou mais tempo hoje?",
+      "Como você organiza suas prioridades no trabalho?",
+      "Tem alguma parte da rotina que gostaria de melhorar?"
+    ]
+  },
+  {
+    "intent": "estudos",
+    "mode": "normal",
+    "prompts": [
+      "estou estudando",
+      "vou estudar",
+      "estou revisando para uma prova",
+      "preciso estudar matemática",
+      "tenho uma apresentação da faculdade"
+    ],
+    "answers": [
+      "Qual assunto você está tentando entender?",
+      "Quer começar por um exemplo ou pela teoria?",
+      "Qual parte do conteúdo parece mais difícil?"
+    ]
+  },
+  {
+    "intent": "comida",
+    "mode": "normal",
+    "prompts": [
+      "vamos falar de comida",
+      "estou com fome",
+      "quero preparar uma receita",
+      "estou cozinhando",
+      "quero falar de culinária"
+    ],
+    "answers": [
+      "Qual prato você está pensando em preparar?",
+      "Você prefere experimentar sabores novos ou repetir seus favoritos?",
+      "Que ingredientes você tem disponíveis?"
+    ]
+  },
+  {
+    "intent": "animais",
+    "mode": "normal",
+    "prompts": [
+      "tenho um cachorro",
+      "tenho um gato",
+      "vamos falar de animais",
+      "adotei um coelho",
+      "quero conversar sobre pássaros"
+    ],
+    "answers": [
+      "Qual comportamento desse animal chama sua atenção?",
+      "Você tem alguma história divertida sobre animais?",
+      "O que gostaria de conhecer sobre esse animal?"
+    ]
+  },
+  {
+    "intent": "esporte",
+    "mode": "normal",
+    "prompts": [
+      "pratico esporte",
+      "vamos falar de esporte",
+      "estou treinando",
+      "fui correr",
+      "estou praticando natação"
+    ],
+    "answers": [
+      "Qual modalidade mais desperta sua curiosidade?",
+      "Você prefere praticar por diversão ou estabelecer uma meta?",
+      "O que costuma ser mais interessante durante uma partida?"
+    ]
+  },
+  {
+    "intent": "viagem",
+    "mode": "normal",
+    "prompts": [
+      "quero viajar",
+      "vamos falar de viagem",
+      "estou planejando férias",
+      "quero conhecer outra cidade",
+      "estou organizando um roteiro de viagem"
+    ],
+    "answers": [
+      "Que tipo de lugar você gostaria de conhecer?",
+      "Você prefere explorar cidades ou ficar perto da natureza?",
+      "O que faria essa viagem valer a pena para você?"
+    ]
+  },
+  {
+    "intent": "planos",
+    "mode": "normal",
+    "prompts": [
+      "tenho um plano",
+      "estou fazendo planos",
+      "tenho uma ideia",
+      "quero começar um projeto",
+      "quero organizar um projeto pessoal"
+    ],
+    "answers": [
+      "Qual é a primeira etapa que você imagina?",
+      "O que gostaria de alcançar com esse plano?",
+      "Que parte da ideia você poderia testar primeiro?"
+    ]
+  },
+  {
+    "intent": "clima",
+    "mode": "normal",
+    "prompts": [
+      "está chovendo",
+      "está muito quente",
+      "dia chuvoso",
+      "está fazendo frio",
+      "o céu está nublado"
+    ],
+    "answers": [
+      "Esse tempo mudou alguma coisa nos seus planos?",
+      "Que tipo de clima você prefere para passear?",
+      "Você costuma observar as mudanças do tempo?"
+    ]
+  },
+  {
+    "intent": "encontro",
+    "mode": "romantico",
+    "prompts": [
+      "vamos ter um encontro",
+      "encontro romântico",
+      "quero imaginar um encontro",
+      "vamos imaginar um passeio romântico",
+      "quero um jantar romântico imaginário"
+    ],
+    "answers": [
+      "Um café tranquilo seria um cenário agradável para um encontro imaginário.",
+      "Que tal imaginar um passeio por uma praça iluminada?",
+      "Uma conversa divertida seria um bom começo para esse cenário."
+    ]
+  },
+  {
+    "intent": "provocacao",
+    "mode": "flerte",
+    "prompts": [
+      "me deixa sem graça",
+      "me faz corar",
+      "fala algo provocante",
+      "me surpreenda com seu charme",
+      "me deixa corada"
+    ],
+    "answers": [
+      "Seu senso de humor está tornando essa conversa bem interessante.",
+      "Com esse charme todo, vou precisar caprichar na próxima piada.",
+      "Você chegou com confiança suficiente para ganhar um concurso de cantadas."
+    ]
+  }
+]
