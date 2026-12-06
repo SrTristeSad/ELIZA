@@ -57,16 +57,22 @@ class Library:
         self.get(ident)
         self.replace([d for d in self.data['documents'] if d['id']!=ident])
 
-    def prepare(self,size):
-        bundle=prepare_documents(self.data['documents'],size)
+    def prepare(self,size,automatic=False):
+        docs=self.data['documents']
+        if automatic:
+            docs=[];seen=set()
+            for old in self.data['documents']:
+                d=document(old['id'],old['title'],old['category'],old['source'],old['text'],True)
+                if d['sha256'] not in seen:docs.append(d);seen.add(d['sha256'])
+        bundle=prepare_documents(docs,size,allow_train_only=automatic)
         validate_bundle(bundle)
         run='text-'+uuid.uuid4().hex
         folder=self.root/'hybrid-output'/run
         folder.mkdir(parents=True,exist_ok=False)
         try:
             write_json(folder/'text-prepared.json',bundle)
-            info=dict(run=run,vocabulary=len(bundle['vocabulary']),statistics=bundle['statistics'])
-            self.save({**self.data,'prepared':info})
+            info=dict(run=run,vocabulary=len(bundle['vocabulary']),statistics=bundle['statistics'],evaluation=bundle['evaluation'])
+            self.save({**self.data,'documents':docs,'prepared':info})
         except Exception:
             shutil.rmtree(folder,ignore_errors=True);raise
 
@@ -85,25 +91,32 @@ class Library:
                 f.seek(max(0,p.stat().st_size-4000));info['log']=f.read().decode('utf-8',errors='replace')
         return info
 
-    def train(self,epochs,hidden):
+    def train(self,epochs,hidden,dialogue=None):
         self.training_status()
         if self.process is not None:raise ValueError('Já existe um treinamento em execução.')
         if type(epochs)!=int or not 1<=epochs<=60 or type(hidden)!=int or hidden not in (64,128,256,448):
             raise ValueError('Configuração inválida.')
-        if not self.data['prepared']:raise ValueError('Prepare os textos primeiro.')
+        info=dialogue if dialogue is not None else self.data['prepared']
+        if not info:raise ValueError('Prepare os dados primeiro.')
         from importlib.util import find_spec
         if not find_spec('numpy') or not find_spec('torch'):
             raise ValueError('Instale NumPy e PyTorch CPU conforme STUDIO.md. A preparação não precisa deles.')
-        run=self.data['prepared']['run'];folder=self.root/'hybrid-output'/run
-        if (folder/'pretrained').exists():raise ValueError('Este pacote já foi usado. Prepare outra execução.')
+        run=info['run'];folder=self.root/'hybrid-output'/run
+        kind='dialogue' if dialogue is not None else 'text'
+        output=folder/('model' if kind=='dialogue' else 'pretrained')
+        if output.exists():raise ValueError('Este pacote já foi usado. Prepare outra execução.')
+        if kind=='dialogue':
+            cmd=[sys.executable,'-m','studio.train','train',str(folder/'split.json'),str(output),'--prepared',str(folder/'prepared.json'),'--allow-train-only']
+        else:cmd=[sys.executable,'-m','studio.train','pretrain',str(folder/'text-prepared.json'),str(output)]
+        cmd+=['--epochs',str(epochs),'--hidden',str(hidden)]
         self.log=(folder/'training.log').open('w',encoding='utf-8')
         try:
-            self.process=subprocess.Popen([sys.executable,'-m','studio.train','pretrain',str(folder/'text-prepared.json'),str(folder/'pretrained'),'--epochs',str(epochs),'--hidden',str(hidden)],
+            self.process=subprocess.Popen(cmd,
                 cwd=self.root,stdout=self.log,stderr=subprocess.STDOUT,
                 env={**os.environ,'PYTHONUTF8':'1','PYTHONUNBUFFERED':'1','OMP_NUM_THREADS':'2','OPENBLAS_NUM_THREADS':'1'})
         except Exception:
             self.log.close();self.log=None;raise
-        self.training=dict(run=run,status='running')
+        self.training=dict(run=run,status='running',kind=kind,output=str(output.relative_to(self.root)))
 
     def close(self):
         if self.process is not None:

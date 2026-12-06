@@ -5,7 +5,7 @@ import re
 import unicodedata
 from collections import defaultdict
 from studio.tokenizacao.bpe import ByteBPE, normalize
-from studio.limpeza.cleaner import PII
+from studio.limpeza.privacy import mask_text
 from studio.textos.cleanup import scrub
 from studio.shared.io import SPLITS
 
@@ -21,7 +21,7 @@ def fingerprint(text):
 def metadata(value, field, limit=160):
     if not isinstance(value,str) or not value.strip() or len(value)>limit or any(unicodedata.category(c) in ('Cc','Cf','Cs') for c in value):
         raise ValueError('Informe '+field+' válido.')
-    return value.strip()
+    return mask_text(value.strip())[0]
 
 def clean_with_report(raw):
     if not isinstance(raw,str) or len(raw.encode('utf-8'))>MAX_DOCUMENT_BYTES:
@@ -29,8 +29,8 @@ def clean_with_report(raw):
     text,report=scrub(raw)
     if not text or not any(c.isalnum() for c in text):
         raise ValueError('Texto vazio ou inválido.')
-    if PII.search(text):
-        raise ValueError('Possível e-mail, CPF ou telefone no texto. Revise antes de importar.')
+    text,masked=mask_text(text)
+    if masked:report['dados_mascarados']=masked
     return text,dict(report,original_characters=len(raw),cleaned_characters=len(text))
 
 def clean_text(raw):
@@ -49,8 +49,9 @@ def document(ident,title,category,source,text,reviewed=False):
     return dict(id=metadata(ident,'identificador'),title=title,category=category,source=source,text=text,
                 reviewed=reviewed is True,sha256=fingerprint(text),statistics=stats(text),cleanup=report)
 
-def divide(docs):
-    if len(docs)<3:raise ValueError('Adicione pelo menos três obras independentes para treino, validação e teste.')
+def divide(docs,allow_train_only=False):
+    if not docs:raise ValueError('Adicione pelo menos um texto.')
+    if len(docs)<3 and not allow_train_only:raise ValueError('Adicione pelo menos três obras independentes para treino, validação e teste.')
     if any(not d['reviewed'] for d in docs):raise ValueError('Revise todos os documentos antes de preparar.')
     parent=list(range(len(docs)));seen={}
     def root(i):
@@ -65,7 +66,9 @@ def divide(docs):
             else:seen[k]=i
     groups=defaultdict(list)
     for i,d in enumerate(docs):groups[root(i)].append(d)
-    if len(groups)<3:raise ValueError('As obras ou parágrafos repetidos formam menos de três grupos independentes.')
+    if len(groups)<3:
+        if allow_train_only:return {'train':list(docs),'validation':[],'test':[]}
+        raise ValueError('As obras ou parágrafos repetidos formam menos de três grupos independentes.')
     ordered=sorted(groups.values(),key=lambda g:(-sum(len(d['text']) for d in g),min(d['id'] for d in g)))
     out={k:[] for k in SPLITS};weights={k:0 for k in SPLITS}
     total=sum(len(d['text']) for d in docs);targets=dict(zip(SPLITS,(total*.8,total*.1,total*.1)))
@@ -76,9 +79,9 @@ def divide(docs):
         out[dest].extend(g);weights[dest]+=sum(len(d['text']) for d in g)
     return out
 
-def prepare_documents(docs,size=512):
+def prepare_documents(docs,size=512,allow_train_only=False):
     if type(size)!=int or not 261<=size<=1024:raise ValueError('Vocabulário de 261 a 1024 tokens.')
-    split=divide(docs)
+    split=divide(docs,allow_train_only)
     vocab=ByteBPE.fit((p for d in split['train'] for p in paragraphs(d['text'])),size)
     sequences={};summary={}
     for name,items in split.items():
@@ -92,7 +95,7 @@ def prepare_documents(docs,size=512):
         sequences[name]=seq
         summary[name]=dict(documents=len(items),sequences=len(seq),tokens=sum(len(r['ids'])-1 for r in seq))
     return {'format':'eliza-text-causal-1','vocabulary':vocab.words,'merges':vocab.merges,
-            'window':WINDOW,'splits':sequences,'documents':{k:[{a:d[a] for a in ('id','title','source','category','sha256')} for d in v] for k,v in split.items()},
+            'window':WINDOW,'evaluation':'independent' if split['test'] else 'train-only','splits':sequences,'documents':{k:[{a:d[a] for a in ('id','title','source','category','sha256')} for d in v] for k,v in split.items()},
             'statistics':summary}
 
 def validate_bundle(data):
@@ -100,6 +103,9 @@ def validate_bundle(data):
         raise ValueError('Pacote de texto incompatível.')
     vocab=ByteBPE(data['vocabulary'],data['merges'])
     if set(data['splits'])!=set(SPLITS) or set(data['documents'])!=set(SPLITS):raise ValueError('Divisão inválida.')
+    mode=data.get('evaluation','independent')
+    if mode not in ('independent','train-only'):raise ValueError('Modo de avaliação inválido.')
+    if mode=='train-only' and any(data['splits'][k] or data['documents'][k] for k in ('validation','test')):raise ValueError('Pacote sem avaliação inconsistente.')
     seen=set();sources=set();hashes=set()
     for k in SPLITS:
         ids=set()
@@ -109,7 +115,9 @@ def validate_bundle(data):
             if ident in seen or source in sources or digest in hashes:raise ValueError('Documento ou obra em mais de um conjunto.')
             seen.add(ident);ids.add(ident);current_sources.add(source);current_hashes.add(digest)
         sources.update(current_sources);hashes.update(current_hashes)
-        if not ids or not data['splits'][k]:raise ValueError('Conjunto vazio.')
+        if not ids or not data['splits'][k]:
+            if mode=='train-only' and k!='train' and not ids and not data['splits'][k]:continue
+            raise ValueError('Conjunto vazio.')
         used=set()
         for r in data['splits'][k]:
             tokens=r['ids']

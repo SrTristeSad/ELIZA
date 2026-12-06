@@ -41,26 +41,27 @@ def pretrain(args):
             total+=loss.item();count+=n
         return total/count
     args.output.mkdir(parents=True,exist_ok=False)
+    evaluated=bool(data['splits']['validation'])
     best=float('inf');best_epoch=0;curve=[];stale=0
     for epoch in range(1,args.epochs+1):
-        a=run(data['splits']['train'],True);b=run(data['splits']['validation'],False)
-        if not math.isfinite(a) or not math.isfinite(b):raise ValueError('Perda não finita.')
-        print(f'epoch {epoch}: train={a:.4f} validation={b:.4f}',flush=True)
+        a=run(data['splits']['train'],True);b=run(data['splits']['validation'],False) if evaluated else None
+        if not math.isfinite(a) or (b is not None and not math.isfinite(b)):raise ValueError('Perda não finita.')
+        print(f'epoch {epoch}: train={a:.4f} validation={b if evaluated else "indisponível"}',flush=True)
         curve.append(dict(epoch=epoch,train_nll=a,validation_nll=b))
-        if b<best:
-            best=b;best_epoch=epoch;stale=0
+        if not evaluated or b<best:
+            best=b if evaluated else best;best_epoch=epoch;stale=0
             torch.save({'model':model.state_dict(),'epoch':epoch},args.output/'checkpoint.pt')
         else:stale+=1
         if stale>=4:break
     model.load_state_dict(torch.load(args.output/'checkpoint.pt',weights_only=True)['model'])
-    test=run(data['splits']['test'],False)
+    test=run(data['splits']['test'],False) if evaluated else None
     weights=args.output/'weights.npz'
     np.savez_compressed(weights,**{k:v.detach().numpy() for k,v in model.state_dict().items()})
     meta=dict(format='eliza-pretrained-1',objective='causal-next-token',embedding=128,hidden=args.hidden,
               vocabulary=vocab.words,merges=vocab.merges,weights_sha256=sha(weights),dataset_sha256=sha(args.input),
               parameters=sum(p.numel() for p in model.parameters()),experimental=True)
     (args.output/'pretrained.json').write_text(json.dumps(meta,ensure_ascii=False),encoding='utf-8')
-    report=dict(best_epoch=best_epoch,validation_nll=best,test_nll=test,curve=curve,statistics=data['statistics'],
+    report=dict(best_epoch=best_epoch,validation_nll=best if evaluated else None,test_nll=test,evaluation='independent' if evaluated else 'train-only',curve=curve,statistics=data['statistics'],
                 parameters=meta['parameters'],objective=meta['objective'])
     (args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False),flush=True)

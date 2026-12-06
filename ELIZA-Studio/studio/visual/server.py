@@ -60,7 +60,7 @@ def make_server(root=ROOT, port=7860):
                     if url.path=='/api/state':
                         q=parse_qs(url.query);offset=int(q.get('offset',['0'])[0]);f=q.get('filter',['all'])[0]
                         if f not in ('all','approved','pending'):raise ValueError('Filtro inválido.')
-                        return self.respond(200,workspace.state(offset,f))
+                        return self.respond(200,{**workspace.state(offset,f),'training':library.training_status()})
                     if url.path=='/api/export/approved':
                         rows=[r for r in workspace.data['rows'] if r['reviewed']]
                         return self.send_data(200,json.dumps(rows,ensure_ascii=False,indent=2).encode('utf-8'),filename='cleaned.json')
@@ -93,7 +93,7 @@ def make_server(root=ROOT, port=7860):
                         if route=='/api/texts/add':library.add(body)
                         elif route=='/api/texts/edit':library.edit(body)
                         elif route=='/api/texts/remove':library.remove(body.get('id'))
-                        elif route=='/api/texts/prepare':library.prepare(body.get('vocabulary'))
+                        elif route=='/api/texts/prepare':library.prepare(body.get('vocabulary'),body.get('automatic') is True)
                         elif route=='/api/texts/train':library.train(body.get('epochs'),body.get('hidden'))
                         else:return self.respond(404,{'error':'Rota não encontrada.'})
                         return self.respond(200,library.state())
@@ -103,9 +103,13 @@ def make_server(root=ROOT, port=7860):
                     elif route=='/api/review':workspace.review(body.get('id'),body.get('prompt'),body.get('reply'),body.get('approve'))
                     elif route=='/api/remove':workspace.remove(body.get('id'))
                     elif route=='/api/approve-all':workspace.approve_all(body.get('confirmed'))
-                    elif route=='/api/prepare':workspace.prepare(body.get('vocabulary'))
+                    elif route=='/api/prepare':workspace.prepare(body.get('vocabulary'),body.get('automatic') is True)
+                    elif route=='/api/dialogue/train':
+                        info=workspace.data['prepared']
+                        if not info:raise ValueError('Prepare os diálogos primeiro.')
+                        library.train(body.get('epochs'),body.get('hidden'),dialogue=info)
                     else:return self.respond(404,{'error':'Rota não encontrada.'})
-                    return self.respond(200,workspace.state())
+                    return self.respond(200,{**workspace.state(),'training':library.training_status()})
             except (ValueError,OSError,KeyError,TypeError) as e:return self.respond(400,{'error':str(e)})
     server=ThreadingHTTPServer(('127.0.0.1',port),Handler)
     server.workspace=workspace

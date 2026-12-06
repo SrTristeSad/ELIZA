@@ -11,7 +11,10 @@ def train(args):
     torch.set_num_threads(2); torch.manual_seed(42)
     data=json.loads(args.input.read_text(encoding='utf-8'))
     tr,va,te=(data[k] for k in ('train','validation','test'))
-    if not all((tr,va,te)): raise ValueError('All splits must be nonempty')
+    evaluated=bool(va and te)
+    allow_small=getattr(args,'allow_train_only',False)
+    from studio.divisao.splitter import check_split
+    check_split(data,allow_small)
     for row in tr+va+te:
         if row.get('mode')!='normal' or row.get('reviewed') is not True or row.get('category')=='conhecimento': raise ValueError('Only reviewed everyday dialogue')
     pretrained_meta=None
@@ -21,7 +24,7 @@ def train(args):
         if args.hidden!=pretrained_meta['hidden']:raise ValueError('Use o mesmo --hidden do pré-treinamento.')
     if args.prepared:
         from studio.tokenizacao.prepared import load_prepared
-        vocab=load_prepared(args.prepared,args.input,data)
+        vocab=load_prepared(args.prepared,args.input,data,allow_small)
     elif args.pretrained:
         vocab=pretrained_vocab
     else:
@@ -77,10 +80,10 @@ def train(args):
         return total/n
     args.output.mkdir(parents=True,exist_ok=False); best=float('inf'); best_epoch=0; stale=0; curve=[]
     for epoch in range(1,args.epochs+1):
-        a=loss(tr,True);b=loss(va,False);print(f'epoch {epoch}: train={a:.4f} validation={b:.4f}',flush=True)
+        a=loss(tr,True);b=loss(va,False) if evaluated else None;print(f'epoch {epoch}: train={a:.4f} validation={b if evaluated else "indisponível"}',flush=True)
         curve.append({'epoch':epoch,'train_nll':a,'validation_nll':b})
-        if b<best:
-            best=b;best_epoch=epoch;stale=0
+        if not evaluated or b<best:
+            best=b if evaluated else best;best_epoch=epoch;stale=0
             torch.save({'model':model.state_dict(),'optimizer':opt.state_dict(),'epoch':epoch},args.output/'checkpoint.pt')
         else:stale+=1
         if stale>=4:
@@ -88,7 +91,7 @@ def train(args):
     model.load_state_dict(torch.load(args.output/'checkpoint.pt',weights_only=True)['model']);model.eval()
     weights,meta,runtime=export_model(args.output,model,vocab,words,args.hidden,tr)
     with torch.no_grad():
-        prompt=te[0]['prompt'];h,logits,context=runtime.start(prompt);prefix=[BOS]+encode(prompt,vocab)+[SEP];response=encode(te[0]['reply'],vocab)[:8]
+        sample=(te or tr)[0];prompt=sample['prompt'];h,logits,context=runtime.start(prompt);prefix=[BOS]+encode(prompt,vocab)+[SEP];response=encode(sample['reply'],vocab)[:8]
         reference=model(torch.tensor([prefix+response]))[0].numpy()
         np.testing.assert_allclose(logits,reference[len(prefix)-1],rtol=1e-4,atol=2e-5)
         for j,t in enumerate(response):
@@ -102,9 +105,9 @@ def train(args):
                 total-=math.log(max(runtime.probabilities(logits,history,alpha)[t],1e-30));n+=1;unknown+=t==UNK;history.append(t);h,logits=runtime.step(t,h,context)
         return {'nll':total/n,'tokens':n,'unknown_tokens':unknown,'bits_per_byte_including_eos':total/(max(1,byte_count)*math.log(2))}
     alphas=(0.,.15,.35,.65,1.)
-    validation={str(a):eval_mix(a,va) for a in alphas}; selected=min(alphas,key=lambda a:validation[str(a)]['nll'])
-    report={'architecture':'prompt-conditioned-gru-v3','parameters':meta['parameters'],'tokenizer':'byte-bpe','vocabulary_size':len(words),'splits':{k:len(data[k]) for k in data},'data_sha256':digest(args.input),'best_epoch':best_epoch,'epochs_run':len(curve),'curve':curve,'validation_nll':best,'validation_mix':validation,'selected_alpha':selected,'test':{str(a):eval_mix(a,te) for a in (0.,.35,1.)},'selected_test':eval_mix(selected,te),'shuffled_prompt_test':eval_mix(selected,te,True),'weights_bytes':weights.stat().st_size,'numpy_torch_parity':True,'samples':[{'prompt':r['prompt'],'generated':runtime.generate(r['prompt'],selected,42+i)} for i,r in enumerate(te[:5])]}
-    report['prompt_sensitivity_nll_delta']=report['shuffled_prompt_test']['nll']-report['selected_test']['nll']
+    validation={str(a):eval_mix(a,va) for a in alphas} if evaluated else {}; selected=min(alphas,key=lambda a:validation[str(a)]['nll']) if evaluated else .35
+    report={'architecture':'prompt-conditioned-gru-v3','parameters':meta['parameters'],'tokenizer':'byte-bpe','vocabulary_size':len(words),'splits':{k:len(data[k]) for k in data},'data_sha256':digest(args.input),'best_epoch':best_epoch,'epochs_run':len(curve),'curve':curve,'validation_nll':best if evaluated else None,'evaluation':'independent' if evaluated else 'train-only','validation_mix':validation,'selected_alpha':selected,'test':{str(a):eval_mix(a,te) for a in (0.,.35,1.)} if evaluated else None,'selected_test':eval_mix(selected,te) if evaluated else None,'shuffled_prompt_test':eval_mix(selected,te,True) if evaluated else None,'weights_bytes':weights.stat().st_size,'numpy_torch_parity':True,'samples':[{'prompt':r['prompt'],'generated':runtime.generate(r['prompt'],selected,42+i)} for i,r in enumerate(te[:5])]}
+    report['prompt_sensitivity_nll_delta']=report['shuffled_prompt_test']['nll']-report['selected_test']['nll'] if evaluated else None
     report['reference_v2']={'data_sha256':'1ea1a6c400f05738f1148078f922703cf0aabca7710e145781a6eb4881daef34','selected_test_nll':4.0466439214713805,'prompt_sensitivity_nll_delta':0.0031499507951156}
     report['same_data_as_v2']=report['data_sha256']==report['reference_v2']['data_sha256']
     report['pretrained_sha256']=pretrained_meta['weights_sha256'] if pretrained_meta else None

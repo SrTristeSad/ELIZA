@@ -14,7 +14,7 @@ def fixture():
 class TextTests(unittest.TestCase):
     def test_clean_and_preserve(self):
         self.assertEqual(clean_text(' Cafe\u0301 \r\n\r\n  O bolo! '),'Café\n\nO bolo!')
-        with self.assertRaises(ValueError):clean_text('e-mail a@b.com')
+        self.assertEqual(clean_text('e-mail a@b.com'),'e-mail [dado pessoal]')
     def test_library_review_and_persistence(self):
         with tempfile.TemporaryDirectory() as root:
             lib=Library(root)

@@ -22,4 +22,11 @@ def main():
     good,_,_=clean(rows);write_json(root/'dialogues.json',split_rows(good))
     train(SimpleNamespace(input=root/'dialogues.json',output=root/'adjusted',epochs=1,hidden=64,prepared=None,pretrained=root/'pretrained'))
     assert json.loads((root/'adjusted'/'report.json').read_text())['pretrained_sha256']
+    one=prepare_documents(docs[:1],300,allow_train_only=True)
+    write_json(root/'one-text.json',one)
+    pretrain(SimpleNamespace(input=root/'one-text.json',output=root/'one-pretrained',epochs=1,hidden=64))
+    assert json.loads((root/'one-pretrained'/'report.json').read_text())['test_nll'] is None
+    write_json(root/'one-dialogue.json',split_rows(good[:1],allow_train_only=True))
+    train(SimpleNamespace(input=root/'one-dialogue.json',output=root/'one-adjusted',epochs=1,hidden=64,prepared=None,pretrained=None,allow_train_only=True))
+    assert json.loads((root/'one-adjusted'/'report.json').read_text())['evaluation']=='train-only'
 if __name__=='__main__':main()

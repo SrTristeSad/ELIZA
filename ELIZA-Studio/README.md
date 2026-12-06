@@ -1,4 +1,4 @@
-# ELIZA Studio 0.4.0 — experimental
+# ELIZA Studio 0.5.0 — experimental
 
 Ferramenta independente do chat para preparar corpus e treinar modelos experimentais.
 
@@ -38,3 +38,5 @@ Extraia o ZIP por completo. Execute DIAGNOSTICO.bat. A janela mostra o erro e pe
 ## Limpeza automática e WhatsApp
 
 Use Revisar automaticamente para comparar original e prévia limpa antes de salvar. O filtro remove linhas exatas de publicidade/navegação, numeração explícita de páginas, separadores, tags HTML conhecidas, links isolados, caracteres invisíveis e parágrafos longos adjacentes idênticos. Não reescreve a história nem corrige gramática por IA. Importação do WhatsApp: exporte TXT sem mídia, abra Diálogos, escolha WhatsApp, informe o nome exato do participante que fornecerá respostas e um código anônimo da conversa. Somente conversas individuais e formatos Android/iOS reconhecidos. Não use mensagens sem autorização. O original não é armazenado; nomes, horários e mensagens com mídia, links ou possíveis dados pessoais são descartados/mascarados. Revisão obrigatória antes do treino. Use o mesmo código para novas exportações da mesma conversa. O filtro não garante anonimização completa.
+
+Modo automático: cole conteúdo, salve ou clique Preparar e treinar automaticamente, confirme o direito de uso. Menos de três grupos permite treino sem avaliação independente. Possíveis identificadores são mascarados, não há garantia de anonimização. PyTorch/NumPy necessários para treinar.

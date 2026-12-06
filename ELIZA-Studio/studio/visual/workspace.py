@@ -70,6 +70,9 @@ class Workspace:
             row={**r,'id':ident,'source':r.get('source',source),'group':r.get('group',ident),
                  'mode':r.get('mode','normal'),'category':r.get('category','importado'),'reviewed':False}
             if fmt=='tsv':row['group']=ident
+            from studio.limpeza.privacy import mask_text
+            for field in ('prompt','reply','source','category','group'):
+                if isinstance(row.get(field),str):row[field]=mask_text(row[field])[0]
             rows.append(row)
         self.change(self.data['rows']+rows)
 
@@ -106,21 +109,37 @@ class Workspace:
         if confirmed is not True:raise ValueError('Confirme a revisão e autorização de uso.')
         self.change([{**r,'reviewed':True} for r in self.data['rows']])
 
-    def prepare(self, size):
+    def prepare(self, size, automatic=False):
         if type(size)!=int or not 261<=size<=1024:raise ValueError('Vocabulário deve ter entre 261 e 1024 tokens.')
         rows=self.data['rows']
+        if automatic:
+            from studio.limpeza.privacy import mask_text
+            rows=[{**r,'prompt':mask_text(r['prompt'])[0],'reply':mask_text(r['reply'])[0],'reviewed':True} for r in rows]
+            rows,_,_=clean(rows)
         if any(not r['reviewed'] for r in rows):raise ValueError('Revise ou remova os pares pendentes primeiro.')
-        split=split_rows(rows)
+        split=split_rows(rows,allow_train_only=automatic)
+        skipped=0
+        if automatic:
+            from studio.tokenizacao.bpe import ByteBPE
+            from studio.shared.io import MAX_TOKENS
+            # Skip oversize pairs rather than truncate sentences or alter intended answers.
+            while True:
+                vocab=ByteBPE.fit((r[f] for r in split['train'] for f in ('prompt','reply')),size,3)
+                valid=[r for r in rows if all(0<len(vocab.encode(r[f]))<=MAX_TOKENS for f in ('prompt','reply'))]
+                if len(valid)==len(rows):break
+                skipped+=len(rows)-len(valid);rows=valid
+                if not rows:raise ValueError('Nenhum par cabe em 160 tokens por campo. Use a biblioteca para textos longos.')
+                split=split_rows(rows,allow_train_only=True)
         name='visual-'+uuid.uuid4().hex
         folder=self.root/'hybrid-output'/name
         folder.mkdir(parents=True,exist_ok=False)
         try:
             write_json(folder/'cleaned.json',rows)
             write_json(folder/'split.json',split)
-            bundle=tokenize_split(split,sha(folder/'split.json'),size)
+            bundle=tokenize_split(split,sha(folder/'split.json'),size,allow_train_only=automatic)
             write_json(folder/'prepared.json',bundle)
-            info=dict(run=name,vocabulary=len(bundle['vocabulary']),statistics=bundle['statistics'])
-            self.save({**self.data,'prepared':info})
+            info=dict(run=name,vocabulary=len(bundle['vocabulary']),statistics=bundle['statistics'],evaluation=bundle['evaluation'],skipped_long_pairs=skipped)
+            self.save({**self.data,'rows':self.data['rows'] if automatic else rows,'prepared':info})
         except Exception:
             import shutil
             shutil.rmtree(folder,ignore_errors=True)
