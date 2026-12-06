@@ -6,7 +6,7 @@ if errorlevel 1 goto directory_error
 set "PYTHONUTF8=1"
 set "PYTHONUNBUFFERED=1"
 echo ==========================================
-echo ELIZA Studio 0.5.0
+echo ELIZA Studio 0.6.0
 echo ==========================================
 echo Pasta: "%CD%"
 echo.

@@ -5,6 +5,7 @@ import re
 import unicodedata
 import uuid
 from studio.limpeza.cleaner import PII, clean_row, MARKUP
+from studio.limpeza.neural import discard_reason
 
 DATE=r'(\d{1,2}[/. -]\d{1,2}[/. -]\d{2,4})'
 TIME=r'(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?)'
@@ -69,8 +70,12 @@ def import_pairs(raw, speaker, source, confirmed):
         msg=' '.join(msg.split())
         if not msg or MEDIA.fullmatch(msg) or SYSTEM.match(msg) or LINK.search(msg) or PII.search(msg) or NUMBER.search(msg) or MARKUP.search(msg):
             counts['midia_links_ou_privacidade']+=1;flush();turns.append(None);continue
+        if discard_reason(msg):
+            counts['descartes_neurais']+=1;flush();turns.append(None);continue
         for name in sorted(names,key=len,reverse=True):
-            if len(name)>=2:msg=re.sub(r'(?<!\w)'+re.escape(name)+r'(?!\w)','[pessoa]',msg,flags=re.I)
+            if len(name)>=2:msg=re.sub(r'(?<!\w)'+re.escape(name)+r'(?!\w)','',msg,flags=re.I)
+        msg=' '.join(msg.split());msg=re.sub(r'[,;]\s*([.!?])',r'\1',re.sub(r' +([,.!?])',r'\1',msg)).strip()
+        if not any(c.isalnum() for c in msg):flush();turns.append(None);continue
         if current and (when-current[2]).total_seconds() not in range(0,1801):
             flush();turns.append(None)
         role=author==speaker

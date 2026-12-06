@@ -34,8 +34,8 @@ class VisualTests(unittest.TestCase):
             w.import_text('[{"prompt":"Oi","reply":"Olá","reviewed":true}]','json','autoral')
             self.assertEqual(w.state()['pending'],1)
             w.import_text('a@b.com','single','autoral','Contato?')
-            self.assertEqual(w.state()['report']['rejected'],0)
-            self.assertEqual(w.state()['total'],2)
+            self.assertEqual(w.state()['report']['rejected'],1)
+            self.assertEqual(w.state()['total'],1)
             self.assertNotIn('a@b.com',str(w.data))
     def test_http_auth_and_page(self):
         with tempfile.TemporaryDirectory() as d:

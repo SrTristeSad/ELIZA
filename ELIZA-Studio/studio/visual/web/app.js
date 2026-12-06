@@ -14,6 +14,7 @@ function rowField(label,value,max){const wrap=elem('div'),l=elem('label',label),
 function update(d){
  current=d;$('total').textContent=d.total;$('approved').textContent=d.approved;$('pending').textContent=d.pending;$('vocab-stat').textContent=d.prepared?.vocabulary??'—';
  $('report').textContent=d.report.input===undefined?'Nenhuma limpeza executada.':('Última limpeza: '+d.report.rejected+' rejeitado(s). '+Object.entries(d.report.reasons||{}).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · '));
+ if(d.report.neural_discarded)$('report').textContent+=' · Descartes neurais: '+d.report.neural_discarded;
  if(d.report.whatsapp){$('report').textContent+=' · WhatsApp: '+Object.entries(d.report.whatsapp).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ');}
  offset=d.offset;$('rows').replaceChildren();$('page').textContent=d.visible_total?(offset+1)+'–'+Math.min(offset+20,d.visible_total)+' de '+d.visible_total:'Nenhum par';$('prev').disabled=offset===0;$('next').disabled=offset+20>=d.visible_total;
  for(const r of d.rows){
@@ -43,7 +44,7 @@ $('filter').onchange=()=>{if(busy)return;filter=$('filter').value;offset=0;refre
 $('prev').onclick=()=>{if(busy)return;offset=Math.max(0,offset-20);refresh().catch(e=>status(e.message,'error'));};
 $('next').onclick=()=>{if(busy)return;offset+=20;refresh().catch(e=>status(e.message,'error'));};
 $('approve-all').onclick=()=>{if(confirm('Você revisou TODOS os pares, inclusive outras páginas, confirmou o direito de uso e retirou dados privados?'))run('/api/approve-all',{confirmed:true},'Pares aprovados.');};
-$('prepare-btn').onclick=()=>{if(confirm('Confirme a autorização dos participantes e o direito de uso. A limpeza não garante anonimização.'))run('/api/prepare',{vocabulary:Number($('vocabulary').value),automatic:true},'Pacote preparado e salvo localmente.');};
+$('prepare-btn').onclick=()=>{if(confirm('Confirme a autorização dos participantes e o direito de uso. A rede neural e os filtros não garantem anonimização.'))run('/api/prepare',{vocabulary:Number($('vocabulary').value),automatic:true},'Pacote preparado e salvo localmente.');};
 $('dialogue-auto').onclick=async()=>{if(busy||!confirm('Confirmo o direito de uso e a autorização dos participantes. Iniciar preparação e treino em CPU?'))return;busy=true;status('Preparando diálogos…');try{await api('/api/prepare',{vocabulary:Number($('vocabulary').value),automatic:true});await refresh();await api('/api/dialogue/train',{epochs:10,hidden:128});await refresh();status('Treinamento iniciado.','ok');}catch(e){status(e.message,'error');}finally{busy=false;}};
 $('dialogue-train').onclick=()=>run('/api/dialogue/train',{epochs:10,hidden:128},'Treinamento iniciado.');
 setInterval(()=>{if(!busy&&current?.training?.status==='running'&&current.training.kind==='dialogue')refresh().catch(e=>status(e.message,'error'));},2000);

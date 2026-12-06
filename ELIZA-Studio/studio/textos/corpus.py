@@ -21,7 +21,7 @@ def fingerprint(text):
 def metadata(value, field, limit=160):
     if not isinstance(value,str) or not value.strip() or len(value)>limit or any(unicodedata.category(c) in ('Cc','Cf','Cs') for c in value):
         raise ValueError('Informe '+field+' válido.')
-    return mask_text(value.strip())[0]
+    return mask_text(value.strip())[0] or 'sem-identificacao'
 
 def clean_with_report(raw):
     if not isinstance(raw,str) or len(raw.encode('utf-8'))>MAX_DOCUMENT_BYTES:
@@ -30,7 +30,8 @@ def clean_with_report(raw):
     if not text or not any(c.isalnum() for c in text):
         raise ValueError('Texto vazio ou inválido.')
     text,masked=mask_text(text)
-    if masked:report['dados_mascarados']=masked
+    if masked:report['dados_pessoais_e_links_removidos']=masked
+    if not any(c.isalnum() for c in text):raise ValueError('Nenhum conteúdo útil após a limpeza.')
     return text,dict(report,original_characters=len(raw),cleaned_characters=len(text))
 
 def clean_text(raw):

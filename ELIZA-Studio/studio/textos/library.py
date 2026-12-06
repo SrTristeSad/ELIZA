@@ -62,7 +62,10 @@ class Library:
         if automatic:
             docs=[];seen=set()
             for old in self.data['documents']:
-                d=document(old['id'],old['title'],old['category'],old['source'],old['text'],True)
+                try:d=document(old['id'],old['title'],old['category'],old['source'],old['text'],True)
+                except ValueError as exc:
+                    if 'conteúdo útil' in str(exc) or 'vazio ou inválido' in str(exc):continue
+                    raise
                 if d['sha256'] not in seen:docs.append(d);seen.add(d['sha256'])
         bundle=prepare_documents(docs,size,allow_train_only=automatic)
         validate_bundle(bundle)

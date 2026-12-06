@@ -34,7 +34,7 @@ class CleanupWhatsAppTests(unittest.TestCase):
     def test_android_roles_privacy_and_gaps(self):
         rows,report=import_pairs(CHAT,'Bruno','chat-001',True)
         self.assertEqual(len(rows),2)
-        self.assertEqual(rows[0]['prompt'],'Oi, [pessoa]!')
+        self.assertEqual(rows[0]['prompt'],'Oi!')
         self.assertIn('Como foi seu dia?',rows[0]['reply'])
         self.assertTrue(all(not r['reviewed'] for r in rows))
         self.assertEqual(len({r['group'] for r in rows}),1)

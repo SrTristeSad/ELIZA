@@ -62,7 +62,7 @@ class Workspace:
                 incoming=read_rows(path,source)
         else:raise ValueError('Formato não suportado.')
         if not incoming or len(incoming)+len(self.data['rows'])>MAX_ROWS:raise ValueError('Limite de 20.000 pares.')
-        rows=[]
+        rows=[];neural_dropped=0
         for i,r in enumerate(incoming,1):
             if not isinstance(r,dict):
                 rows.append(r);continue
@@ -73,8 +73,12 @@ class Workspace:
             from studio.limpeza.privacy import mask_text
             for field in ('prompt','reply','source','category','group'):
                 if isinstance(row.get(field),str):row[field]=mask_text(row[field])[0]
+            from studio.limpeza.neural import discard_reason
+            if any(discard_reason(row[f]) for f in ('prompt','reply') if isinstance(row.get(f),str)):
+                neural_dropped+=1;continue
             rows.append(row)
         self.change(self.data['rows']+rows)
+        if neural_dropped:self.save({**self.data,'report':{**self.data['report'],'neural_discarded':neural_dropped}})
 
     def import_whatsapp(self, body):
         from studio.importacao.whatsapp import import_pairs
@@ -114,7 +118,8 @@ class Workspace:
         rows=self.data['rows']
         if automatic:
             from studio.limpeza.privacy import mask_text
-            rows=[{**r,'prompt':mask_text(r['prompt'])[0],'reply':mask_text(r['reply'])[0],'reviewed':True} for r in rows]
+            from studio.limpeza.neural import discard_reason
+            rows=[{**r,'prompt':mask_text(r['prompt'])[0],'reply':mask_text(r['reply'])[0],'reviewed':True} for r in rows if not any(discard_reason(r[f]) for f in ('prompt','reply'))]
             rows,_,_=clean(rows)
         if any(not r['reviewed'] for r in rows):raise ValueError('Revise ou remova os pares pendentes primeiro.')
         split=split_rows(rows,allow_train_only=automatic)
