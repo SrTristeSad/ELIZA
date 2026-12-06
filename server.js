@@ -3,6 +3,7 @@ const http=require('node:http'), fs=require('node:fs'), path=require('node:path'
 const {respond,learning,normalize}=require('./engine');
 const {makeLanguage}=require('./language');
 const language=makeLanguage(require('./language-corpus.json'));
+const neuralLanguage=require('./neural-language').create(require('./language-corpus.json'),require('./neural-language-models.json'));
 const file=path.join(__dirname,'data','local.json');
 let state={facts:{},history:[]};
 if(fs.existsSync(file)) state=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -22,7 +23,11 @@ const server=http.createServer(async(req,res)=>{
       let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
       if(!data||typeof data!=='object'||Array.isArray(data))return json(400,{error:'Dados inválidos'});
       if(req.url==='/api/language'){
-        try{return json(200,language.generate(data));}
+        try{
+          const model=data.model??'trigram';
+          if(!['trigram','neural'].includes(model))return json(400,{error:'Modelo inválido'});
+          return json(200,(model==='neural'?neuralLanguage:language).generate(data));
+        }
         catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
       }
       if(req.url.startsWith('/api/learn')){
