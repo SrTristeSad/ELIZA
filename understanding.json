@@ -1,0 +1,152 @@
+{
+  "informal": {
+    "eae": "e ai",
+    "eai": "e ai",
+    "fala ai": "e ai",
+    "oii": "oi",
+    "oiii": "oi",
+    "oie": "oi",
+    "obg": "obrigado",
+    "vlw": "valeu",
+    "tmj": "valeu",
+    "flw": "tchau",
+    "tchauu": "tchau",
+    "ate dps": "ate mais",
+    "bora trocar ideia": "vamos bater papo",
+    "bora bater papo": "vamos bater papo",
+    "suave": "tudo bem",
+    "de boa": "tudo bem"
+  },
+  "words": {
+    "bora": "vamos",
+    "vamo": "vamos",
+    "convesar": "conversar",
+    "converssa": "conversar",
+    "convesa": "conversa",
+    "progamacao": "programacao",
+    "progama": "programa",
+    "progeto": "projeto",
+    "projento": "projeto",
+    "jgos": "jogos",
+    "jogoss": "jogos",
+    "muscia": "musica",
+    "musca": "musica",
+    "tecnolgia": "tecnologia",
+    "tecnlogia": "tecnologia",
+    "desenhano": "desenhando",
+    "estudano": "estudando",
+    "trabalhano": "trabalhando",
+    "filmee": "filme",
+    "livross": "livros",
+    "aplicatvo": "aplicativo",
+    "aplicatibo": "aplicativo",
+    "viajem": "viagem",
+    "culinariaa": "culinaria",
+    "animias": "animais",
+    "espotre": "esporte",
+    "dps": "depois"
+  },
+  "topics": {
+    "musica": "música",
+    "filmes": "filmes",
+    "jogos": "jogos",
+    "comida": "culinária",
+    "tecnologia": "tecnologia",
+    "arte": "arte",
+    "viagem": "viagens",
+    "trabalho": "trabalho",
+    "estudos": "estudos",
+    "clima": "clima",
+    "animais": "animais",
+    "livros": "livros",
+    "esporte": "esportes",
+    "planos": "projetos"
+  },
+  "topicWords": {
+    "musica": [
+      "musica",
+      "musicas",
+      "cancao",
+      "cancoes",
+      "musical"
+    ],
+    "filmes": [
+      "filme",
+      "filmes",
+      "cinema"
+    ],
+    "jogos": [
+      "jogo",
+      "jogos",
+      "videogame",
+      "videogames",
+      "game",
+      "games"
+    ],
+    "comida": [
+      "comida",
+      "culinaria",
+      "receita",
+      "receitas"
+    ],
+    "tecnologia": [
+      "tecnologia",
+      "programacao",
+      "codigo",
+      "programar",
+      "aplicativo"
+    ],
+    "arte": [
+      "arte",
+      "desenho",
+      "desenhos",
+      "pintura"
+    ],
+    "viagem": [
+      "viagem",
+      "viagens",
+      "turismo"
+    ],
+    "trabalho": [
+      "trabalho",
+      "emprego"
+    ],
+    "estudos": [
+      "estudo",
+      "estudos",
+      "faculdade"
+    ],
+    "clima": [
+      "clima"
+    ],
+    "animais": [
+      "animal",
+      "animais",
+      "bicho",
+      "bichos"
+    ],
+    "livros": [
+      "livro",
+      "livros",
+      "leitura"
+    ],
+    "esporte": [
+      "esporte",
+      "esportes"
+    ],
+    "planos": [
+      "plano",
+      "planos",
+      "projeto",
+      "projetos"
+    ]
+  },
+  "references": [
+    "e sobre isso",
+    "e quanto a isso",
+    "me explica esse assunto",
+    "quero continuar esse assunto",
+    "pode falar mais disso",
+    "vamos retomar isso"
+  ]
+}

@@ -19,6 +19,7 @@ const grammarConfig=require('./grammar.json');
 
 const {normalize,canonical}=require('./text');
 const longMemory=require('./long-memory');
+const understanding=require('./understanding');
 
 function choose(replies,history){const recent=history.slice(-4).map(t=>t.reply);const fresh=replies.filter(r=>!recent.includes(r));const pool=fresh.length?fresh:replies.filter(r=>r!==history.at(-1)?.reply);const options=pool.length?pool:replies;return options[Math.floor(Math.random()*options.length)];}
 
@@ -50,7 +51,7 @@ function respond(message,state,mode='normal',adult=false,profile){
  const style=profiles[state.profile], ctx=state.context;
  if(ctx.mode!==mode){ctx.topic=null;ctx.ttl=0;ctx.usedFollowups=[];ctx.mode=mode;}
  ctx.ttl=Math.max(0,(ctx.ttl||0)-1);if(!ctx.ttl)ctx.topic=null;
- let reply,intent='desconhecido',composed=false,emotional=false,grammatical=false;
+ let reply,intent='desconhecido',composed=false,emotional=false,grammatical=false,linguistic=null,extra={};
  const raw=String(message).trim();
  const name=raw.match(/^(?:me chamo|meu nome é|meu nome e)\s+([\p{L}][\p{L} '\-]{0,59})[.!]?$/iu);
  const preference=!raw.includes('?')&&raw.match(/^(?:(eu)\s+)?(?:(não|nao)\s+)?(gosto de|adoro|prefiro)\s+(.{1,100}?)\s*[.!]?$/iu);
@@ -93,6 +94,14 @@ function respond(message,state,mode='normal',adult=false,profile){
   if(learned){reply=learned.reply;intent='aprendido';ctx.topic=null;ctx.ttl=0;}
  }
  if(!reply&&fact){reply=fact.answer;intent='conhecimento';ctx.topic=null;ctx.ttl=0;}
+ if(!reply){
+  const multi=understanding.multiple(raw,mode);
+  if(multi){reply=multi.reply;intent='multi_assunto';linguistic='multi-topic';extra={topics:multi.topics};ctx.topic=null;ctx.ttl=0;}
+ }
+ if(!reply&&(!d||matched.method!=='pattern')){
+  const correction=understanding.correction(raw,mode);
+  if(correction){const item=correction.dialogue;intent=item.intent;reply=choose(item.styles?.[state.profile]||item.replies,state.history);linguistic=correction.method;extra={corrections:correction.changes};if(item.topic){composer.remember(state,item.topic,mode);ctx.topic=item.topic;ctx.ttl=3;}else{ctx.topic=null;ctx.ttl=0;}ctx.usedFollowups=[];}
+ }
  if(!reply&&(!d||(!d.mode&&d.intent!=='limite'&&d.intent!=='pausa_conversa'))){
   const generated=grammar.compose(raw,state,state.profile);
   if(generated&&(!d||d.topic===generated.topic||d.intent==='planos')){reply=generated.reply;intent=generated.topic;composed=true;grammatical=true;composer.remember(state,generated.topic,mode);if(ctx.topic!==generated.topic)ctx.usedFollowups=[];ctx.topic=generated.topic;ctx.ttl=3;}
@@ -107,6 +116,7 @@ function respond(message,state,mode='normal',adult=false,profile){
   else if(!['saudacao','agradecimento'].includes(intent)){ctx.topic=null;ctx.ttl=0;}
  }
  if(!reply&&expressed){reply=choose(emotionConfig.responses[expressed.label],state.history);intent='emocao';emotional=true;ctx.topic=null;ctx.ttl=0;}
+ if(!reply&&ctx.topic){const ref=understanding.reference(raw,ctx,mode);if(ref){reply=ref.reply;intent='continuidade';linguistic='context-reference';ctx.ttl=3;}}
  if(!reply&&ctx.topic){const followup=conversation.followup(raw,ctx);if(followup){reply=followup;intent='continuidade';}}
  if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&/^(me conta mais|conte mais|fala mais|e depois|continua falando|vamos continuar)$/.test(input)){reply=choose(topics[ctx.topic],state.history);intent='continuidade';}
  if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&!raw.includes('?')&&input.split(' ').length<=8&&!/\b(nao|nunca|nem)\b/.test(input)){
@@ -114,8 +124,8 @@ function respond(message,state,mode='normal',adult=false,profile){
  }
  if(!reply){reply=choose(style.fallback,state.history);ctx.topic=null;ctx.ttl=0;}
  ctx.mood=emotional?emotionConfig.tone[expressed.label]:['tristeza','ansiedade','raiva'].includes(intent)?'acolhedora':['humor','flerte','provocacao'].includes(intent)?'brincalhona':['continuidade','preferencia'].includes(intent)?'curiosa':'neutra';
- state.history.push({message,reply,intent,mode,topic:ctx.topic,composed,method:grammatical?'grammar':emotional?'emotion':intent===d?.intent?matched.method:null,time:new Date().toISOString()});state.history=state.history.slice(-200);
- return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,composed,method:grammatical?'grammar':emotional?'emotion':intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:grammatical?null:emotional?expressed.score:intent===d?.intent?matched.confidence:null};
+ state.history.push({message,reply,intent,mode,topic:ctx.topic,composed,method:linguistic|| (grammatical?'grammar':emotional?'emotion':intent===d?.intent?matched.method:null),...extra,time:new Date().toISOString()});state.history=state.history.slice(-200);
+ return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,composed,method:linguistic|| (grammatical?'grammar':emotional?'emotion':intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule'),...extra,confidence:linguistic?null:grammatical?null:emotional?expressed.score:intent===d?.intent?matched.confidence:null};
 }
 
 module.exports={respond,normalize,learning,composer,emotion,conversation,grammar};

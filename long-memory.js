@@ -1,8 +1,9 @@
 'use strict';
 const {canonical}=require('./text');
 const {topics}=require('./composition.json');
+const understanding=require('./understanding');
 
-function makeMemory(canonical,topics){
+function makeMemory(canonical,topics,understanding){
  const modes=['normal','romantico','flerte'],limit=500;
  const archiveIntents=new Set(['musica','filmes','jogos','tecnologia','arte','comida','livros','esporte','animais','viagem','trabalho','estudos','clima','planos','continuidade']);
  const stop=new Set('a o as os um uma de do da dos das em no na nos nas com para por e que eu voce me meu minha sobre assunto foi falei falamos conversa conversamos lembro lembrar'.split(' '));
@@ -33,7 +34,13 @@ function makeMemory(canonical,topics){
  function score(query,item){
   const q=tokens(query),content=new Set(tokens(item.message+' '+(item.topic?topics[item.topic]?.label||'':'')));
   if(!q.length)return 0;
-  const n=q.filter(t=>content.has(t)).length;if(!n||n/q.length<.6)return 0;
+  const n=q.filter(t=>content.has(t)).length;
+  if(n/q.length<.6){
+   const expanded=new Set(understanding.memoryTokens(item.message+' '+(item.topic?topics[item.topic]?.label||'':'')));
+   const equivalent=q.filter(t=>expanded.has(understanding.memoryTokens(t)[0])).length;
+   return equivalent&&equivalent/q.length>=.6?.45*(equivalent/q.length):0;
+  }
+  if(!n)return 0;
   const phrase=' '+canonical(item.message)+' ',needle=canonical(query);
   return n/q.length+(phrase.includes(' '+needle+' ')?1:0)+Math.min(n,8)*.01;
  }
@@ -84,4 +91,4 @@ function makeMemory(canonical,topics){
  return {saveTurn,autoSave,list,update,remove,handle,score,limit};
 }
 
-module.exports=makeMemory(canonical,topics);
+module.exports=makeMemory(canonical,topics,understanding);
