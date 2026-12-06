@@ -1,0 +1,172 @@
+[
+  {
+    "intent": "musica",
+    "mode": "normal",
+    "prompts": [
+      "vamos falar de música",
+      "quero conversar sobre música",
+      "estou ouvindo música",
+      "vamos conversar sobre música",
+      "quero falar de música",
+      "quero ouvir música"
+    ],
+    "answers": [
+      "Qual estilo de música você prefere?",
+      "Tem algum artista que você recomenda?"
+    ],
+    "evaluation": "quero falar sobre música"
+  },
+  {
+    "intent": "jogos",
+    "mode": "normal",
+    "prompts": [
+      "vamos falar de jogos",
+      "quero conversar sobre videogames",
+      "estou jogando um jogo",
+      "vamos conversar sobre jogos",
+      "quero falar de jogos",
+      "quero jogar videogame"
+    ],
+    "answers": [
+      "Qual jogo você está jogando?",
+      "Você prefere jogar sozinho ou com amigos?"
+    ],
+    "evaluation": "quero falar sobre jogos"
+  },
+  {
+    "intent": "tecnologia",
+    "mode": "normal",
+    "prompts": [
+      "vamos falar de tecnologia",
+      "estou escrevendo código",
+      "estou desenvolvendo um aplicativo",
+      "quero falar de tecnologia",
+      "vamos conversar sobre tecnologia",
+      "quero aprender programação"
+    ],
+    "answers": [
+      "Qual ferramenta você está usando?",
+      "O que você quer construir?"
+    ],
+    "evaluation": "quero conversar sobre tecnologia"
+  },
+  {
+    "intent": "arte",
+    "mode": "normal",
+    "prompts": [
+      "vamos falar de arte",
+      "estou desenhando",
+      "gosto de pintar",
+      "vamos conversar sobre arte",
+      "quero falar de arte",
+      "quero aprender desenho"
+    ],
+    "answers": [
+      "Qual estilo de arte você prefere?",
+      "O que você está criando?"
+    ],
+    "evaluation": "quero conversar sobre arte"
+  },
+  {
+    "intent": "livros",
+    "mode": "normal",
+    "prompts": [
+      "estou lendo um livro",
+      "quero falar de livros",
+      "vamos falar de leitura",
+      "vamos conversar sobre livros",
+      "quero ler livros",
+      "quero falar de leitura"
+    ],
+    "answers": [
+      "Qual livro você está lendo?",
+      "Que tipo de história você prefere?"
+    ],
+    "evaluation": "quero conversar sobre livros"
+  },
+  {
+    "intent": "filmes",
+    "mode": "normal",
+    "prompts": [
+      "vamos falar de filmes",
+      "quero falar de cinema",
+      "estou vendo um filme",
+      "vamos conversar sobre cinema",
+      "quero conversar sobre filmes",
+      "quero assistir filmes"
+    ],
+    "answers": [
+      "Qual filme você está vendo?",
+      "Que gênero de filme você prefere?"
+    ],
+    "evaluation": "quero conversar sobre cinema"
+  },
+  {
+    "intent": "romance",
+    "mode": "romantico",
+    "prompts": [
+      "me manda um carinho",
+      "fala algo fofo",
+      "me diga algo romântico",
+      "me diga algo carinhoso",
+      "me manda uma mensagem fofa",
+      "quero receber carinho"
+    ],
+    "answers": [
+      "Que seu dia tenha um sorriso inesperado.",
+      "Um abraço virtual para alegrar seu dia."
+    ],
+    "evaluation": "me diga algo fofo"
+  },
+  {
+    "intent": "romance_companhia",
+    "mode": "romantico",
+    "prompts": [
+      "vamos conversar com carinho",
+      "quero uma conversa carinhosa",
+      "vamos falar de romance",
+      "quero uma conversa com carinho",
+      "vamos conversar sobre romance",
+      "vamos ter uma conversa carinhosa"
+    ],
+    "answers": [
+      "O que você considera um gesto romântico?",
+      "Podemos conversar com carinho e bom humor."
+    ],
+    "evaluation": "quero conversar com carinho"
+  },
+  {
+    "intent": "flerte_humor",
+    "mode": "flerte",
+    "prompts": [
+      "manda uma cantada nerd",
+      "me surpreende com uma cantada",
+      "quero uma cantada divertida",
+      "me manda uma cantada nerd",
+      "quero uma cantada engraçada",
+      "manda uma cantada divertida"
+    ],
+    "answers": [
+      "Se charme fosse código, você teria uma função especial.",
+      "Seu bom humor merece uma cantada criativa."
+    ],
+    "evaluation": "quero uma cantada nerd"
+  },
+  {
+    "intent": "flerte_desafio",
+    "mode": "flerte",
+    "prompts": [
+      "desafio de cantadas",
+      "vamos trocar cantadas",
+      "quero testar seu charme",
+      "vamos fazer um desafio de cantadas",
+      "quero um desafio de cantadas",
+      "vamos brincar com cantadas"
+    ],
+    "answers": [
+      "Desafio aceito, vamos trocar cantadas divertidas.",
+      "Uma cantada engraçada vale ponto extra."
+    ],
+    "evaluation": "quero trocar cantadas"
+  }
+]

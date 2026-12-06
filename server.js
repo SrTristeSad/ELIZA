@@ -4,6 +4,7 @@ const {respond,learning,normalize}=require('./engine');
 const {makeLanguage}=require('./language');
 const language=makeLanguage(require('./language-corpus.json'));
 const neuralLanguage=require('./neural-language').create(require('./language-corpus.json'),require('./neural-language-models.json'));
+const conditional=require('./conditional-language').create(require('./conditional-data.json'),require('./conditional-models.json'));
 const file=path.join(__dirname,'data','local.json');
 let state={facts:{},history:[]};
 if(fs.existsSync(file)) state=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -25,8 +26,8 @@ const server=http.createServer(async(req,res)=>{
       if(req.url==='/api/language'){
         try{
           const model=data.model??'trigram';
-          if(!['trigram','neural'].includes(model))return json(400,{error:'Modelo inválido'});
-          return json(200,(model==='neural'?neuralLanguage:language).generate(data));
+          if(!['trigram','neural','conditional'].includes(model))return json(400,{error:'Modelo inválido'});
+          return json(200,(model==='conditional'?conditional:model==='neural'?neuralLanguage:language).generate(data));
         }
         catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
       }
@@ -43,7 +44,7 @@ const server=http.createServer(async(req,res)=>{
       }
       if(req.url==='/api/reset'){const previous=state;state={facts:{},history:[]};try{save();}catch(err){state=previous;throw err;}return json(200,{ok:true});}
       if(typeof data.message!=='string'||!normalize(data.message)||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
-      const next=JSON.parse(JSON.stringify(state));const result=respond(data.message,next,data.mode,data.adult,data.profile);const previous=state;state=next;try{save();}catch(err){state=previous;throw err;}return json(200,result);
+      const next=JSON.parse(JSON.stringify(state));const result=conditional.adapt(respond(data.message,next,data.mode,data.adult,data.profile),next,data);const previous=state;state=next;try{save();}catch(err){state=previous;throw err;}return json(200,result);
     }
     json(404,{error:'Não encontrado'});
   }catch(err){json(500,{error:'Não foi possível concluir a operação.'});}
