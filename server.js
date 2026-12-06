@@ -1,6 +1,8 @@
 'use strict';
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
 const {respond,learning,normalize}=require('./engine');
+const {makeLanguage}=require('./language');
+const language=makeLanguage(require('./language-corpus.json'));
 const file=path.join(__dirname,'data','local.json');
 let state={facts:{},history:[]};
 if(fs.existsSync(file)) state=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -14,11 +16,15 @@ const server=http.createServer(async(req,res)=>{
     if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)) return json(403,{error:'Host inválido'});
     if(req.method==='GET' && req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'index.html')));}
     if(req.method==='GET' && req.url==='/api/history') return json(200,{history:state.history,profile:state.profile||'equilibrada'});
-    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove'].includes(req.url)){
+    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language'].includes(req.url)){
       if(!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin) || !req.headers['content-type']?.startsWith('application/json')) return json(403,{error:'Origem inválida'});
       let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>8192)return json(413,{error:'Mensagem longa demais'});}
       let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
       if(!data||typeof data!=='object'||Array.isArray(data))return json(400,{error:'Dados inválidos'});
+      if(req.url==='/api/language'){
+        try{return json(200,language.generate(data));}
+        catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
+      }
       if(req.url.startsWith('/api/learn')){
         try{
           if(req.url==='/api/learn/list')return json(200,{entries:learning.list(state,data.mode,data.adult)});
