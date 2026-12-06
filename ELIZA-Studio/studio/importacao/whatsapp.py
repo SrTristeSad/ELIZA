@@ -12,13 +12,18 @@ TIME=r'(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AP]M)?)'
 ANDROID=re.compile(r'^'+DATE+r',?\s+'+TIME+r'\s+-\s+(.*)$',re.I)
 IOS=re.compile(r'^\['+DATE+r',?\s+'+TIME+r'\]\s*(.*)$',re.I)
 MEDIA=re.compile(r'^(?:<?(?:mídia|media|imagem|image|vídeo|video|áudio|audio|figurinha|sticker|documento|document|gif|arquivo|file)(?:\s+(?:ocultad[oa]|omitid[oa]|omitted|attached|anexad[oa]))?>?|<attached:.*>|mensagem apagada|esta mensagem foi apagada|you deleted this message|this message was deleted|mensagem de voz|chamada de voz perdida|missed (?:voice|video) call|.*\.(?:vcf|opus|jpg|jpeg|png|mp4|pdf|webp)\s*\(arquivo anexado\))$',re.I)
+# Recognize bracketed timestamps at any position, even after whitespace
+# normalization has collapsed an entire export onto one line.
+INLINE_IOS=re.compile(r'\['+DATE+r',?\s+'+TIME+r'\]\s*',re.I)
+MEDIA_TAG=re.compile(r'<(?:mídia|media|imagem|image|vídeo|video|áudio|audio|figurinha|sticker|documento|document|gif|arquivo|file|mensagem de voz|voice message)\s+(?:ocultad[oa]|ocult[oa]|omitid[oa]|omitted|attached|anexad[oa])>|<attached:[^<>\n]*>',re.I)
 LINK=re.compile(r'https?://\S+|www\.\S+',re.I)
 NUMBER=re.compile(r'(?<!\w)\+?\d[\d\s().-]{6,}\d(?!\w)')
 SYSTEM=re.compile(r'^(?:as mensagens e as chamadas|messages and calls|security code|o código de segurança|você bloqueou|you blocked|você desbloqueou|you unblocked|mensagens temporárias|disappearing messages)',re.I)
 STAMP_PREFIX=re.compile(r'^\[?\d{1,2}[/. -]\d{1,2}[/. -]\d{2,4}[,\s]')
 
 def normalized_export(raw):
-    return ''.join(c for c in raw if c in '\n\t\r' or unicodedata.category(c) not in ('Cf','Cc','Cs'))
+    text=''.join(c for c in raw if c in '\n\t\r' or unicodedata.category(c) not in ('Cf','Cc','Cs'))
+    return INLINE_IOS.sub(lambda m:'\n'+m[0],text)
 
 def header(line):
     return ANDROID.match(line.strip()) or IOS.match(line.strip())
@@ -51,7 +56,7 @@ def timestamp(date,time,order='dmy'):
 def body_parts(body):
     # Split only the first sender delimiter, not punctuation inside a message.
     author,sep,msg=body.partition(':')
-    if not sep or not author.strip() or len(author)>160 or SYSTEM.match(body):
+    if not sep or not author.strip() or len(author)>160 or author.lstrip().startswith('-') or SYSTEM.match(body):
         return None
     return author.strip(),msg.lstrip()
 
@@ -78,7 +83,7 @@ def strip_export(raw):
                 continue
             author,msg=parts
             names.add(author)
-            if MEDIA.fullmatch(msg.strip()) or SYSTEM.match(msg):
+            if MEDIA.fullmatch(msg.strip()) or MEDIA_TAG.fullmatch(msg.strip()) or SYSTEM.match(msg):
                 counts['midias_whatsapp_removidas']+=1
                 continue
             current=msg
@@ -90,6 +95,8 @@ def strip_export(raw):
     flush()
     clean=[]
     for msg in messages:
+        msg,n=MEDIA_TAG.subn('',msg)
+        counts['midias_whatsapp_removidas']+=n
         for name in sorted(names,key=len,reverse=True):
             if len(name)>=2:
                 msg,n=re.subn(r'(?<!\w)'+re.escape(name)+r'(?!\w)','',msg,flags=re.I)
@@ -144,7 +151,7 @@ def import_pairs(raw, speaker, source, confirmed):
             counts['sistema_ou_formato']+=1;flush();turns.append(None);continue
         when,author,msg=event
         msg=' '.join(msg.split())
-        if not msg or MEDIA.fullmatch(msg) or SYSTEM.match(msg) or LINK.search(msg) or PII.search(msg) or NUMBER.search(msg) or MARKUP.search(msg):
+        if not msg or MEDIA.fullmatch(msg) or MEDIA_TAG.search(msg) or SYSTEM.match(msg) or LINK.search(msg) or PII.search(msg) or NUMBER.search(msg) or MARKUP.search(msg):
             counts['midia_links_ou_privacidade']+=1;flush();turns.append(None);continue
         if discard_reason(msg):
             counts['descartes_neurais']+=1;flush();turns.append(None);continue

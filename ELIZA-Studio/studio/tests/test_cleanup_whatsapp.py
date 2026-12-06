@@ -71,3 +71,24 @@ class CleanupWhatsAppTests(unittest.TestCase):
         self.assertEqual(report['cabecalhos_whatsapp_removidos'],2)
         text,_=clean_with_report('Maria: Hoje vou ao mercado.')
         self.assertEqual(text,'Maria: Hoje vou ao mercado.')
+
+    def test_flattened_export_with_preamble(self):
+        raw='Aviso de criptografia. [5/1/26, 3:46:23 PM] Pessoa A: O jardim ficou bonito. [5/1/26, 3:47:23 PM] Pessoa B: Que bom! [5/1/26, 3:48:23 PM] Pessoa A: <imagem ocultada> [5/1/26, 3:49:23 PM] Pessoa B: <mensagem de voz omitida> [5/1/26, 3:50:23 PM] Pessoa A: <figurinha omitida> [5/1/26, 3:51:23 PM] Pessoa B: Veja: o sol saiu.'
+        text,report=clean_with_report(raw)
+        self.assertEqual(text,'O jardim ficou bonito.\n\nQue bom!\n\nVeja: o sol saiu.')
+        self.assertEqual(report['cabecalhos_whatsapp_removidos'],6)
+        self.assertEqual(report['midias_whatsapp_removidas'],3)
+
+    def test_flattened_dialogue(self):
+        raw='Aviso inicial. [5/1/26, 3:46:23 PM] Pessoa A: Tudo bem? [5/1/26, 3:47:23 PM] Pessoa B: Sim, tudo certo.'
+        rows,_=import_pairs(raw,'Pessoa B','chat-004',True)
+        self.assertEqual(rows[0]['prompt'],'Tudo bem?')
+        self.assertEqual(rows[0]['reply'],'Sim, tudo certo.')
+
+    def test_flattened_large_regression(self):
+        raw='Aviso inicial. '+' '.join('[5/1/26, 3:46:23 PM] Pessoa A: A árvore está florida.' for _ in range(1000))
+        text,report=clean_with_report(raw)
+        self.assertEqual(report['cabecalhos_whatsapp_removidos'],1000)
+        self.assertNotIn('3:46',text)
+        self.assertNotIn('Pessoa A',text)
+        self.assertIn('A árvore está florida.',text)

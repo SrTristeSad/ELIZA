@@ -1,4 +1,4 @@
-# ELIZA Studio 0.6.1 — experimental
+# ELIZA Studio 0.6.2 — experimental
 
 Ferramenta independente do chat para preparar corpus e treinar modelos experimentais.
 
@@ -44,3 +44,5 @@ Modo automático: cole conteúdo, salve ou clique Preparar e treinar automaticam
 Preparação neural: MLP local de 9.315 parâmetros com classes útil/ruído/privado, combinada com regras conservadoras. Dados pessoais detectados são removidos em vez de mascarados. A rede usa exemplos sintéticos e ainda não tem avaliação em corpus real; consulte STUDIO.md.
 
 A limpeza reconhece cabeçalhos de exportação WhatsApp Android/iOS também na biblioteca de textos, retirando data, hora, AM/PM, nome e delimitador. Mantém apenas a mensagem e suas continuações. Na aba Diálogos, o parser usa datas e remetentes apenas para formar pares; não entram no corpus. Reimporte exportações originais se uma versão antiga tiver alterado os cabeçalhos.
+
+A versão 0.6.2 reconhece também exportações com cabeçalhos entre colchetes compactados em uma única linha, inclusive após avisos iniciais. Remove as variantes de marcação de mídia, inclusive mensagem de voz omitida e figurinha omitida.

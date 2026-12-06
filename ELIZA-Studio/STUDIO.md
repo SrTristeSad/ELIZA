@@ -77,3 +77,7 @@ Rede MLP 384→24→3, 9.315 parâmetros, palavras e bigramas com hashing estáv
 ## Cabeçalhos WhatsApp (0.6.1)
 
 A biblioteca remove automaticamente cabeçalhos reconhecidos `[5/31/26, 3:46:23 PM] Pessoa: mensagem` e `31/05/2026 15:46 - Pessoa: mensagem`. O conteúdo após o primeiro delimitador é preservado, inclusive dois-pontos internos e mensagens de várias linhas. Datas com AM/PM usam mês/dia quando ambíguas; datas inequívocas orientam a ordem no importador de diálogos. Para texto livre, não é necessário escolher participante. Mensagens do sistema e mídias reconhecidas são ignoradas. A limpeza é reaplicada no preparo automático, mas cabeçalhos previamente danificados não podem ser recuperados com garantia. Reimporte o TXT original. Pacotes e pesos antigos não são modificados.
+
+## Exportações compactadas (0.6.2)
+
+A preparação detecta cabeçalhos completos entre colchetes em qualquer posição do texto, antes da limpeza neural, inclusive quando as quebras de linha foram substituídas por espaços. O parser recupera os limites das mensagens e elimina cabeçalhos, avisos iniciais e tags de mídia conhecidas (incluindo áudio, mensagem de voz e imagem ocultada). A inferência de datas e a formação de pares continuam locais. Para bases antigas, reimporte a exportação original e gere outro pacote. Os pacotes já tokenizados e checkpoints não são alterados automaticamente. Os testes de regressão usam exclusivamente mensagens sintéticas.

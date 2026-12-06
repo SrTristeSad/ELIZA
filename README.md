@@ -5,7 +5,7 @@ Dois produtos independentes no mesmo repositório.
 | Produto | Função | Versão |
 |---|---|---|
 | [ELIZA Chatbot](ELIZA-Chatbot/) | Conversas, personagens, memória e inteligência local | 4.2.1 |
-| [ELIZA Studio](ELIZA-Studio/) | Limpeza, tokenização, preparação e treinamento experimental | 0.6.1 |
+| [ELIZA Studio](ELIZA-Studio/) | Limpeza, tokenização, preparação e treinamento experimental | 0.6.2 |
 
 ## ELIZA Chatbot
 
