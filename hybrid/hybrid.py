@@ -1,6 +1,7 @@
 import argparse, collections, hashlib, json, math, re, unicodedata
 from pathlib import Path
 import numpy as np
+from tokenizer import ByteBPE, normalize as normalize_bpe
 
 SPECIAL = ['<pad>', '<unk>', '<bos>', '<sep>', '<eos>']
 PAD, UNK, BOS, SEP, EOS = range(5)
@@ -12,6 +13,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def encode(text, vocab):
+    if isinstance(vocab,ByteBPE): return vocab.encode(text)[:160]
     return [vocab.get(t, UNK) for t in tokens(text)][:80]
 
 def key(ids):
@@ -37,8 +39,9 @@ class Runtime:
     def __init__(self, folder):
         self.meta=json.loads((folder/'model.json').read_text(encoding='utf-8'))
         self.words=self.meta['vocabulary']; self.vocab={w:i for i,w in enumerate(self.words)}
-        if self.meta['format']!=1 or self.words[:5]!=SPECIAL or len(self.vocab)!=len(self.words) or not 5<len(self.words)<=1024:
+        if self.meta['format'] not in (1,2) or self.words[:5]!=SPECIAL or len(self.vocab)!=len(self.words) or not 5<len(self.words)<=1024:
             raise ValueError('Invalid vocabulary or format')
+        if self.meta['format']==2: self.vocab=ByteBPE(self.words,self.meta['merges'])
         p=folder/'weights.npz'
         if p.stat().st_size>16_000_000 or digest(p)!=self.meta['weights_sha256']: raise ValueError('Invalid weights hash or size')
         e,h=self.meta['embedding'],self.meta['hidden']; v=len(self.words)
@@ -70,13 +73,16 @@ class Runtime:
     def generate(self,prompt,alpha=.35,seed=42):
         if not 0<=alpha<=1: raise ValueError('alpha must be 0..1')
         h,logits=self.start(prompt); history=[SEP]; rng=np.random.default_rng(seed); out=[]
-        for _ in range(40):
+        for _ in range(120 if isinstance(self.vocab,ByteBPE) else 40):
             p=self.probabilities(logits,history,alpha); p[[PAD,UNK,BOS,SEP]]=0
             if len(out)<3: p[EOS]=0
             best=np.argsort(p)[-8:]; p2=p[best]; p2/=p2.sum(); t=int(rng.choice(best,p=p2))
             if t==EOS: break
-            out.append(self.words[t]); history.append(t); h,logits=self.step(t,h)
-        return re.sub(r'\s+([.,!?;:])',r'\1',' '.join(out)).capitalize()
+            out.append(t); history.append(t); h,logits=self.step(t,h)
+        if isinstance(self.vocab,ByteBPE):
+            try:return self.vocab.decode(out).strip().capitalize()
+            except UnicodeDecodeError:return ''  # Never emit broken UTF-8.
+        return re.sub(r'\s+([.,!?;:])',r'\1',' '.join(self.words[t] for t in out)).capitalize()
 
 def train(args):
     import torch
@@ -87,12 +93,14 @@ def train(args):
     if not all((tr,va,te)): raise ValueError('All splits must be nonempty')
     for row in tr+va+te:
         if row.get('mode')!='normal' or row.get('reviewed') is not True or row.get('category')=='conhecimento': raise ValueError('Only reviewed everyday dialogue')
-    freq=collections.Counter(t for r in tr for field in ('prompt','reply') for t in tokens(r[field]))
-    words=SPECIAL+[w for w,_ in freq.most_common(1019)]; vocab={w:i for i,w in enumerate(words)}
+    vocab=ByteBPE.fit([r[field] for r in tr for field in ('prompt','reply')],size=512,min_count=3)
+    words=vocab.words
+    for r in tr+va+te:
+        if any(len(vocab.encode(r[field]))>160 for field in ('prompt','reply')):raise ValueError('Dialogue exceeds 160 subwords; split before training')
     class Net(nn.Module):
         def __init__(self):
-            super().__init__();self.emb=nn.Embedding(len(words),128,padding_idx=PAD);self.gru=nn.GRU(128,args.hidden,batch_first=True);self.out=nn.Linear(args.hidden,len(words))
-        def forward(self,x):return self.out(self.gru(self.emb(x))[0])
+            super().__init__();self.emb=nn.Embedding(len(words),128,padding_idx=PAD);self.gru=nn.GRU(128,args.hidden,batch_first=True);self.out=nn.Linear(args.hidden,len(words));self.drop=nn.Dropout(.15)
+        def forward(self,x):return self.out(self.drop(self.gru(self.drop(self.emb(x)))[0]))
     model=Net(); opt=torch.optim.AdamW(model.parameters(),lr=.002)
     def batch(rows):
         seq=[]; targets=[]
@@ -111,26 +119,33 @@ def train(args):
                 if training: opt.zero_grad();(value/count).backward();nn.utils.clip_grad_norm_(model.parameters(),1.);opt.step()
             total+=value.item();n+=count
         return total/n
-    args.output.mkdir(parents=True,exist_ok=False); best=float('inf'); best_epoch=0
+    args.output.mkdir(parents=True,exist_ok=False); best=float('inf'); best_epoch=0; stale=0; curve=[]
     for epoch in range(1,args.epochs+1):
         a=loss(tr,True);b=loss(va,False);print(f'epoch {epoch}: train={a:.4f} validation={b:.4f}',flush=True)
+        curve.append({'epoch':epoch,'train_nll':a,'validation_nll':b})
         if b<best:
-            best=b;best_epoch=epoch
+            best=b;best_epoch=epoch;stale=0
             torch.save({'model':model.state_dict(),'optimizer':opt.state_dict(),'epoch':epoch},args.output/'checkpoint.pt')
+        else:stale+=1
+        if stale>=4:
+            print('Early stopping after 4 non-improving epochs.',flush=True);break
     model.load_state_dict(torch.load(args.output/'checkpoint.pt',weights_only=True)['model']);model.eval()
     weights=args.output/'weights.npz';np.savez_compressed(weights,**{k:t.detach().numpy() for k,t in model.state_dict().items()})
-    meta={'format':1,'vocabulary':words,'embedding':128,'hidden':args.hidden,'parameters':sum(p.numel() for p in model.parameters()),'weights_sha256':digest(weights),'markov':markov(tr,vocab),'mode':'normal','experimental':True}
+    meta={'format':2,'vocabulary':words,'merges':vocab.merges,'tokenizer':'byte-bpe','embedding':128,'hidden':args.hidden,'parameters':sum(p.numel() for p in model.parameters()),'weights_sha256':digest(weights),'markov':markov(tr,vocab),'mode':'normal','experimental':True}
     (args.output/'model.json').write_text(json.dumps(meta,ensure_ascii=False),encoding='utf-8');runtime=Runtime(args.output)
     with torch.no_grad():
         prompt=te[0]['prompt'];_,logits=runtime.start(prompt);reference=model(torch.tensor([[BOS]+encode(prompt,vocab)+[SEP]]))[0,-1].numpy();np.testing.assert_allclose(logits,reference,rtol=1e-4,atol=2e-5)
-    def eval_mix(alpha):
-        total=0.;n=0;unknown=0
-        for row in te:
-            h,logits=runtime.start(row['prompt']);history=[SEP]
+    def eval_mix(alpha,rows,shuffle=False):
+        total=0.;n=0;unknown=0;byte_count=0
+        for i,row in enumerate(rows):
+            prompt=rows[(i+1)%len(rows)]['prompt'] if shuffle else row['prompt']
+            h,logits=runtime.start(prompt);history=[SEP];byte_count+=len(normalize_bpe(row['reply']).encode('utf-8'))
             for t in encode(row['reply'],vocab)+[EOS]:
                 total-=math.log(max(runtime.probabilities(logits,history,alpha)[t],1e-30));n+=1;unknown+=t==UNK;history.append(t);h,logits=runtime.step(t,h)
-        return {'nll':total/n,'tokens':n,'unknown_tokens':unknown}
-    report={'parameters':meta['parameters'],'splits':{k:len(data[k]) for k in data},'best_epoch':best_epoch,'validation_nll':best,'test':{str(a):eval_mix(a) for a in (0.,.35,1.)},'weights_bytes':weights.stat().st_size,'numpy_torch_parity':True,'samples':[{'prompt':r['prompt'],'generated':runtime.generate(r['prompt'])} for r in te[:3]]}
+        return {'nll':total/n,'tokens':n,'unknown_tokens':unknown,'bits_per_byte_including_eos':total/(max(1,byte_count)*math.log(2))}
+    alphas=(0.,.15,.35,.65,1.)
+    validation={str(a):eval_mix(a,va) for a in alphas}; selected=min(alphas,key=lambda a:validation[str(a)]['nll'])
+    report={'parameters':meta['parameters'],'tokenizer':'byte-bpe','vocabulary_size':len(words),'splits':{k:len(data[k]) for k in data},'data_sha256':digest(args.input),'best_epoch':best_epoch,'epochs_run':len(curve),'curve':curve,'validation_nll':best,'validation_mix':validation,'selected_alpha':selected,'test':{str(a):eval_mix(a,te) for a in (0.,.35,1.)},'selected_test':eval_mix(selected,te),'shuffled_prompt_test':eval_mix(selected,te,True),'weights_bytes':weights.stat().st_size,'numpy_torch_parity':True,'samples':[{'prompt':r['prompt'],'generated':runtime.generate(r['prompt'],selected,42+i)} for i,r in enumerate(te[:5])]}
     (args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps(report,ensure_ascii=False,indent=2))
 
 def main():

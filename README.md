@@ -230,3 +230,7 @@ O módulo social-checkin distingue perguntas diretas à assistente, incluindo "t
 ## ELIZA Studio — experimento GRU + Markov
 
 O treinamento separado da aplicação está em [hybrid/README.md](hybrid/README.md). O workflow do GitHub Actions prepara dados, treina em CPU, valida e exporta pesos prontos para inferência. Ainda não está integrado ao chat e não é uma atualização do modelo conversacional de produção.
+
+### Experimento híbrido 2
+
+O treinamento seguinte usa vocabulário byte BPE, mais pares cotidianos autorais/derivados, regularização e parada antecipada. Veja [hybrid/README.md](hybrid/README.md). Não altera o chat de produção.

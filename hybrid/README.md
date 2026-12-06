@@ -30,3 +30,11 @@ python hybrid/hybrid.py train hybrid-output/split.json hybrid-output/model --epo
 ```
 
 Use caminhos novos para não sobrescrever arquivos anteriores. O pacote deve passar por avaliação qualitativa e expansão de corpus antes de integrar automaticamente ao chat.
+
+## Experimento 2 — vocabulário byte BPE e regularização
+
+O primeiro treinamento (run 47603897654) produziu 989.745 parâmetros, mas a melhor época foi 1/20; 40 de 92 tokens de teste eram desconhecidos e as amostras eram incoerentes. O formato 2 utiliza BPE de bytes com 256 bytes de base, até 512 tokens totais e merges aprendidos apenas no conjunto de treino. Não há token desconhecido na codificação de texto UTF-8 normalizado. O runtime ainda aceita o formato 1. O tokenizador é carregado de model.json; pesos continuam float32 NPZ. O gerador pode produzir texto incoerente ou bytes inválidos; neste último caso devolve texto vazio.
+
+A preparação inclui exemplos autorais normais do corpus anterior, pares derivados dos padrões existentes (uma resposta por padrão, não produto cartesiano) e 36 novos exemplos cotidianos/social check-in. Não são conversas humanas coletadas. A divisão agrupa prompts, respostas exatas normalizadas e grupos de origem; a proporção aproxima 80/10/10. O novo conjunto de teste é de desenvolvimento e não é diretamente comparável ao anterior. O workflow treina uma GRU de 256 dimensões ocultas, com dropout de 15%, máximo de 30 épocas por padrão e parada antecipada após 4 épocas sem melhora. Escolhe alpha de Markov pela validação; reporta teste separado e diagnóstico de prompts trocados. Bits por byte inclui EOS e não mede coerência. Nenhum modelo é automaticamente aprovado para uso no chat.
+
+A execução deve permanecer experimental. Dados externos continuam pendentes. Os testes de BPE rodam antes do treinamento. A partir do formato 2, o script aceita até 160 subpalavras por mensagem e gera até 120; a preparação falha em diálogos longos em vez de truncar os dados de avaliação. O comando generate aceita --alpha com o valor escolhido no report.json; o padrão continua 0.35 para comparabilidade manual.
