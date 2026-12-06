@@ -18,6 +18,7 @@ const {makeGrammar}=require('./grammar');
 const grammarConfig=require('./grammar.json');
 
 const {normalize,canonical}=require('./text');
+const longMemory=require('./long-memory');
 
 function choose(replies,history){const recent=history.slice(-4).map(t=>t.reply);const fresh=replies.filter(r=>!recent.includes(r));const pool=fresh.length?fresh:replies.filter(r=>r!==history.at(-1)?.reply);const options=pool.length?pool:replies;return options[Math.floor(Math.random()*options.length)];}
 
@@ -58,8 +59,8 @@ function respond(message,state,mode='normal',adult=false,profile){
  const d=matched?.dialogue;
  const fact=factsIndex.get(input);
  const expressed=emotion.detect(raw);
- const episodic=conversation.handle(raw,state,mode);
- if(episodic){reply=episodic.reply;intent=episodic.intent;ctx.topic=null;ctx.ttl=0;}
+ const episodic=conversation.handle(raw,state,mode)||longMemory.handle(raw,state,mode);
+ if(episodic){reply=episodic.reply;intent=episodic.intent;ctx.topic=episodic.topic||null;ctx.ttl=ctx.topic?3:0;ctx.usedFollowups=[];}
  else if(name){state.facts.name=name[1].trim();reply='Prazer, '+state.facts.name+'!';intent='nome';}
  else if(/^(qual (e )?meu nome|lembra (do )?meu nome)$/.test(input)){reply=state.facts.name?'Você me disse que se chama '+state.facts.name+'.':'Ainda não sei seu nome.';intent='memoria';}
  else if(/^(o que (eu )?gosto|do que (eu )?gosto|quais (sao )?minhas preferencias|voce lembra do que eu gosto|o que voce sabe sobre mim)$/.test(input)){
