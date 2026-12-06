@@ -27,6 +27,7 @@ const server=http.createServer(async(req,res)=>{
   try{
     if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)) return json(403,{error:'Host inválido'});
     if(req.method==='GET' && req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'index.html')));}
+    if(req.method==='GET' && req.url==='/rhythm.js'){res.writeHead(200,{'Content-Type':'application/javascript; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'rhythm.js')));}
     if(req.method==='GET' && req.url==='/dataset'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'dataset.html')));}
     if(req.method==='GET' && req.url==='/api/dataset/example')return json(200,require('./dataset-extra.json'));
     if(req.method==='GET' && req.url==='/api/history')return json(200,history('eliza'));
@@ -72,7 +73,7 @@ const server=http.createServer(async(req,res)=>{
       if(req.url==='/api/reset'){const next=clone();characters.reset(next,selected.id);commit(next);return json(200,{ok:true});}
       if(typeof data.message!=='string'||!normalize(data.message)||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
       const next=clone(),card=characters.get(next,selected.id),state=card.state;const snapshot=contextual.capture(state,data);
-      const result=characterStyle.apply(card,characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile),state,data),state,snapshot)),data);commit(next);return json(200,result);
+      const result=characterStyle.apply(card,characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile),state,data),state,snapshot)),data);const last=state.history.at(-1);if(last)Object.assign(last,{mood:result.mood,method:result.method,composed:result.composed});commit(next);return json(200,result);
     }
     json(404,{error:'Não encontrado'});
   }catch(err){json(500,{error:'Não foi possível concluir a operação.'});}

@@ -15,7 +15,8 @@
     ],
     "questions": [
       "Sobre {term}, você tem algum artista favorito?",
-      "O que chama sua atenção em {term}?"
+      "O que chama sua atenção em {term}?",
+      "O que você acha mais interessante em {term}?"
     ]
   },
   "jogos": {
@@ -28,7 +29,8 @@
     ],
     "questions": [
       "O que mais gosta em {term}?",
-      "Você costuma jogar {term} com outras pessoas?"
+      "Você costuma jogar {term} com outras pessoas?",
+      "Que experiência com {term} mais chamou sua atenção?"
     ]
   },
   "filmes": {
@@ -42,7 +44,8 @@
     ],
     "questions": [
       "Tem algum filme de {term} que marcou você?",
-      "O que te interessa em {term}?"
+      "O que te interessa em {term}?",
+      "Que elemento de {term} costuma prender sua atenção?"
     ]
   },
   "tecnologia": {
@@ -57,7 +60,8 @@
     ],
     "questions": [
       "Você está usando {term} em algum projeto?",
-      "O que gostaria de fazer com {term}?"
+      "O que gostaria de fazer com {term}?",
+      "Qual seria um bom exercício para explorar {term}?"
     ]
   },
   "arte": {
@@ -71,7 +75,8 @@
     ],
     "questions": [
       "Você já criou alguma coisa usando {term}?",
-      "O que mais te interessa em {term}?"
+      "O que mais te interessa em {term}?",
+      "Que referência ajudaria a explorar {term}?"
     ]
   },
   "livros": {
@@ -83,7 +88,8 @@
     ],
     "questions": [
       "Tem alguma obra de {term} que você recomenda?",
-      "Como começou seu interesse por {term}?"
+      "Como começou seu interesse por {term}?",
+      "O que você procura quando lê {term}?"
     ]
   },
   "comida": {
@@ -99,7 +105,8 @@
     ],
     "questions": [
       "Tem alguma versão de {term} que você prefere?",
-      "O que mais gosta em {term}?"
+      "O que mais gosta em {term}?",
+      "Que combinação de sabores você imagina com {term}?"
     ]
   },
   "esporte": {
@@ -113,7 +120,8 @@
     ],
     "questions": [
       "Você pratica ou acompanha {term}?",
-      "O que mais te interessa em {term}?"
+      "O que mais te interessa em {term}?",
+      "Qual aspecto de {term} mais te interessa?"
     ]
   }
 }

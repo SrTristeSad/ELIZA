@@ -4,80 +4,100 @@
       "label": "Equilibrada",
       "fallback": [
         "Não entendi bem essa parte. Pode explicar de outra maneira?",
-        "Ainda não sei responder isso. O que você quer dizer?"
+        "Ainda não sei responder isso. O que você quer dizer?",
+        "Não consegui identificar o que você quis dizer. Pode me dar um exemplo?",
+        "Essa mensagem ficou fora do meu repertório. Podemos tentar de outro jeito?"
       ]
     },
     "direta": {
       "label": "Direta",
       "fallback": [
         "Não reconheci o assunto. Pode reformular?",
-        "Preciso de mais contexto."
+        "Preciso de mais contexto.",
+        "Não tenho uma resposta segura para essa frase. Reformule, por favor.",
+        "Qual é o ponto principal da sua mensagem?"
       ]
     },
     "brincalhona": {
       "label": "Brincalhona",
       "fallback": [
         "Meus circuitos tropeçaram nessa. Explica de outro jeito?",
-        "Essa saiu do meu repertório. Me dá uma pista?"
+        "Essa saiu do meu repertório. Me dá uma pista?",
+        "Essa escapou do meu radar. Pode explicar melhor?",
+        "Meu repertório não alcançou essa ideia. Vamos tentar outra formulação?"
       ]
     }
   },
   "topics": {
     "musica": [
       "É uma música, artista ou estilo?",
-      "O que mais chama sua atenção nisso?"
+      "O que mais chama sua atenção nisso?",
+      "O que diferencia esse som de outros que você conhece?"
     ],
     "filmes": [
       "O que você gosta nesse tipo de filme?",
-      "Tem algum título que você recomenda?"
+      "Tem algum título que você recomenda?",
+      "Algum personagem ou cena se destaca para você?"
     ],
     "jogos": [
       "O que mais gosta nesse jogo?",
-      "Você joga com frequência?"
+      "Você joga com frequência?",
+      "Que parte da experiência de jogo você mudaria?"
     ],
     "comida": [
       "Você costuma preparar isso ou comprar pronto?",
-      "O que mais gosta nesse prato?"
+      "O que mais gosta nesse prato?",
+      "Que sabor ou ingrediente faz diferença nesse prato?"
     ],
     "tecnologia": [
       "Como você pretende fazer isso funcionar?",
-      "Qual parte do projeto é mais interessante para você?"
+      "Qual parte do projeto é mais interessante para você?",
+      "Você já testou alguma alternativa para isso?"
     ],
     "arte": [
       "Qual técnica ou estilo você usa?",
-      "O que você quer transmitir com isso?"
+      "O que você quer transmitir com isso?",
+      "Qual detalhe do trabalho você gostaria de melhorar?"
     ],
     "viagem": [
       "O que mais chama sua atenção nesse lugar?",
-      "Você já foi lá ou ainda está planejando?"
+      "Você já foi lá ou ainda está planejando?",
+      "Que tipo de experiência procura nessa viagem?"
     ],
     "trabalho": [
       "O que aconteceu depois?",
-      "Como você está lidando com isso?"
+      "Como você está lidando com isso?",
+      "Qual parte dessa situação está sob seu controle?"
     ],
     "estudos": [
       "Qual parte você acha mais difícil?",
-      "Como está seu progresso?"
+      "Como está seu progresso?",
+      "Qual exemplo ajudaria a entender esse assunto?"
     ],
     "clima": [
       "Você costuma gostar desse tipo de tempo?",
-      "Mudou alguma coisa na sua rotina?"
+      "Mudou alguma coisa na sua rotina?",
+      "Que atividades combinam melhor com esse tempo?"
     ],
     "animais": [
       "O que mais gosta nesse animal?",
-      "Tem alguma história divertida sobre ele?"
+      "Tem alguma história divertida sobre ele?",
+      "Qual hábito desse animal mais desperta curiosidade?"
     ],
     "livros": [
       "O que você achou da história?",
-      "Prefere esse tipo de leitura ou outro gênero?"
+      "Prefere esse tipo de leitura ou outro gênero?",
+      "O que chama atenção no jeito como a história é contada?"
     ],
     "esporte": [
       "O que mais gosta nessa atividade?",
-      "Há quanto tempo pratica ou acompanha?"
+      "Há quanto tempo pratica ou acompanha?",
+      "Que habilidade ou estratégia mais chama sua atenção?"
     ],
     "planos": [
       "Qual é a próxima etapa?",
-      "O que pode dificultar esse plano?"
+      "O que pode dificultar esse plano?",
+      "Qual pequeno teste ajudaria a validar essa ideia?"
     ]
   }
 }
