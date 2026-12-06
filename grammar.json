@@ -1,0 +1,388 @@
+{
+  "verbs": [
+    {
+      "input": "quero aprender",
+      "output": "quer aprender",
+      "action": "aprender"
+    },
+    {
+      "input": "estou aprendendo",
+      "output": "está aprendendo",
+      "action": "aprender"
+    },
+    {
+      "input": "comecei a aprender",
+      "output": "começou a aprender",
+      "action": "aprender"
+    },
+    {
+      "input": "quero criar",
+      "output": "quer criar",
+      "action": "criar"
+    },
+    {
+      "input": "estou criando",
+      "output": "está criando",
+      "action": "criar"
+    },
+    {
+      "input": "comecei a criar",
+      "output": "começou a criar",
+      "action": "criar"
+    },
+    {
+      "input": "quero conhecer",
+      "output": "quer conhecer",
+      "action": "conhecer"
+    },
+    {
+      "input": "quero ler",
+      "output": "quer ler",
+      "action": "ler"
+    },
+    {
+      "input": "estou lendo",
+      "output": "está lendo",
+      "action": "ler"
+    },
+    {
+      "input": "quero praticar",
+      "output": "quer praticar",
+      "action": "praticar"
+    },
+    {
+      "input": "estou praticando",
+      "output": "está praticando",
+      "action": "praticar"
+    },
+    {
+      "input": "quero tocar",
+      "output": "quer tocar",
+      "action": "tocar"
+    },
+    {
+      "input": "estou tocando",
+      "output": "está tocando",
+      "action": "tocar"
+    }
+  ],
+  "nouns": [
+    {
+      "s": "jogo",
+      "p": "jogos",
+      "g": "m",
+      "topic": "jogos",
+      "actions": [
+        "criar",
+        "conhecer"
+      ]
+    },
+    {
+      "s": "personagem",
+      "p": "personagens",
+      "g": "f",
+      "topic": "arte",
+      "actions": [
+        "criar"
+      ]
+    },
+    {
+      "s": "história",
+      "p": "histórias",
+      "g": "f",
+      "topic": "arte",
+      "actions": [
+        "criar",
+        "ler"
+      ]
+    },
+    {
+      "s": "aplicativo",
+      "p": "aplicativos",
+      "g": "m",
+      "topic": "tecnologia",
+      "actions": [
+        "criar",
+        "conhecer"
+      ]
+    },
+    {
+      "s": "programa",
+      "p": "programas",
+      "g": "m",
+      "topic": "tecnologia",
+      "actions": [
+        "criar",
+        "conhecer"
+      ]
+    },
+    {
+      "s": "linguagem",
+      "p": "linguagens",
+      "g": "f",
+      "topic": "tecnologia",
+      "actions": [
+        "aprender",
+        "conhecer",
+        "criar"
+      ]
+    },
+    {
+      "s": "cidade",
+      "p": "cidades",
+      "g": "f",
+      "topic": "viagem",
+      "actions": [
+        "conhecer"
+      ]
+    },
+    {
+      "s": "país",
+      "p": "países",
+      "g": "m",
+      "topic": "viagem",
+      "actions": [
+        "conhecer"
+      ]
+    },
+    {
+      "s": "livro",
+      "p": "livros",
+      "g": "m",
+      "topic": "livros",
+      "actions": [
+        "ler",
+        "criar",
+        "conhecer"
+      ]
+    },
+    {
+      "s": "quadrinho",
+      "p": "quadrinhos",
+      "g": "m",
+      "topic": "arte",
+      "actions": [
+        "criar",
+        "ler"
+      ]
+    },
+    {
+      "s": "música",
+      "p": "músicas",
+      "g": "f",
+      "topic": "musica",
+      "actions": [
+        "criar",
+        "tocar",
+        "aprender",
+        "conhecer"
+      ]
+    },
+    {
+      "s": "instrumento",
+      "p": "instrumentos",
+      "g": "m",
+      "topic": "musica",
+      "actions": [
+        "aprender",
+        "tocar",
+        "conhecer"
+      ]
+    },
+    {
+      "s": "esporte",
+      "p": "esportes",
+      "g": "m",
+      "topic": "esporte",
+      "actions": [
+        "praticar",
+        "aprender",
+        "conhecer"
+      ]
+    },
+    {
+      "s": "técnica",
+      "p": "técnicas",
+      "g": "f",
+      "topic": "arte",
+      "actions": [
+        "aprender",
+        "praticar"
+      ]
+    },
+    {
+      "s": "pintura",
+      "p": "pinturas",
+      "g": "f",
+      "topic": "arte",
+      "actions": [
+        "criar",
+        "conhecer"
+      ]
+    },
+    {
+      "s": "projeto",
+      "p": "projetos",
+      "g": "m",
+      "topic": "planos",
+      "actions": [
+        "criar",
+        "conhecer"
+      ]
+    }
+  ],
+  "proper": [
+    {
+      "term": "Python",
+      "topic": "tecnologia",
+      "actions": [
+        "aprender",
+        "praticar"
+      ]
+    },
+    {
+      "term": "JavaScript",
+      "topic": "tecnologia",
+      "actions": [
+        "aprender",
+        "praticar"
+      ]
+    },
+    {
+      "term": "HTML",
+      "topic": "tecnologia",
+      "actions": [
+        "aprender",
+        "praticar"
+      ]
+    },
+    {
+      "term": "CSS",
+      "topic": "tecnologia",
+      "actions": [
+        "aprender",
+        "praticar"
+      ]
+    },
+    {
+      "term": "Linux",
+      "topic": "tecnologia",
+      "actions": [
+        "aprender",
+        "conhecer"
+      ]
+    },
+    {
+      "term": "violão",
+      "topic": "musica",
+      "actions": [
+        "aprender",
+        "tocar",
+        "praticar"
+      ]
+    },
+    {
+      "term": "piano",
+      "topic": "musica",
+      "actions": [
+        "aprender",
+        "tocar",
+        "praticar"
+      ]
+    },
+    {
+      "term": "desenho",
+      "topic": "arte",
+      "actions": [
+        "aprender",
+        "praticar"
+      ]
+    },
+    {
+      "term": "fotografia",
+      "topic": "arte",
+      "actions": [
+        "aprender",
+        "praticar"
+      ]
+    },
+    {
+      "term": "natação",
+      "topic": "esporte",
+      "actions": [
+        "aprender",
+        "praticar"
+      ]
+    }
+  ],
+  "adjectives": [
+    {
+      "ms": "novo",
+      "fs": "nova",
+      "mp": "novos",
+      "fp": "novas"
+    },
+    {
+      "ms": "simples",
+      "fs": "simples",
+      "mp": "simples",
+      "fp": "simples"
+    },
+    {
+      "ms": "diferente",
+      "fs": "diferente",
+      "mp": "diferentes",
+      "fp": "diferentes"
+    },
+    {
+      "ms": "original",
+      "fs": "original",
+      "mp": "originais",
+      "fp": "originais"
+    },
+    {
+      "ms": "interessante",
+      "fs": "interessante",
+      "mp": "interessantes",
+      "fp": "interessantes"
+    },
+    {
+      "ms": "moderno",
+      "fs": "moderna",
+      "mp": "modernos",
+      "fp": "modernas"
+    }
+  ],
+  "questions": {
+    "aprender": [
+      "Por onde você pretende começar?",
+      "Qual parte mais chama sua atenção?",
+      "Você já encontrou algum material para estudar?"
+    ],
+    "criar": [
+      "Qual é a ideia principal?",
+      "O que gostaria de desenvolver primeiro?",
+      "Como você imagina o resultado?"
+    ],
+    "conhecer": [
+      "O que despertou sua curiosidade?",
+      "O que mais gostaria de descobrir?",
+      "Já tem alguma ideia por onde começar?"
+    ],
+    "ler": [
+      "O que te interessou nessa leitura?",
+      "Que tipo de assunto você procura?",
+      "O que espera encontrar na leitura?"
+    ],
+    "praticar": [
+      "Como você costuma praticar?",
+      "Qual habilidade gostaria de melhorar?",
+      "Tem alguma meta em mente?"
+    ],
+    "tocar": [
+      "Que estilo você gostaria de tocar?",
+      "Como estão seus estudos de música?",
+      "Qual seria a próxima coisa que gostaria de aprender?"
+    ]
+  }
+}

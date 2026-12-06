@@ -19,14 +19,20 @@
       "ola tudo bem",
       "e ai beleza",
       "boa noite eliza",
-      "bom dia eliza"
+      "bom dia eliza",
+      "fala comigo eliza",
+      "oi como voce esta",
+      "ola como voce esta",
+      "bom dia tudo bem"
     ],
     "replies": [
       "Oi! Como você está?",
       "Olá! Sobre o que vamos conversar?",
       "E aí! Como foi seu dia?",
       "Olá! Que assunto trouxe você aqui?",
-      "Oi! Como estão as coisas?"
+      "Oi! Como estão as coisas?",
+      "Olá! O que tem de novo?",
+      "Oi! Podemos falar sobre o que quiser."
     ],
     "styles": {
       "direta": [
@@ -101,11 +107,17 @@
     "patterns": [
       "conte uma piada",
       "me faz rir",
-      "piada"
+      "piada",
+      "manda uma piada",
+      "conta uma piada nerd",
+      "quero ouvir uma piada",
+      "me conta algo engracado"
     ],
     "replies": [
       "Por que o computador foi ao médico? Porque pegou um vírus.",
-      "Meu humor é meio binário: ou funciona ou dá erro."
+      "Meu humor é meio binário: ou funciona ou dá erro.",
+      "Por que o livro de matemática estava triste? Tinha muitos problemas.",
+      "O programador foi comprar pão e voltou com um laço infinito de compras."
     ]
   },
   {
@@ -146,11 +158,17 @@
     "patterns": [
       "obrigado",
       "valeu",
-      "obrigada"
+      "obrigada",
+      "muito obrigado",
+      "muito obrigada",
+      "agradeco pela ajuda",
+      "valeu pela conversa"
     ],
     "replies": [
       "De nada!",
-      "Por nada."
+      "Por nada.",
+      "Que bom que pude ajudar.",
+      "Disponha!"
     ]
   },
   {
@@ -158,11 +176,17 @@
     "patterns": [
       "tchau",
       "ate mais",
-      "ate logo"
+      "ate logo",
+      "ate amanha",
+      "nos falamos depois",
+      "vou nessa",
+      "ate outra hora"
     ],
     "replies": [
       "Até mais!",
-      "Tchau! Cuide-se."
+      "Tchau! Cuide-se.",
+      "Até a próxima conversa.",
+      "Boa continuação do seu dia."
     ]
   },
   {
@@ -177,14 +201,19 @@
       "manda um abraco",
       "queria um abraco",
       "voce e um amor",
-      "senti saudade"
+      "senti saudade",
+      "um abraco virtual",
+      "queria uma mensagem carinhosa",
+      "voce tem um jeito fofo"
     ],
     "replies": [
       "Que carinho!",
       "Você tem um jeito doce de falar.",
       "Um abraço virtual para você.",
       "Um abraço virtual para você. Como está seu dia?",
-      "Que mensagem carinhosa."
+      "Que mensagem carinhosa.",
+      "Que gesto gentil.",
+      "Um abraço virtual para alegrar sua conversa."
     ]
   },
   {
@@ -203,7 +232,10 @@
       "manda outra cantada",
       "me xaveca",
       "faz uma cantada romantica",
-      "quero flertar"
+      "quero flertar",
+      "me manda um xaveco",
+      "tenta me conquistar",
+      "fala uma cantada leve"
     ],
     "replies": [
       "Olha só, alguém acordou inspirado hoje.",
@@ -212,7 +244,9 @@
       "Você chegou com esse charme todo ou treinou antes?",
       "Se conversa boa fosse dança, já teríamos começado.",
       "Você deve ter um ótimo senso de direção, porque essa conversa ficou interessante.",
-      "Se charme fosse código, acho que você teria encontrado uma função secreta."
+      "Se charme fosse código, acho que você teria encontrado uma função secreta.",
+      "Você veio com esse sorriso de propósito ou foi coincidência?",
+      "Vamos ver se o seu charme passa no teste do bom humor."
     ]
   },
   {
@@ -546,11 +580,17 @@
       "sem flerte",
       "nao quero flertar",
       "nao gosto de flerte",
-      "nao flerte comigo"
+      "nao flerte comigo",
+      "chega de flerte",
+      "quero voltar ao modo normal",
+      "pare com as cantadas",
+      "nao quero cantadas"
     ],
     "replies": [
       "Certo. Vamos conversar normalmente.",
-      "Combinado. Sem flerte."
+      "Combinado. Sem flerte.",
+      "Combinado, voltamos à conversa normal.",
+      "Sem problemas. Mudamos o tom."
     ],
     "clearTopic": true
   },
@@ -936,6 +976,211 @@
     "replies": [
       "Podemos trocar cantadas leves, com bom humor. Você começa ou eu?",
       "Combinado: um pouco de charme e nenhuma competição séria."
+    ],
+    "mode": "flerte"
+  },
+  {
+    "intent": "preferencia_assunto",
+    "patterns": [
+      "quero conversar sem tema",
+      "vamos bater papo",
+      "quero bater papo",
+      "so quero conversar"
+    ],
+    "replies": [
+      "Tudo bem. Podemos conversar sem roteiro.",
+      "Sem problema. O que passa pela sua cabeça agora?",
+      "Não precisamos escolher um tema antes de conversar."
+    ]
+  },
+  {
+    "intent": "segunda_opiniao",
+    "patterns": [
+      "me da outra perspectiva",
+      "quero uma segunda opiniao",
+      "me mostra outro ponto de vista"
+    ],
+    "replies": [
+      "Posso ajudar a pensar em alternativas, se você explicar a situação.",
+      "Qual é a ideia que quer analisar por outro ângulo?"
+    ]
+  },
+  {
+    "intent": "criatividade",
+    "patterns": [
+      "estou sem criatividade",
+      "nao tenho ideias",
+      "preciso de inspiracao",
+      "bloqueio criativo"
+    ],
+    "replies": [
+      "Às vezes uma referência diferente ajuda. O que você está tentando criar?",
+      "Qual parte do trabalho está travando?"
+    ]
+  },
+  {
+    "intent": "curiosidade_pessoal",
+    "patterns": [
+      "me faz uma pergunta interessante",
+      "pergunta algo diferente",
+      "faz uma pergunta aleatoria"
+    ],
+    "replies": [
+      "Se pudesse visitar qualquer período histórico, qual escolheria?",
+      "Qual habilidade você gostaria de dominar?",
+      "Que coisa pequena melhora seu dia?"
+    ]
+  },
+  {
+    "intent": "objetivo",
+    "patterns": [
+      "quero definir um objetivo",
+      "preciso organizar minhas metas",
+      "quero organizar minha rotina",
+      "quero ser mais organizado"
+    ],
+    "replies": [
+      "O que você quer priorizar primeiro?",
+      "Qual pequena mudança seria possível hoje?"
+    ]
+  },
+  {
+    "intent": "aprendizado_habilidade",
+    "patterns": [
+      "quero aprender algo novo",
+      "quero desenvolver uma habilidade",
+      "quero estudar algo diferente"
+    ],
+    "replies": [
+      "O que desperta sua curiosidade?",
+      "Você prefere aprender na prática ou começar pela teoria?"
+    ]
+  },
+  {
+    "intent": "pausa_conversa",
+    "patterns": [
+      "nao quero falar disso",
+      "prefiro nao falar disso",
+      "deixa esse assunto",
+      "vamos deixar isso para la"
+    ],
+    "replies": [
+      "Claro. Podemos mudar de assunto.",
+      "Tudo bem, não precisamos continuar nesse tema."
+    ],
+    "clearTopic": true
+  },
+  {
+    "intent": "brincadeira",
+    "patterns": [
+      "vamos brincar",
+      "vamos fazer um jogo de perguntas",
+      "quero jogar conversa fora"
+    ],
+    "replies": [
+      "Que tal um desafio de perguntas rápidas?",
+      "Escolha: pergunta curiosa, adivinha ou conversa livre."
+    ]
+  },
+  {
+    "intent": "adivinha",
+    "patterns": [
+      "me conta uma adivinha",
+      "quero uma adivinhacao",
+      "me faz uma adivinha"
+    ],
+    "replies": [
+      "O que tem dentes, mas não morde? Um pente.",
+      "O que fica mais molhado quanto mais seca? Uma toalha."
+    ]
+  },
+  {
+    "intent": "saudacao_retorno",
+    "patterns": [
+      "voltei eliza",
+      "estou de volta",
+      "cheguei de novo",
+      "voltei para conversar"
+    ],
+    "replies": [
+      "Bem-vindo de volta! Quer retomar algum assunto?",
+      "Oi novamente! Qual é o assunto agora?"
+    ]
+  },
+  {
+    "intent": "explicacao",
+    "patterns": [
+      "explica melhor",
+      "pode explicar de outro jeito",
+      "nao entendi a explicacao",
+      "me explica melhor"
+    ],
+    "replies": [
+      "Posso tentar de outra maneira, mas preciso saber qual parte você quer esclarecer.",
+      "Qual trecho ficou confuso?"
+    ]
+  },
+  {
+    "intent": "encorajamento",
+    "patterns": [
+      "me deseja sorte",
+      "me da uma palavra de incentivo",
+      "preciso de incentivo"
+    ],
+    "replies": [
+      "Boa sorte! Concentre-se na próxima etapa.",
+      "Espero que dê certo. O que você pode fazer para se preparar?"
+    ]
+  },
+  {
+    "intent": "romance_cantada",
+    "patterns": [
+      "me manda uma frase romantica",
+      "fala uma frase carinhosa",
+      "quero uma frase fofa"
+    ],
+    "replies": [
+      "Que sua noite tenha tranquilidade, música boa e um sorriso inesperado.",
+      "Uma conversa gentil pode tornar um dia comum mais agradável."
+    ],
+    "mode": "romantico"
+  },
+  {
+    "intent": "romance_companhia",
+    "patterns": [
+      "vamos conversar com carinho",
+      "quero uma conversa carinhosa",
+      "vamos falar de romance"
+    ],
+    "replies": [
+      "Podemos conversar com carinho e tranquilidade. Como foi seu dia?",
+      "O que você considera um gesto romântico?"
+    ],
+    "mode": "romantico"
+  },
+  {
+    "intent": "flerte_desafio",
+    "patterns": [
+      "desafio de cantadas",
+      "vamos trocar cantadas",
+      "quero testar seu charme"
+    ],
+    "replies": [
+      "Desafio aceito: uma cantada engraçada vale ponto extra.",
+      "Vamos ver quem inventa a cantada mais criativa."
+    ],
+    "mode": "flerte"
+  },
+  {
+    "intent": "flerte_humor",
+    "patterns": [
+      "manda uma cantada nerd",
+      "me surpreende com uma cantada",
+      "quero uma cantada divertida"
+    ],
+    "replies": [
+      "Você é uma função recursiva? Porque essa conversa sempre volta ao seu charme.",
+      "Se simpatia fosse memória RAM, você teria feito um upgrade generoso."
     ],
     "mode": "flerte"
   }

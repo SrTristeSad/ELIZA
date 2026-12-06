@@ -76,3 +76,9 @@ A rede de intenções recebeu 16 exemplos adicionais direcionados às quatro cat
 - O servidor rejeita mensagens sem caracteres normalizáveis com HTTP 400 e restaura o estado em memória se a gravação de uma conversa ou reset falhar.
 
 A memória é compatível com arquivos locais anteriores: os registros são criados sob demanda. Não há geração gramatical livre, nem ampliação de dados neurais nesta versão.
+
+## Motor 2.8 — gramática controlada e repertório ampliado
+
+O módulo `grammar.js` com dados em `grammar.json` reconhece um subconjunto explícito de declarações em primeira pessoa sobre aprender, criar, conhecer, ler, praticar e tocar. Gera uma reflexão em segunda pessoa de tratamento (você, verbo na terceira pessoa), com concordância de artigo, substantivo e adjetivo a partir de formas cadastradas. Exemplos: `quero criar duas personagens novas`, `estou aprendendo Python` e `quero conhecer um país diferente`. O motor gera perguntas de continuidade e registra o tópico reconhecido. São 570 formas nominais distintas, não frases livres; negações, perguntas, formas incompatíveis e estruturas fora do vocabulário são rejeitadas pelo módulo. As respostas ensinadas, memória e conhecimento preservam sua prioridade. A gramática não é um analisador geral da língua nem um corretor ortográfico.
+
+O repertório agora contém 75 intenções, 426 padrões e 195 respostas-base (sem contar variantes). Foram acrescentados assuntos cotidianos, criatividade, brincadeiras, romance e flerte leve, com as restrições existentes. A ampliação não alterou os pesos neurais; novas intenções entram por regras. Execute `node --test` para verificar as regressões.

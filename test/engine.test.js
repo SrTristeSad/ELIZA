@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {respond,learning:learn,composer:comp,emotion}=require('../engine');
+const {respond,learning:learn,composer:comp,emotion,grammar}=require('../engine');
 test("saudação acentuada",()=>assert.ok((()=>respond("Olá!",{}).intent==="saudacao")()));
 test("abreviação",()=>assert.ok((()=>respond("vc é uma ia?",{}).intent==="identidade")()));
 test("nome",()=>assert.ok((()=>{const s={};respond("Me chamo Alex",s);return respond("qual meu nome?",s).reply.includes("Alex")})()));
@@ -112,3 +112,24 @@ test("continuidade não infere preferência",()=>assert.ok((()=>{const s={};resp
 test("continuidade varia",()=>assert.ok((()=>{const s={};respond("vamos falar de jogos",s);return respond("Minecraft",s).reply!==respond("Minecraft",s).reply;})()));
 test("consulta vazia",()=>assert.ok((()=>{return respond("O que pedi para lembrar?",{}).reply.startsWith("Ainda não");})()));
 test("consulta não inventa registro",()=>assert.ok((()=>{const s={};respond("Lembre que terminei meu projeto",s);respond("Esqueça o acontecimento terminei meu projeto",s);return !respond("O que pedi para lembrar?",s).reply.includes("terminei meu projeto");})()));
+
+test("verbo primeira para terceira pessoa",()=>assert.ok((()=>{return grammar.parse("Eu estou aprendendo Python").verb==="está aprendendo";})()));
+test("substantivo feminino singular",()=>assert.ok((()=>{return grammar.parse("quero criar uma história nova").object==="uma história nova";})()));
+test("concordância plural feminino",()=>assert.ok((()=>{return grammar.parse("quero criar duas personagens novas").object==="duas personagens novas";})()));
+test("concordância plural masculino",()=>assert.ok((()=>{return grammar.parse("quero criar dois jogos novos").object==="dois jogos novos";})()));
+test("rejeita concordância inválida",()=>assert.ok((()=>{return grammar.parse("quero criar duas personagens novo")===null;})()));
+test("adjetivo invariável",()=>assert.ok((()=>{return grammar.parse("quero criar dois jogos simples").object==="dois jogos simples";})()));
+test("ação incompatível rejeitada",()=>assert.ok((()=>{return grammar.parse("quero tocar uma cidade nova")===null;})()));
+test("negação preservada",()=>assert.ok((()=>{return grammar.parse("não quero criar um jogo novo")===null;})()));
+test("pergunta não refletida",()=>assert.ok((()=>{return grammar.parse("quero criar um jogo novo?")===null;})()));
+test("integração gramatical",()=>assert.ok((()=>{const r=respond("quero criar duas personagens novas",{});return r.method==="grammar"&&r.reply.includes("Você quer criar duas personagens novas.")&&r.topic==="arte";})()));
+test("gramática com nome próprio",()=>assert.ok((()=>{const r=respond("estou aprendendo Python",{});return r.method==="grammar"&&r.reply.includes("Você está aprendendo Python.");})()));
+test("aprendizado mantém precedência",()=>assert.ok((()=>{const s={};learn.teach(s,{message:"estou aprendendo Python",reply:"Personalizada"});return respond("estou aprendendo Python",s).reply==="Personalizada";})()));
+test("variação gramatical",()=>assert.ok((()=>{const s={};return respond("quero criar duas personagens novas",s).reply!==respond("quero criar duas personagens novas",s).reply;})()));
+test("gramática registra assunto",()=>assert.ok((()=>{const s={};respond("estou aprendendo Python",s);return respond("sobre o que ja conversamos",s).reply.includes("tecnologia");})()));
+test("novo repertório normal",()=>assert.ok((()=>{return respond("estou sem criatividade",{}).intent==="criatividade";})()));
+test("novo repertório romântico",()=>assert.ok((()=>{return respond("me manda uma frase romantica",{},"romantico").intent==="romance_cantada";})()));
+test("novo repertório flerte",()=>assert.ok((()=>{return respond("manda uma cantada nerd",{},"flerte",true).intent==="flerte_humor";})()));
+test("novo repertório flerte restrito",()=>assert.ok((()=>{return respond("manda uma cantada nerd",{}).intent!=="flerte_humor";})()));
+test("limite novo de flerte",()=>assert.ok((()=>{return respond("chega de flerte",{},"flerte",true).intent==="limite";})()));
+test("pausa limpa tópico",()=>assert.ok((()=>{const s={};respond("vamos falar de música",s);respond("prefiro nao falar disso",s);return s.context.topic===null;})()));

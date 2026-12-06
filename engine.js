@@ -14,12 +14,15 @@ const emotionConfig=require('./emotion-config.json');
 const emotionModel=require('./emotion-model.json');
 const {makeConversation}=require('./conversation');
 const conversationConfig=require('./conversation.json');
+const {makeGrammar}=require('./grammar');
+const grammarConfig=require('./grammar.json');
 
 const {normalize,canonical}=require('./text');
 
 function choose(replies,history){const recent=history.slice(-4).map(t=>t.reply);const fresh=replies.filter(r=>!recent.includes(r));const pool=fresh.length?fresh:replies.filter(r=>r!==history.at(-1)?.reply);const options=pool.length?pool:replies;return options[Math.floor(Math.random()*options.length)];}
 
 const learning=makeLearning(canonical);
+const grammar=makeGrammar(grammarConfig,canonical);
 const conversation=makeConversation(canonical,conversationConfig);
 const composer=makeComposer(composition,canonical);
 const matcher=makeMatcher(dialogues,lexicon,canonical);
@@ -46,7 +49,7 @@ function respond(message,state,mode='normal',adult=false,profile){
  const style=profiles[state.profile], ctx=state.context;
  if(ctx.mode!==mode){ctx.topic=null;ctx.ttl=0;ctx.usedFollowups=[];ctx.mode=mode;}
  ctx.ttl=Math.max(0,(ctx.ttl||0)-1);if(!ctx.ttl)ctx.topic=null;
- let reply,intent='desconhecido',composed=false,emotional=false;
+ let reply,intent='desconhecido',composed=false,emotional=false,grammatical=false;
  const raw=String(message).trim();
  const name=raw.match(/^(?:me chamo|meu nome é|meu nome e)\s+([\p{L}][\p{L} '\-]{0,59})[.!]?$/iu);
  const preference=!raw.includes('?')&&raw.match(/^(?:(eu)\s+)?(?:(não|nao)\s+)?(gosto de|adoro|prefiro)\s+(.{1,100}?)\s*[.!]?$/iu);
@@ -89,6 +92,10 @@ function respond(message,state,mode='normal',adult=false,profile){
   if(learned){reply=learned.reply;intent='aprendido';ctx.topic=null;ctx.ttl=0;}
  }
  if(!reply&&fact){reply=fact.answer;intent='conhecimento';ctx.topic=null;ctx.ttl=0;}
+ if(!reply&&(!d||(!d.mode&&d.intent!=='limite'&&d.intent!=='pausa_conversa'))){
+  const generated=grammar.compose(raw,state,state.profile);
+  if(generated&&(!d||d.topic===generated.topic||d.intent==='planos')){reply=generated.reply;intent=generated.topic;composed=true;grammatical=true;composer.remember(state,generated.topic,mode);if(ctx.topic!==generated.topic)ctx.usedFollowups=[];ctx.topic=generated.topic;ctx.ttl=3;}
+ }
  if(!reply&&d){
   intent=d.intent;
   reply=choose(d.styles?.[state.profile]||d.replies,state.history);
@@ -106,8 +113,8 @@ function respond(message,state,mode='normal',adult=false,profile){
  }
  if(!reply){reply=choose(style.fallback,state.history);ctx.topic=null;ctx.ttl=0;}
  ctx.mood=emotional?emotionConfig.tone[expressed.label]:['tristeza','ansiedade','raiva'].includes(intent)?'acolhedora':['humor','flerte','provocacao'].includes(intent)?'brincalhona':['continuidade','preferencia'].includes(intent)?'curiosa':'neutra';
- state.history.push({message,reply,intent,mode,composed,method:emotional?'emotion':intent===d?.intent?matched.method:null,time:new Date().toISOString()});state.history=state.history.slice(-200);
- return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,composed,method:emotional?'emotion':intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:emotional?expressed.score:intent===d?.intent?matched.confidence:null};
+ state.history.push({message,reply,intent,mode,composed,method:grammatical?'grammar':emotional?'emotion':intent===d?.intent?matched.method:null,time:new Date().toISOString()});state.history=state.history.slice(-200);
+ return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile,composed,method:grammatical?'grammar':emotional?'emotion':intent==='aprendido'?'learned':intent==='conhecimento'?'knowledge':intent===d?.intent?matched.method:intent==='desconhecido'?'fallback':'rule',confidence:grammatical?null:emotional?expressed.score:intent===d?.intent?matched.confidence:null};
 }
 
-module.exports={respond,normalize,learning,composer,emotion,conversation};
+module.exports={respond,normalize,learning,composer,emotion,conversation,grammar};
