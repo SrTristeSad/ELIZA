@@ -110,3 +110,33 @@ jobs:
           python-version: '3.12'
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: node scripts/browser-smoke.cjs
+  studio-windows-startup:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: ELIZA-Studio
+    env:
+      PYTHONUTF8: "1"
+      ELIZA_STUDIO_NO_PAUSE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run real Windows launcher diagnostic
+        shell: cmd
+        run: |
+          call DIAGNOSTICO.bat
+          if errorlevel 1 exit /b 1
+          type studio-startup.log
+      - name: Run Python startup tests
+        run: python -m unittest studio.tests.test_startup -v
+      - name: Verify failure is logged
+        shell: cmd
+        run: |
+          ren studio\visual\web\index.html index.bak
+          call INICIAR.bat --diagnostico
+          if not errorlevel 1 exit /b 1
+          ren studio\visual\web\index.bak index.html
+          findstr /C:"arquivos do Studio ausentes" studio-startup.log

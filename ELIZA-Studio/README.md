@@ -1,4 +1,4 @@
-# ELIZA Studio 0.3.0 — experimental
+# ELIZA Studio 0.3.1 — experimental
 
 Ferramenta independente do chat para preparar corpus e treinar modelos experimentais.
 
@@ -30,3 +30,7 @@ A base de demonstração própria não depende dos arquivos do Chatbot. `INICIAR
 ## Painel visual
 
 Cole textos, importe TXT/TSV/JSON/JSONL, revise e prepare o vocabulário BPE. O rascunho é salvo em workspace/draft.json (sem criptografia, ignorado pelo Git); os pacotes ficam em hybrid-output/. A biblioteca de textos livres aceita documentos naturais sem perguntas; os diálogos continuam em área separada. O painel mostra o comando de treinamento local; a execução neural permanece separada e requer as dependências opcionais.
+
+## Se não iniciar
+
+Extraia o ZIP por completo. Execute DIAGNOSTICO.bat. A janela mostra o erro e permanece aberta. O arquivo studio-startup.log guarda os detalhes da inicialização. O inicializador verifica Python 3.10+, tenta o ambiente .venv, py e python; o servidor tenta portas 7860–7870 quando necessário. Nenhum dado da biblioteca é apagado. Não envie o log sem revisar caminhos pessoais.

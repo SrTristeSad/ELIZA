@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 import threading
 import webbrowser
+import errno
 from studio.visual.workspace import Workspace
 from studio.textos.library import Library
 from studio.shared.io import MAX_BYTES
@@ -107,13 +108,32 @@ def make_server(root=ROOT, port=7860):
     return server
 
 def main():
-    p=argparse.ArgumentParser(description='ELIZA Studio Visual');p.add_argument('--port',type=int,default=7860);p.add_argument('--no-browser',action='store_true');args=p.parse_args()
-    try:server=make_server(port=args.port)
-    except OSError as e:
-        print(f'Não foi possível iniciar o Studio: {e}. Tente outra porta com --port 7861.',file=sys.stderr);return 1
+    p=argparse.ArgumentParser(description='ELIZA Studio Visual');p.add_argument('--port',type=int,default=None);p.add_argument('--no-browser',action='store_true');p.add_argument('--diagnostico',action='store_true');args=p.parse_args()
+    for name in ('index.html','app.js','texts.js','style.css'):
+        if not (WEB/name).is_file():raise FileNotFoundError(WEB/name)
+    if args.diagnostico:
+        server=make_server(port=0)
+        try:
+            print('Diagnostico OK: arquivos, biblioteca, area de trabalho e servidor local.',flush=True)
+        finally:server.server_close()
+        return 0
+    ports=[args.port] if args.port is not None else list(range(7860,7871))
+    for port in ports:
+        try:
+            server=make_server(port=port)
+            break
+        except OSError as e:
+            if args.port is not None or not (e.errno==errno.EADDRINUSE or getattr(e,'winerror',None)==10048):raise
+            print(f'Porta {port} ocupada, tentando outra...',flush=True)
+    else:
+        raise RuntimeError('Portas 7860 a 7870 ocupadas. Use --port 7871.')
     url=f'http://127.0.0.1:{server.server_port}'
     print(f'ELIZA Studio: {url}\nMantenha esta janela aberta. Ctrl+C encerra o servidor.',flush=True)
-    if not args.no_browser:threading.Timer(.4,lambda:webbrowser.open(url)).start()
+    def open_browser():
+        try:
+            if not webbrowser.open(url):print('Abra manualmente: '+url,flush=True)
+        except Exception as exc:print('Navegador não abriu: '+str(exc)+' | '+url,flush=True)
+    if not args.no_browser:threading.Timer(.4,open_browser).start()
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:
