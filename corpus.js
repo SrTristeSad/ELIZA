@@ -15,12 +15,14 @@ function makeCorpus(canonical,sources){
   for(const row of rows){
    if(!row||typeof row!=='object'||!modes.includes(row.mode)||!sourceIndex.has(row.source)||['excluded','pending'].includes(sourceIndex.get(row.source).status))fail('Modo ou origem inválida.');
    if(reviewed&&row.reviewed!==true)fail('Há pares ainda não revisados.');
+   if(reviewed&&row.language!==undefined&&row.language!=='pt-BR')fail('Traduza o corpus para português antes da ativação.');
+   if(row.translation!==undefined){const t=row.translation;if(!t||t.model!=='Helsinki-NLP/opus-mt-tc-big-en-pt'||t.revision!=='9f2863d'||t.from!=='en'||t.to!=='pt-BR'||row.language!=='pt-BR')fail('Metadados de tradução inválidos.');}
    for(const [key,max] of [['id',160],['group',160],['category',40],['prompt',500],['reply',1000]])if(typeof row[key]!=='string'||!row[key].trim()||row[key].length>max||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(row[key]))fail('Campo inválido: '+key);
    if(!canonical(row.prompt)||!canonical(row.reply)||privatePattern.test(row.prompt+' '+row.reply))fail('Texto inválido ou possível dado pessoal.');
    if(ids.has(row.id))fail('ID duplicado: '+row.id);ids.add(row.id);
    const key=row.mode+'|'+canonical(row.prompt)+'|'+canonical(row.reply);
    if(pairs.has(key))continue;pairs.add(key);
-   out.push({id:row.id,group:row.group,source:row.source,mode:row.mode,category:row.category,prompt:row.prompt.trim(),reply:row.reply.trim(),reviewed:row.reviewed===true});
+   out.push({id:row.id,group:row.group,source:row.source,mode:row.mode,category:row.category,prompt:row.prompt.trim(),reply:row.reply.trim(),reviewed:row.reviewed===true,...(row.language?{language:row.language}:{}),...(row.translation?{translation:{model:row.translation.model,revision:row.translation.revision,from:row.translation.from,to:row.translation.to}}:{})});
   }
   return out;
  }

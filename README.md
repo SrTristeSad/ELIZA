@@ -191,3 +191,24 @@ A ELIZA 4.0 inclui 100 pares autorais sintéticos de mensagens e respostas: 60 n
 ### Importação local
 
 `node corpus-cli.js sources` lista fontes. Para obter candidatos OASST1, baixe manualmente o arquivo `2023-04-12_oasst_ready.messages.jsonl.gz` da fonte oficial e execute `node corpus-cli.js import-oasst caminho/do/arquivo.gz`. O importador usa JSONL (gzip opcional), filtra pt, pares pai prompter → assistant e rank 0 quando informado; salva em `data/corpus-candidates-oasst1.json`. Não baixa, traduz ou ativa dados automaticamente. Revise cada par, direitos, privacidade, qualidade e conteúdo; descarte os inadequados, marque `reviewed:true` nos aprovados e salve outro arquivo. `node corpus-cli.js activate arquivo-revisado.json` valida e instala um corpus complementar (reinicie o servidor). `node corpus-cli.js stats` mostra os totais. `node corpus-cli.js split arquivo-revisado.json` cria os conjuntos train/validation/test agrupando conversas e mensagens normalizadas iguais; isso não realiza treinamento. Os arquivos locais são ignorados pelo Git. Limite de 10.000 pares incluindo a base original. A detecção de possíveis dados pessoais é parcial, não garante anonimização ou adequação. Nenhum histórico pessoal entra no corpus. Não usar conteúdo sexual explícito ou dados privados. A importação externa real e a medição em hardware real continuam pendentes.
+
+## Motor 4.1 — tradução neural de datasets e revisão visual
+
+A tradução é uma ferramenta Python opcional, separada do servidor Node. Usa OPUS-MT (Helsinki-NLP/opus-mt-tc-big-en-pt, revisão 9f2863d), MarianMT, marcador >>pob<< para português brasileiro e CTranslate2 INT8 em CPU. O modelo é CC BY 4.0: https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-pt. A preparação baixa os pesos do Hugging Face; a tradução posterior usa os arquivos locais. O chat não carrega o tradutor. Não há API externa de tradução.
+
+### Instalação (Python 3.10–3.12 recomendado)
+```bash
+python -m venv .venv-translation
+```
+No Windows, execute `.venv-translation\Scripts\python.exe -m pip install -r requirements-translation.txt` e depois `.venv-translation\Scripts\python.exe translate_corpus.py prepare`. No Linux/macOS, use `.venv-translation/bin/python` no lugar do executável Windows. Ative o ambiente ou use o caminho completo nos comandos abaixo.
+
+```bash
+node corpus-cli.js import-oasst arquivo.jsonl.gz en
+python translate_corpus.py translate data/corpus-candidates-oasst1-en.json data/corpus-traduzido.json --batch 8 --threads 2
+```
+
+O tradutor aceita listas de pares em inglês, de fontes autorizadas oasst1, bst ou local-authorized, no formato do corpus. Traduz mensagens e respostas separadamente em lotes, preserva a origem, grupo, ID, inglês original e metadados do modelo, sinaliza textos inalterados ou acima do limite e marca todos como não revisados. Não sobrescreve arquivos existentes. Não há tradução automática do histórico privado. A opção `--batch 4 --threads 1` reduz o paralelismo para hardware limitado. O download, conversão e a inferência real ainda precisam ser verificados; não há benchmark de memória ou qualidade.
+
+Abra **Revisar diálogos** no chat (ou /corpus-review) para comparar inglês e português, corrigir os campos, aprovar/rejeitar e exportar somente os aprovados. O editor roda no navegador, não envia dados ao servidor e não guarda rascunhos ao fechar a página. Em seguida, execute `node corpus-cli.js activate corpus-revisado.json` e reinicie o servidor. O corpus ativo mantém atribuição e metadados de tradução; o arquivo de revisão preserva originais. A licença da tradução não substitui a licença da fonte; mantenha os avisos e atribuições exigidos. Use apenas conteúdo autorizado, não explícito, e revise naturalidade e privacidade antes de aprovar. O importador de Blended Skill Talk ainda requer conversão de seu formato para pares. Não foram incorporados novos diálogos externos nesta versão.
+
+Testes do pipeline sem pesos: `python -m unittest -v test_translate_corpus`. O teste utiliza backend simulado; não mede qualidade de tradução.

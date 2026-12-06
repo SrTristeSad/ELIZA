@@ -33,6 +33,7 @@ const server=http.createServer(async(req,res)=>{
     if(!['127.0.0.1:'+port,'localhost:'+port].includes(req.headers.host)) return json(403,{error:'Host inválido'});
     if(req.method==='GET' && req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'index.html')));}
     if(req.method==='GET' && req.url==='/rhythm.js'){res.writeHead(200,{'Content-Type':'application/javascript; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'rhythm.js')));}
+    if(req.method==='GET' && req.url==='/corpus-review'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'corpus-review.html')));}
     if(req.method==='GET' && req.url==='/dataset'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'dataset.html')));}
     if(req.method==='GET' && req.url==='/api/dataset/example')return json(200,require('./dataset-extra.json'));
     if(req.method==='GET' && req.url==='/api/history')return json(200,history('eliza'));

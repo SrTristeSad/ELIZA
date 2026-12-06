@@ -4,3 +4,7 @@ node_modules/
 data/conditional-local.json*
 
 data/corpus-*.json*
+
+data/translation-model/
+.venv-translation/
+__pycache__/
