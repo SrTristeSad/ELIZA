@@ -8,6 +8,9 @@ permissions:
   contents: read
 jobs:
   node:
+    defaults:
+      run:
+        working-directory: ELIZA-Chatbot
     strategy:
       fail-fast: false
       matrix:
@@ -21,6 +24,9 @@ jobs:
           node-version: '22'
       - run: npm run verify
   browser:
+    defaults:
+      run:
+        working-directory: ELIZA-Chatbot
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -32,6 +38,9 @@ jobs:
       - run: google-chrome --version
       - run: node scripts/browser-smoke.cjs
   python:
+    defaults:
+      run:
+        working-directory: ELIZA-Studio
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -49,8 +58,13 @@ jobs:
           python -m studio.pipeline clean hybrid-output/seed.json hybrid-output/clean
           python -m studio.pipeline split hybrid-output/clean/cleaned.json hybrid-output/split.json
           python -m studio.pipeline tokenize hybrid-output/split.json hybrid-output/prepared.json
-      - run: python -m unittest discover -s tools/translation -p "test_*.py" -v
+      - name: Chatbot translation tests
+        working-directory: ELIZA-Chatbot
+        run: python -m unittest discover -s tools/translation -p "test_*.py" -v
   studio-training-smoke:
+    defaults:
+      run:
+        working-directory: ELIZA-Studio
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

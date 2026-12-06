@@ -1,0 +1,9 @@
+data/*
+!data/README.md
+node_modules/
+.venv-translation/
+.venv/
+__pycache__/
+*.pyc
+models/*
+!models/README.md

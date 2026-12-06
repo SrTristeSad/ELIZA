@@ -6,7 +6,18 @@ import tempfile
 
 MODEL = 'Helsinki-NLP/opus-mt-tc-big-en-pt'
 REVISION = '9f2863d'
-DEFAULT_DIR = Path(__file__).resolve().parents[2] / 'data' / 'translation-model'
+def resolve_data(root):
+    current = root / 'data'
+    legacy = root.parent / 'data'
+    def has_private(directory):
+        return directory.exists() and any(p.name not in ('README.md', '.gitkeep') for p in directory.iterdir())
+    if root.name == 'ELIZA-Chatbot' and (root.parent / 'ELIZA-Studio' / 'README.md').is_file() and has_private(legacy):
+        if has_private(current):
+            raise ValueError('Existem dados nas pastas antiga e nova. Faça backup e resolva o conflito antes de continuar.')
+        return legacy
+    return current
+
+DEFAULT_DIR = resolve_data(Path(__file__).resolve().parents[2]) / 'translation-model'
 ALLOWED = {'oasst1', 'bst', 'local-authorized'}
 MODES = {'normal', 'romantico', 'flerte'}
 

@@ -23,6 +23,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   train:
+    defaults:
+      run:
+        working-directory: ELIZA-Studio
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -53,7 +56,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: eliza-studio-prepared
-          path: hybrid-output/package
+          path: ELIZA-Studio/hybrid-output/package
           github-token: ${{ github.token }}
           run-id: ${{ inputs.prepared_run }}
       - name: Conferir integridade e tokens
@@ -73,16 +76,16 @@ jobs:
         with:
           name: eliza-hybrid-runtime
           path: |
-            hybrid-output/model/model.json
-            hybrid-output/model/weights.npz
-            hybrid-output/model/report.json
-            hybrid-output/model/dataset-manifest.json
+            ELIZA-Studio/hybrid-output/model/model.json
+            ELIZA-Studio/hybrid-output/model/weights.npz
+            ELIZA-Studio/hybrid-output/model/report.json
+            ELIZA-Studio/hybrid-output/model/dataset-manifest.json
           if-no-files-found: error
           retention-days: 30
       - name: Publicar checkpoint
         uses: actions/upload-artifact@v4
         with:
           name: eliza-hybrid-checkpoint
-          path: hybrid-output/model/checkpoint.pt
+          path: ELIZA-Studio/hybrid-output/model/checkpoint.pt
           if-no-files-found: error
           retention-days: 30

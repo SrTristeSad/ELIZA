@@ -1,10 +1,10 @@
 # ELIZA Studio — preparação leve do corpus
 
-A preparação de dados funciona separadamente do chat, sem PyTorch, NumPy, GPU, VPS ou dependências externas. Requer Python 3.10+; Node.js só é usado para exportar a base de demonstração incluída no repositório. Nenhuma leitura automática de data/local.json. Nenhum dado local é enviado ao GitHub.
+A preparação de dados funciona separadamente do chat, sem PyTorch, NumPy, GPU, VPS ou dependências externas. Requer Python 3.10+; Node.js é opcional para copiar a base de demonstração incluída em datasets/seed.json. Você também pode passar esse arquivo diretamente à etapa clean. Nenhuma leitura automática de data/local.json. Nenhum dado local é enviado ao GitHub.
 
 ## Etapas independentes
 
-Use o terminal na raiz do projeto. Os comandos abaixo usam apenas exemplos autorais incluídos no projeto.
+Use o terminal dentro de ELIZA-Studio. Os comandos abaixo usam apenas exemplos autorais incluídos no projeto.
 
 ```bash
 node studio/importacao/prepare.js hybrid-output/seed.json
@@ -48,4 +48,4 @@ python -m studio.train train hybrid-output/split.json hybrid-output/model --prep
 
 O treinamento utiliza vocabulário e IDs pré-calculados, verifica o hash da divisão e a decodificação dos tokens; não reaprende o BPE. O parâmetro --prepared é opcional para compatibilidade com os experimentos anteriores. A inferência continua separada e o modelo não é ativado automaticamente no chat.
 
-No GitHub Actions, use **Studio 01 - Preparar dados** para gerar o artifact `eliza-studio-prepared`. A preparação também roda automaticamente quando o código ou corpus autoral correspondente muda na main; não instala PyTorch. Confira o resumo e os arquivos. Quando quiser treinar, abra **Studio 02 - Treinar modelo**, informe o ID numérico da execução aprovada do Studio 01, épocas e dimensões ocultas. O treinamento verifica a origem, o manifesto SHA-256 e os tokens antes de instalar PyTorch. Não recalcula o vocabulário. Ambos os artifacts expiram em 30 dias. Somente a base autoral versionada é processada na nuvem; dados privados permanecem locais.
+No GitHub Actions, use **Studio 01 - Preparar dados** para gerar o artifact `eliza-studio-prepared`. A preparação também roda automaticamente quando o código ou corpus autoral do Studio muda na main; não instala PyTorch. Confira o resumo e os arquivos. Quando quiser treinar, abra **Studio 02 - Treinar modelo**, informe o ID numérico da execução aprovada do Studio 01, épocas e dimensões ocultas. O treinamento verifica a origem, o manifesto SHA-256 e os tokens antes de instalar PyTorch. Não recalcula o vocabulário. Ambos os artifacts expiram em 30 dias. Somente a base autoral versionada é processada na nuvem; dados privados permanecem locais.

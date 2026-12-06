@@ -1,9 +1,8 @@
-# Private local data, including future files and backups.
-data/*
-!data/README.md
+# Legacy data and workspaces; product-specific rules also apply.
+/data/
+/hybrid-output/
 node_modules/
 .venv-translation/
 .venv/
 __pycache__/
 *.pyc
-hybrid-output/

@@ -1,0 +1,11 @@
+datasets/*
+!datasets/README.md
+!datasets/seed.json
+checkpoints/*
+!checkpoints/README.md
+exports/*
+!exports/README.md
+hybrid-output/
+.venv/
+__pycache__/
+*.pyc

@@ -1,5 +1,5 @@
 {
-  "name": "eliza-local",
+  "name": "eliza-chatbot",
   "version": "4.2.1",
   "private": true,
   "description": "ELIZA local - chat, personagens, memória e laboratório isolado",
