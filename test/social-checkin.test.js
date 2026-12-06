@@ -1,0 +1,17 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const social=require('../social-checkin');
+test("pergunta tudo bem",()=>assert.ok((()=>social.check("tudo bem?",{},"normal","equilibrada")?.intent==="estado_assistente")()));
+test("pergunta esta bem com espaço",()=>assert.ok((()=>social.check("esta bem ?",{},"normal","direta")?.reply.startsWith("Tudo"))()));
+test("abreviação vc ta bem",()=>assert.ok((()=>social.check("vc tá bem?",{},"normal","brincalhona")?.intent==="estado_assistente")()));
+test("pergunta sem interrogação",()=>assert.ok((()=>social.check("como você está",{},"normal","equilibrada")?.intent==="estado_assistente")()));
+test("saudação com pergunta",()=>assert.ok((()=>social.check("oi, tudo bem?",{},"normal","equilibrada")?.intent==="estado_assistente")()));
+test("afirmação não vira pergunta",()=>assert.ok((()=>!social.check("tudo bem",{},"normal","equilibrada"))()));
+test("afirmação explícita não vira pergunta",()=>assert.ok((()=>!social.check("estou bem",{},"normal","equilibrada"))()));
+test("pergunta negativa não vira saudação",()=>assert.ok((()=>!social.check("você não está bem?",{},"normal","equilibrada"))()));
+test("assunto diferente não vira saudação",()=>assert.ok((()=>!social.check("tudo bem com o projeto?",{},"normal","equilibrada"))()));
+test("referência sem contexto rejeitada",()=>assert.ok((()=>!social.check("e você?",{},"normal","equilibrada"))()));
+test("resposta recíproca curta",()=>assert.ok((()=>{const s={history:[{mode:"normal",intent:"bem",reply:"Que bom! Como você está?"}]};return !social.check("e você?",s,"normal","equilibrada").reply.includes("?")})()));
+test("contexto não atravessa modo",()=>assert.ok((()=>!social.check("e você?",{history:[{mode:"romantico",intent:"bem",reply:"Oi"}]},"normal","equilibrada"))()));
+test("varia respostas",()=>assert.ok((()=>{const s={history:[]};const r=social.check("tudo bem?",s,"normal","direta");s.history.push({mode:"normal",intent:r.intent,reply:r.reply});return social.check("tudo bem?",s,"normal","direta").reply!==r.reply})()));
+test("funciona no modo romântico sem conteúdo explícito",()=>assert.ok((()=>social.check("tudo bem?",{},"romantico","equilibrada")?.intent==="estado_assistente")()));

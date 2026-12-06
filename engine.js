@@ -20,6 +20,7 @@ const grammarConfig=require('./grammar.json');
 const {normalize,canonical}=require('./text');
 const longMemory=require('./long-memory');
 const understanding=require('./understanding');
+const social=require('./social-checkin');
 
 function choose(replies,history){const recent=history.slice(-4).map(t=>t.reply);const fresh=replies.filter(r=>!recent.includes(r));const pool=fresh.length?fresh:replies.filter(r=>r!==history.at(-1)?.reply);const options=pool.length?pool:replies;return options[Math.floor(Math.random()*options.length)];}
 
@@ -94,6 +95,7 @@ function respond(message,state,mode='normal',adult=false,profile,corpus){
   if(learned){reply=learned.reply;intent='aprendido';ctx.topic=null;ctx.ttl=0;}
  }
  if(!reply&&fact){reply=fact.answer;intent='conhecimento';ctx.topic=null;ctx.ttl=0;}
+ if(!reply){const check=social.check(raw,state,mode,state.profile);if(check){reply=check.reply;intent=check.intent;linguistic=check.method;ctx.topic=null;ctx.ttl=0;ctx.usedFollowups=[];}}
  if(!reply){
   const multi=understanding.multiple(raw,mode);
   if(multi){reply=multi.reply;intent='multi_assunto';linguistic='multi-topic';extra={topics:multi.topics};ctx.topic=null;ctx.ttl=0;}

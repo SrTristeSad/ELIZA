@@ -1,4 +1,4 @@
-# Teste local no Windows (4.1.1)
+# Teste local no Windows (4.1.2)
 
 Instale Node.js 22 ou superior (https://nodejs.org/). Baixe e extraia o ZIP da branch main. O chat não depende de npm install, Python, GPU, Docker ou VPS. Clique em **VERIFICAR.bat** para executar a suíte Node, incluindo um servidor HTTP real em pasta temporária, estatísticas do corpus e testes opcionais Python, se disponível. Os testes HTTP não usam nem apagam os dados reais do usuário. Depois clique em **INICIAR.bat** e, quando aparecer a mensagem ELIZA, abra http://127.0.0.1:3000 no navegador. Se a porta estiver ocupada, feche a outra instância ou execute `set PORT=3001` e `node server.js` no CMD; use a nova porta. Para parar, Ctrl+C.
 
@@ -220,3 +220,9 @@ O tradutor aceita listas de pares em inglês, de fontes autorizadas oasst1, bst 
 Abra **Revisar diálogos** no chat (ou /corpus-review) para comparar inglês e português, corrigir os campos, aprovar/rejeitar e exportar somente os aprovados. O editor roda no navegador, não envia dados ao servidor e não guarda rascunhos ao fechar a página. Em seguida, execute `node corpus-cli.js activate corpus-revisado.json` e reinicie o servidor. O corpus ativo mantém atribuição e metadados de tradução; o arquivo de revisão preserva originais. A licença da tradução não substitui a licença da fonte; mantenha os avisos e atribuições exigidos. Use apenas conteúdo autorizado, não explícito, e revise naturalidade e privacidade antes de aprovar. O importador de Blended Skill Talk ainda requer conversão de seu formato para pares. Não foram incorporados novos diálogos externos nesta versão.
 
 Testes do pipeline sem pesos: `python -m unittest -v test_translate_corpus`. O teste utiliza backend simulado; não mede qualidade de tradução.
+
+## 4.1.2 — correção do primeiro teste e interface de chat
+
+A tela principal passou a ter uma barra lateral recolhível com personagens, memória, aprendizado, configurações e ferramentas, um cabeçalho compacto e uma área de conversa sem moldura. As ações de corrigir e guardar resposta estão no menu de três pontos de cada mensagem; copiar fica disponível junto ao menu. O campo de mensagem cresce com o texto, Enter envia e Shift+Enter insere nova linha. O tema individual permanece disponível. Em telas estreitas a barra lateral abre sob demanda. Não foram removidas funções ou migrados dados.
+
+O módulo social-checkin distingue perguntas diretas à assistente, incluindo "tudo bem?", "esta bem?" e abreviações, de afirmações como "estou bem". Respostas recíprocas exigem contexto social recente do mesmo modo; o aprendizado explícito e comandos protegidos mantêm prioridade. A melhoria é baseada em padrões explícitos, não em um novo modelo de linguagem. Não amplia o repertório de conteúdo sexual explícito. A compreensão geral continua limitada. Testes unitários em test/social-checkin.test.js.
