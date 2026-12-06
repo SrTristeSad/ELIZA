@@ -13,9 +13,11 @@ const conditional=require('./conditional-language').create(dataset.validate(bund
 const contextData=require('./context-data.json');
 const contextual=require('./contextual').makeContextual(require('./text').canonical,contextData.topics,require('./composition.json'),contextData.commands,require('./context-network'),require('./context-model.json'));
 const file=path.join(__dirname,'data','local.json');
-let state={facts:{},history:[]};
-if(fs.existsSync(file)) state=JSON.parse(fs.readFileSync(file,'utf8'));
-function save(){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',JSON.stringify(state,null,2),{mode:0o600});fs.renameSync(file+'.tmp',file);}
+const {characters}=require('./characters');
+let db=characters.migrate(fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{facts:{},history:[]});
+function commit(next){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.tmp',JSON.stringify(next,null,2),{mode:0o600});fs.renameSync(file+'.tmp',file);db=next;}
+const clone=()=>JSON.parse(JSON.stringify(db));
+function history(id){const c=characters.get(db,id);return {history:c.state.history||[],profile:characters.publicCard(c).profile,character:characters.publicCard(c)};}
 const port=Number(process.env.PORT||3000);
 const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
@@ -26,8 +28,9 @@ const server=http.createServer(async(req,res)=>{
     if(req.method==='GET' && req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'index.html')));}
     if(req.method==='GET' && req.url==='/dataset'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,'dataset.html')));}
     if(req.method==='GET' && req.url==='/api/dataset/example')return json(200,require('./dataset-extra.json'));
-    if(req.method==='GET' && req.url==='/api/history') return json(200,{history:state.history,profile:state.profile||'equilibrada'});
-    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language','/api/dataset/validate'].includes(req.url)){
+    if(req.method==='GET' && req.url==='/api/history')return json(200,history('eliza'));
+    if(req.method==='GET' && req.url==='/api/characters')return json(200,{characters:characters.list(db)});
+    if(req.method==='POST' && ['/api/chat','/api/reset','/api/learn','/api/learn/list','/api/learn/remove','/api/language','/api/dataset/validate','/api/characters/create','/api/characters/update','/api/characters/remove','/api/characters/history'].includes(req.url)){
       if(!['http://127.0.0.1:'+port,'http://localhost:'+port].includes(req.headers.origin) || !req.headers['content-type']?.startsWith('application/json')) return json(403,{error:'Origem inválida'});
       let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>(req.url==='/api/dataset/validate'?dataset.limits.bytes:8192))return json(413,{error:'Mensagem longa demais'});}
       let data;try{data=JSON.parse(body);}catch{return json(400,{error:'JSON inválido'});}
@@ -43,21 +46,31 @@ const server=http.createServer(async(req,res)=>{
         }
         catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
       }
+      if(req.url.startsWith('/api/characters/')){
+        try{
+          if(req.url==='/api/characters/history')return json(200,history(data.characterId));
+          if(req.url!=='/api/characters/create'&&typeof data.characterId!=='string')throw new RangeError('Selecione um personagem.');
+          const next=clone();
+          const result=req.url==='/api/characters/create'?{character:characters.create(next,data)}:req.url==='/api/characters/update'?{character:characters.update(next,data.characterId,data)}:{removed:characters.remove(next,data.characterId)};
+          commit(next);return json(200,result);
+        }catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
+      }
+      let selected;
+      try{selected=characters.get(db,data.characterId);}catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
       if(req.url.startsWith('/api/learn')){
         try{
-          if(req.url==='/api/learn/list')return json(200,{entries:learning.list(state,data.mode,data.adult)});
+          if(req.url==='/api/learn/list')return json(200,{entries:learning.list(selected.state,data.mode,data.adult)});
           // Validate before writing and commit only after a successful save.
-          const next=JSON.parse(JSON.stringify(state));
-          const result=req.url==='/api/learn'?{entry:learning.teach(next,data)}:{removed:learning.remove(next,data)};
-          const previous=state;state=next;
-          try{save();}catch(err){state=previous;throw err;}
+          const next=clone(),state=characters.get(next,selected.id).state;
+          const result=req.url==='/api/learn'?{entry:learning.teach(state,data)}:{removed:learning.remove(state,data)};
+          commit(next);
           return json(200,result);
         }catch(err){if(err instanceof RangeError)return json(400,{error:err.message});throw err;}
       }
-      if(req.url==='/api/reset'){const previous=state;state={facts:{},history:[]};try{save();}catch(err){state=previous;throw err;}return json(200,{ok:true});}
+      if(req.url==='/api/reset'){const next=clone();characters.reset(next,selected.id);commit(next);return json(200,{ok:true});}
       if(typeof data.message!=='string'||!normalize(data.message)||data.message.length>2000)return json(400,{error:'Mensagem inválida'});
-      const next=JSON.parse(JSON.stringify(state));const snapshot=contextual.capture(next,data);
-      const result=contextual.adapt(conditional.adapt(respond(data.message,next,data.mode,data.adult,data.profile),next,data),next,snapshot);const previous=state;state=next;try{save();}catch(err){state=previous;throw err;}return json(200,result);
+      const next=clone(),card=characters.get(next,selected.id),state=card.state;const snapshot=contextual.capture(state,data);
+      const result=characters.adapt(card,contextual.adapt(conditional.adapt(respond(data.message,state,data.mode,data.adult,data.profile),state,data),state,snapshot));commit(next);return json(200,result);
     }
     json(404,{error:'Não encontrado'});
   }catch(err){json(500,{error:'Não foi possível concluir a operação.'});}
