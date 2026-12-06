@@ -1,22 +1,89 @@
 'use strict';
 const dialogues = require('./dialogues.json');
-const normalize = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const modes = ['normal','romantico','flerte'];
-function respond(message, state, mode='normal', adult=false) {
-  const input=normalize(message);
-  if (!input) throw new Error('Mensagem vazia');
-  if (!modes.includes(mode) || (mode==='flerte' && adult!==true)) mode='normal';
-  state.facts ||= {}; state.history ||= [];
-  let reply, intent='desconhecido';
-  const name=String(message).trim().match(/^(?:me chamo|meu nome é|meu nome e)\s+([\p{L}][\p{L} '\-]{0,59})[.!]?$/iu);
-  if(name){ state.facts.name=name[1].trim(); reply='Prazer, '+state.facts.name+'!'; intent='nome'; }
-  else if(/^(qual (e )?meu nome|lembra (do )?meu nome)$/.test(input)){reply=state.facts.name?'Você me disse que se chama '+state.facts.name+'.':'Ainda não sei seu nome.'; intent='memoria';}
-  else {
-    const matches=dialogues.filter(d=>!d.mode || d.mode===mode || (d.mode==='romantico' && mode==='flerte')).flatMap(d=>d.patterns.map(p=>({d,p:normalize(p)}))).filter(({p})=>input===p || (p.split(' ').length>=2 && (' '+input+' ').includes(' '+p+' '))).sort((a,b)=>Number(b.p===input)-Number(a.p===input)||b.p.length-a.p.length);
-    if(matches.length){const d=matches[0].d; intent=d.intent; const last=state.history.at(-1)?.reply; const choices=d.replies.filter(r=>r!==last); reply=(choices.length?choices:d.replies)[Math.floor(Math.random()*(choices.length||d.replies.length))];}
-    else {reply='Ainda não sei responder bem a isso. Pode explicar de outra maneira?';}
+const {profiles,topics} = require('./personality.json');
+
+function normalize(text){return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+
+function canonical(text){const aliases={vc:'voce',vcs:'voces',c:'com',q:'que',pq:'porque',tb:'tambem',tbm:'tambem',to:'estou',tava:'estava',ta:'esta',n:'nao',num:'nao',pra:'para',pro:'para o',blz:'beleza'};return normalize(text).split(' ').map(w=>aliases[w]||w).join(' ');}
+
+function choose(replies,history){const recent=history.slice(-4).map(t=>t.reply);const fresh=replies.filter(r=>!recent.includes(r));const pool=fresh.length?fresh:replies.filter(r=>r!==history.at(-1)?.reply);const options=pool.length?pool:replies;return options[Math.floor(Math.random()*options.length)];}
+
+function matchIntent(input,mode){
+ const negation=/\b(nao|nunca|nem)\b/.test(input);
+ let best=null;
+ for(const d of dialogues){
+  if(d.mode && d.mode!==mode && !(d.mode==='romantico'&&mode==='flerte'))continue;
+  for(const pattern of d.patterns){
+   const p=canonical(pattern);
+   if(negation&&!/\b(nao|nunca|nem)\b/.test(p))continue;
+   const exact=input===p;
+   const contained=p.includes(' ')&&(' '+input+' ').includes(' '+p+' ');
+   if(!exact&&!contained)continue;
+   const score=(exact?1000:0)+p.length;
+   if(!best||score>best.score)best={d,score};
   }
-  state.history.push({message,reply,intent,mode,time:new Date().toISOString()}); state.history=state.history.slice(-200);
-  return {reply,intent};
+ }
+ return best?.d;
 }
+
+function respond(message,state,mode='normal',adult=false,profile){
+ const input=canonical(message);
+ if(!input)throw new Error('Mensagem vazia');
+ if(!['normal','romantico','flerte'].includes(mode)||(mode==='flerte'&&adult!==true))mode='normal';
+ state.facts ||= {}; state.history ||= []; state.context ||= {topic:null,ttl:0,mood:'neutra'};
+ state.facts.preferences ||= [];
+ if(!Array.isArray(state.facts.preferences))state.facts.preferences=[];
+ if(typeof profile==='string'&&Object.hasOwn(profiles,profile))state.profile=profile;
+ if(typeof state.profile!=='string'||!Object.hasOwn(profiles,state.profile))state.profile='equilibrada';
+ const style=profiles[state.profile], ctx=state.context;
+ if(ctx.mode!==mode){ctx.topic=null;ctx.ttl=0;ctx.mode=mode;}
+ ctx.ttl=Math.max(0,(ctx.ttl||0)-1);if(!ctx.ttl)ctx.topic=null;
+ let reply,intent='desconhecido';
+ const raw=String(message).trim();
+ const name=raw.match(/^(?:me chamo|meu nome é|meu nome e)\s+([\p{L}][\p{L} '\-]{0,59})[.!]?$/iu);
+ const preference=!raw.includes('?')&&raw.match(/^(?:(eu)\s+)?(?:(não|nao)\s+)?(gosto de|adoro|prefiro)\s+(.{1,100}?)\s*[.!]?$/iu);
+ const forget=raw.match(/^esque(?:ça|ca|ce)\s+(?:que eu gosto de\s+)?(.{1,100}?)\s*[.!]?$/iu);
+ const d=matchIntent(input,mode);
+ if(name){state.facts.name=name[1].trim();reply='Prazer, '+state.facts.name+'!';intent='nome';}
+ else if(/^(qual (e )?meu nome|lembra (do )?meu nome)$/.test(input)){reply=state.facts.name?'Você me disse que se chama '+state.facts.name+'.':'Ainda não sei seu nome.';intent='memoria';}
+ else if(/^(o que (eu )?gosto|do que (eu )?gosto|quais (sao )?minhas preferencias|voce lembra do que eu gosto|o que voce sabe sobre mim)$/.test(input)){
+  const likes=state.facts.preferences.filter(p=>p.likes).map(p=>p.value);
+  const dislikes=state.facts.preferences.filter(p=>!p.likes).map(p=>p.value);
+  const parts=[];if(state.facts.name&&input==='o que voce sabe sobre mim')parts.push('Seu nome é '+state.facts.name+'.');
+  if(likes.length)parts.push('Você me contou que gosta de '+likes.join(', ')+'.');
+  if(dislikes.length)parts.push('Você me contou que não gosta de '+dislikes.join(', ')+'.');
+  reply=parts.join(' ')||'Ainda não tenho preferências registradas.';intent='memoria';
+ }
+ else if(forget){
+  const key=canonical(forget[1]);const before=state.facts.preferences.length;
+  state.facts.preferences=state.facts.preferences.filter(p=>canonical(p.value)!==key);
+  reply=before===state.facts.preferences.length?'Não encontrei essa preferência na memória.':'Removi essa preferência da memória.';intent='esquecer';
+ }
+ else if(d?.intent==='limite'){reply=choose(d.replies,state.history);intent=d.intent;ctx.topic=null;ctx.ttl=0;}
+ else if(preference&&!/^(voce|de voce|ti|de ti|eliza|da eliza|flerte)$/.test(canonical(preference[4]))){
+  const value=preference[4].trim(), key=canonical(value);
+  if(key){
+   state.facts.preferences=state.facts.preferences.filter(p=>canonical(p.value)!==key);
+   state.facts.preferences.push({value,likes:!preference[2]});
+   state.facts.preferences=state.facts.preferences.slice(-50);
+   reply=preference[2]?'Anotei que você não gosta de '+value+'.':'Anotei que você gosta de '+value+'. O que mais te chama a atenção nisso?';
+   intent='preferencia';ctx.topic=null;ctx.ttl=0;
+  }
+ }
+ if(!reply&&d){
+  intent=d.intent;
+  reply=choose(d.styles?.[state.profile]||d.replies,state.history);
+  if(d.clearTopic){ctx.topic=null;ctx.ttl=0;}
+  else if(d.topic){ctx.topic=d.topic;ctx.ttl=3;}
+  else if(!['saudacao','agradecimento'].includes(intent)){ctx.topic=null;ctx.ttl=0;}
+ }
+ if(!reply&&ctx.topic&&Object.hasOwn(topics,ctx.topic)&&!raw.includes('?')&&input.split(' ').length<=8&&!/\b(nao|nunca|nem)\b/.test(input)){
+  reply=choose(topics[ctx.topic],state.history);intent='continuidade';
+ }
+ if(!reply)reply=choose(style.fallback,state.history);
+ ctx.mood=['tristeza','ansiedade','raiva'].includes(intent)?'acolhedora':['humor','flerte','provocacao'].includes(intent)?'brincalhona':['continuidade','preferencia'].includes(intent)?'curiosa':'neutra';
+ state.history.push({message,reply,intent,mode,time:new Date().toISOString()});state.history=state.history.slice(-200);
+ return {reply,intent,mood:ctx.mood,topic:ctx.topic,profile:state.profile};
+}
+
 module.exports={respond,normalize};

@@ -1,0 +1,63 @@
+{
+  "profiles": {
+    "equilibrada": {
+      "label": "Equilibrada",
+      "fallback": [
+        "Não entendi bem essa parte. Pode explicar de outra maneira?",
+        "Ainda não sei responder isso. O que você quer dizer?"
+      ]
+    },
+    "direta": {
+      "label": "Direta",
+      "fallback": [
+        "Não reconheci o assunto. Pode reformular?",
+        "Preciso de mais contexto."
+      ]
+    },
+    "brincalhona": {
+      "label": "Brincalhona",
+      "fallback": [
+        "Meus circuitos tropeçaram nessa. Explica de outro jeito?",
+        "Essa saiu do meu repertório. Me dá uma pista?"
+      ]
+    }
+  },
+  "topics": {
+    "musica": [
+      "É uma música, artista ou estilo?",
+      "O que mais chama sua atenção nisso?"
+    ],
+    "filmes": [
+      "O que você gosta nesse tipo de filme?",
+      "Tem algum título que você recomenda?"
+    ],
+    "jogos": [
+      "O que mais gosta nesse jogo?",
+      "Você joga com frequência?"
+    ],
+    "comida": [
+      "Você costuma preparar isso ou comprar pronto?",
+      "O que mais gosta nesse prato?"
+    ],
+    "tecnologia": [
+      "Como você pretende fazer isso funcionar?",
+      "Qual parte do projeto é mais interessante para você?"
+    ],
+    "arte": [
+      "Qual técnica ou estilo você usa?",
+      "O que você quer transmitir com isso?"
+    ],
+    "viagem": [
+      "O que mais chama sua atenção nesse lugar?",
+      "Você já foi lá ou ainda está planejando?"
+    ],
+    "trabalho": [
+      "O que aconteceu depois?",
+      "Como você está lidando com isso?"
+    ],
+    "estudos": [
+      "Qual parte você acha mais difícil?",
+      "Como está seu progresso?"
+    ]
+  }
+}
