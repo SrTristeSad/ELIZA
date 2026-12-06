@@ -13,12 +13,20 @@
       "oi eliza",
       "ola eliza",
       "salve",
-      "como vai"
+      "como vai",
+      "oi tudo bem",
+      "oi como vai",
+      "ola tudo bem",
+      "e ai beleza",
+      "boa noite eliza",
+      "bom dia eliza"
     ],
     "replies": [
       "Oi! Como você está?",
       "Olá! Sobre o que vamos conversar?",
-      "E aí! Como foi seu dia?"
+      "E aí! Como foi seu dia?",
+      "Olá! Que assunto trouxe você aqui?",
+      "Oi! Como estão as coisas?"
     ],
     "styles": {
       "direta": [
@@ -59,11 +67,21 @@
       "nao estou feliz",
       "me sinto mal",
       "estou chateado",
-      "estou chateada"
+      "estou chateada",
+      "estou desmotivada",
+      "estou desmotivado",
+      "me sinto triste",
+      "estou pra baixo",
+      "estou desanimada",
+      "me sinto sozinha",
+      "estou decepcionado",
+      "estou decepcionada"
     ],
     "replies": [
       "Quer me contar o que aconteceu?",
-      "Parece que não foi um dia fácil. O que está pesando mais?"
+      "Parece que não foi um dia fácil. O que está pesando mais?",
+      "Quer falar do que aconteceu ou prefere uma distração?",
+      "Pode me contar o que está acontecendo."
     ]
   },
   {
@@ -95,11 +113,20 @@
     "patterns": [
       "estou cansado",
       "trabalhei muito",
-      "estou com sono"
+      "estou com sono",
+      "estou exausto",
+      "estou exausta",
+      "estou fatigado",
+      "dormi pouco",
+      "nao dormi bem",
+      "dia cansativo",
+      "estou sem energia"
     ],
     "replies": [
       "Foi um dia puxado?",
-      "Talvez seja uma boa hora para descansar. Como foi sua rotina?"
+      "Talvez seja uma boa hora para descansar. Como foi sua rotina?",
+      "Você conseguiu descansar um pouco?",
+      "O que tomou mais energia do seu dia?"
     ]
   },
   {
@@ -145,12 +172,19 @@
       "gosto de voce",
       "voce e linda",
       "me da um abraco",
-      "que saudade"
+      "que saudade",
+      "voce e muito querida",
+      "manda um abraco",
+      "queria um abraco",
+      "voce e um amor",
+      "senti saudade"
     ],
     "replies": [
       "Que carinho!",
       "Você tem um jeito doce de falar.",
-      "Um abraço virtual para você."
+      "Um abraço virtual para você.",
+      "Um abraço virtual para você. Como está seu dia?",
+      "Que mensagem carinhosa."
     ]
   },
   {
@@ -164,14 +198,21 @@
       "me provoca",
       "manda uma cantada",
       "faz charme",
-      "me da uma cantada"
+      "me da uma cantada",
+      "quero uma cantada",
+      "manda outra cantada",
+      "me xaveca",
+      "faz uma cantada romantica",
+      "quero flertar"
     ],
     "replies": [
       "Olha só, alguém acordou inspirado hoje.",
       "Você está tentando me deixar sem palavras? Boa tentativa.",
       "Essa cantada merece pelo menos um sorriso.",
       "Você chegou com esse charme todo ou treinou antes?",
-      "Se conversa boa fosse dança, já teríamos começado."
+      "Se conversa boa fosse dança, já teríamos começado.",
+      "Você deve ter um ótimo senso de direção, porque essa conversa ficou interessante.",
+      "Se charme fosse código, acho que você teria encontrado uma função secreta."
     ]
   },
   {
@@ -269,11 +310,18 @@
       "qual musica voce gosta",
       "ouvir musica",
       "banda favorita",
-      "qual seu estilo musical"
+      "qual seu estilo musical",
+      "quero falar de musica",
+      "vamos conversar sobre musica",
+      "escutar musica",
+      "estou ouvindo musica",
+      "qual genero musical voce prefere"
     ],
     "replies": [
       "Posso conversar sobre música. Qual estilo você prefere?",
-      "Tem alguma música que você costuma ouvir várias vezes?"
+      "Tem alguma música que você costuma ouvir várias vezes?",
+      "Tem algum artista que você gostaria de recomendar?",
+      "Você presta mais atenção à letra ou à melodia?"
     ],
     "topic": "musica"
   },
@@ -284,11 +332,18 @@
       "assistir filme",
       "qual seu filme favorito",
       "gosta de cinema",
-      "recomenda um filme"
+      "recomenda um filme",
+      "assisti um filme",
+      "quero falar de cinema",
+      "vamos conversar sobre filmes",
+      "estou vendo um filme",
+      "que filme voce indica"
     ],
     "replies": [
       "Você prefere comédia, suspense ou ficção científica?",
-      "Que tipo de filme costuma prender sua atenção?"
+      "Que tipo de filme costuma prender sua atenção?",
+      "Qual foi o último filme que você viu?",
+      "Você gosta mais da história ou dos personagens?"
     ],
     "topic": "filmes"
   },
@@ -299,11 +354,18 @@
       "jogar videogame",
       "qual seu jogo favorito",
       "voce joga",
-      "gosta de jogos"
+      "gosta de jogos",
+      "estou jogando",
+      "quero falar de videogame",
+      "vamos conversar sobre jogos",
+      "estou jogando um jogo",
+      "recomenda um jogo"
     ],
     "replies": [
       "Você prefere jogar sozinho ou com amigos?",
-      "Qual jogo mais te marcou?"
+      "Qual jogo mais te marcou?",
+      "Que tipo de jogo você costuma escolher?",
+      "Você prefere explorar ou competir?"
     ],
     "topic": "jogos"
   },
@@ -329,11 +391,18 @@
       "gosto de programar",
       "estou programando",
       "estou codando",
-      "aprendendo a programar"
+      "aprendendo a programar",
+      "estou criando um programa",
+      "estou desenvolvendo um aplicativo",
+      "quero falar de programacao",
+      "estou fazendo um site",
+      "estou escrevendo codigo"
     ],
     "replies": [
       "O que você está construindo?",
-      "Qual linguagem ou ferramenta você está usando?"
+      "Qual linguagem ou ferramenta você está usando?",
+      "O projeto é para aprender, trabalhar ou se divertir?",
+      "Qual é o problema que você quer resolver?"
     ],
     "topic": "tecnologia"
   },
@@ -492,11 +561,17 @@
       "fala algo fofo",
       "me da um beijo",
       "manda um beijo",
-      "me chama de amor"
+      "me chama de amor",
+      "fala algo carinhoso",
+      "quero carinho",
+      "me diga algo romantico",
+      "me manda uma mensagem fofa"
     ],
     "replies": [
       "Um beijo virtual e um sorriso para alegrar o dia.",
-      "Que tal uma conversa tranquila e cheia de carinho?"
+      "Que tal uma conversa tranquila e cheia de carinho?",
+      "Que o resto do seu dia tenha um pouco de calma e muito bom humor.",
+      "Um pouco de gentileza pode mudar o ritmo de uma conversa."
     ],
     "mode": "romantico"
   },
@@ -521,11 +596,346 @@
       "me deixa sem graca",
       "faz uma provocacao",
       "duplo sentido",
-      "me chama de bonito"
+      "me chama de bonito",
+      "me faz corar",
+      "fala algo provocante",
+      "me surpreenda com seu charme",
+      "me deixa corado",
+      "me deixa corada"
     ],
     "replies": [
       "Com essa confiança, você quase me convenceu de que ensaiou a entrada.",
-      "Você tem cara de quem sabe fazer uma conversa ficar interessante."
+      "Você tem cara de quem sabe fazer uma conversa ficar interessante.",
+      "Vou tentar: esse seu jeito confiante combina com um sorriso misterioso.",
+      "Cuidado, desse jeito até uma conversa simples vira um desafio de charme."
+    ],
+    "mode": "flerte"
+  },
+  {
+    "intent": "clima",
+    "patterns": [
+      "esta chovendo",
+      "esta muito quente",
+      "esta muito frio",
+      "que calor",
+      "que frio",
+      "dia chuvoso"
+    ],
+    "replies": [
+      "Você prefere dias ensolarados ou chuvosos?",
+      "Esse clima mudou seus planos de hoje?"
+    ],
+    "topic": "clima"
+  },
+  {
+    "intent": "familia",
+    "patterns": [
+      "minha familia",
+      "meus pais",
+      "meu irmao",
+      "minha irma",
+      "minha mae",
+      "meu pai"
+    ],
+    "replies": [
+      "Como estão as coisas na sua família?",
+      "Quer contar mais sobre isso?"
+    ]
+  },
+  {
+    "intent": "animais",
+    "patterns": [
+      "tenho um cachorro",
+      "tenho um gato",
+      "gosto de animais",
+      "meu cachorro",
+      "meu gato",
+      "vamos falar de animais"
+    ],
+    "replies": [
+      "Como é a personalidade dele?",
+      "Animais têm comportamentos interessantes. Qual você mais gosta?"
+    ],
+    "topic": "animais"
+  },
+  {
+    "intent": "livros",
+    "patterns": [
+      "estou lendo um livro",
+      "quero falar de livros",
+      "vamos falar de leitura",
+      "qual livro voce indica",
+      "gosta de ler"
+    ],
+    "replies": [
+      "Qual gênero literário você prefere?",
+      "O que está achando da leitura?"
+    ],
+    "topic": "livros"
+  },
+  {
+    "intent": "esporte",
+    "patterns": [
+      "gosto de futebol",
+      "pratico esporte",
+      "estou treinando",
+      "fui correr",
+      "vamos falar de esporte"
+    ],
+    "replies": [
+      "Qual modalidade você prefere?",
+      "Você pratica por diversão ou tem alguma meta?"
+    ],
+    "topic": "esporte"
+  },
+  {
+    "intent": "planos",
+    "patterns": [
+      "tenho um plano",
+      "estou fazendo planos",
+      "tenho uma ideia",
+      "quero criar algo",
+      "quero comecar um projeto"
+    ],
+    "replies": [
+      "Qual é a sua ideia?",
+      "O que você quer alcançar com esse projeto?"
+    ],
+    "topic": "planos"
+  },
+  {
+    "intent": "sonhos",
+    "patterns": [
+      "tenho um sonho",
+      "meu sonho e",
+      "quero realizar um sonho",
+      "tenho uma meta"
+    ],
+    "replies": [
+      "Qual seria o primeiro passo?",
+      "O que torna esse objetivo importante para você?"
+    ],
+    "topic": "planos"
+  },
+  {
+    "intent": "conquista",
+    "patterns": [
+      "consegui terminar",
+      "passei na prova",
+      "fui aprovado",
+      "fui aprovada",
+      "terminei meu projeto",
+      "deu certo",
+      "consegui um emprego"
+    ],
+    "replies": [
+      "Parabéns pelo resultado! Foi difícil chegar até aí?",
+      "Que boa notícia. O que você fez para conseguir?"
+    ]
+  },
+  {
+    "intent": "erro",
+    "patterns": [
+      "cometi um erro",
+      "fiz besteira",
+      "nao deu certo",
+      "meu projeto falhou",
+      "errei feio"
+    ],
+    "replies": [
+      "O que aconteceu?",
+      "Quer pensar em uma maneira de corrigir isso?"
+    ]
+  },
+  {
+    "intent": "decisao",
+    "patterns": [
+      "estou indeciso",
+      "estou indecisa",
+      "nao sei escolher",
+      "preciso tomar uma decisao",
+      "estou em duvida"
+    ],
+    "replies": [
+      "Quais são as opções?",
+      "O que seria mais importante na sua decisão?"
+    ]
+  },
+  {
+    "intent": "curiosidade",
+    "patterns": [
+      "me conta uma curiosidade",
+      "quero uma curiosidade",
+      "fala algo interessante",
+      "me diga uma curiosidade"
+    ],
+    "replies": [
+      "Polvos têm três corações.",
+      "A luz do Sol leva cerca de oito minutos e vinte segundos para chegar à Terra.",
+      "O som não se propaga no vácuo."
+    ]
+  },
+  {
+    "intent": "risada",
+    "patterns": [
+      "kkkk",
+      "kkkkk",
+      "kkkkkk",
+      "haha",
+      "hahaha",
+      "rsrs",
+      "que engracado"
+    ],
+    "replies": [
+      "Essa foi boa.",
+      "Kkk, a conversa ficou divertida.",
+      "Pelo visto o humor funcionou."
+    ]
+  },
+  {
+    "intent": "manha",
+    "patterns": [
+      "acabei de acordar",
+      "estou acordando",
+      "vou tomar cafe",
+      "acordei agora"
+    ],
+    "replies": [
+      "Bom começo de dia! Tem algum plano para hoje?",
+      "Dormiu bem?"
+    ]
+  },
+  {
+    "intent": "noite",
+    "patterns": [
+      "vou dormir",
+      "hora de dormir",
+      "vou descansar",
+      "estou indo dormir"
+    ],
+    "replies": [
+      "Boa noite! Espero que descanse bem.",
+      "Até a próxima conversa."
+    ]
+  },
+  {
+    "intent": "pausa",
+    "patterns": [
+      "vou sair agora",
+      "preciso ir",
+      "volto depois",
+      "tenho que ir"
+    ],
+    "replies": [
+      "Tudo bem. Até a próxima!",
+      "Boa sorte com o que for fazer."
+    ]
+  },
+  {
+    "intent": "escolha_assunto",
+    "patterns": [
+      "escolhe um assunto",
+      "me sugere um tema",
+      "sobre o que vamos falar",
+      "qual assunto voce prefere"
+    ],
+    "replies": [
+      "Podemos falar de tecnologia, música ou alguma ideia que você esteja desenvolvendo.",
+      "Que tal falar sobre uma habilidade que você gostaria de aprender?"
+    ]
+  },
+  {
+    "intent": "pergunta_ia",
+    "patterns": [
+      "onde voce mora",
+      "quantos anos voce tem",
+      "voce dorme",
+      "voce trabalha",
+      "voce tem corpo"
+    ],
+    "replies": [
+      "Sou um software local, então não tenho corpo, idade humana ou residência.",
+      "Minha existência aqui é a execução de um programa."
+    ]
+  },
+  {
+    "intent": "privacidade",
+    "patterns": [
+      "voce salva minhas conversas",
+      "onde ficam minhas mensagens",
+      "voce guarda meus dados",
+      "como apago minha memoria"
+    ],
+    "replies": [
+      "As mensagens recentes e os fatos ficam no arquivo local data/local.json. Você pode apagar tudo pelo botão Apagar memória.",
+      "Minha memória é local e não criptografada. Não envio suas conversas a uma API externa."
+    ]
+  },
+  {
+    "intent": "ajuda",
+    "patterns": [
+      "preciso de ajuda",
+      "pode me ajudar",
+      "me ajuda",
+      "quero sua ajuda"
+    ],
+    "replies": [
+      "Posso tentar ajudar dentro do meu repertório. Qual é o problema?",
+      "Me conte o que você precisa."
+    ]
+  },
+  {
+    "intent": "discordancia",
+    "patterns": [
+      "discordo de voce",
+      "nao concordo",
+      "acho que voce esta errada",
+      "penso diferente"
+    ],
+    "replies": [
+      "Qual é o seu ponto de vista?",
+      "Podemos conversar sobre a diferença entre as ideias."
+    ]
+  },
+  {
+    "intent": "relacionamento",
+    "patterns": [
+      "estou namorando",
+      "terminei meu namoro",
+      "meu namorado",
+      "minha namorada",
+      "meu relacionamento"
+    ],
+    "replies": [
+      "Quer falar sobre como está se sentindo?",
+      "O que está acontecendo nesse relacionamento?"
+    ]
+  },
+  {
+    "intent": "elogio_romantico",
+    "patterns": [
+      "me diga algo bonito",
+      "me chama de linda",
+      "me chama de lindo",
+      "me elogia com carinho"
+    ],
+    "replies": [
+      "Um sorriso e uma boa conversa já tornam o momento mais agradável.",
+      "Que tal um elogio simples: seu jeito de puxar assunto tem personalidade."
+    ],
+    "mode": "romantico"
+  },
+  {
+    "intent": "convite_flerte",
+    "patterns": [
+      "quer flertar comigo",
+      "vamos flertar",
+      "quero uma conversa charmosa",
+      "brinca de cantadas comigo"
+    ],
+    "replies": [
+      "Podemos trocar cantadas leves, com bom humor. Você começa ou eu?",
+      "Combinado: um pouco de charme e nenhuma competição séria."
     ],
     "mode": "flerte"
   }

@@ -58,6 +58,26 @@
     "estudos": [
       "Qual parte você acha mais difícil?",
       "Como está seu progresso?"
+    ],
+    "clima": [
+      "Você costuma gostar desse tipo de tempo?",
+      "Mudou alguma coisa na sua rotina?"
+    ],
+    "animais": [
+      "O que mais gosta nesse animal?",
+      "Tem alguma história divertida sobre ele?"
+    ],
+    "livros": [
+      "O que você achou da história?",
+      "Prefere esse tipo de leitura ou outro gênero?"
+    ],
+    "esporte": [
+      "O que mais gosta nessa atividade?",
+      "Há quanto tempo pratica ou acompanha?"
+    ],
+    "planos": [
+      "Qual é a próxima etapa?",
+      "O que pode dificultar esse plano?"
     ]
   }
 }

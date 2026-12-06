@@ -1,0 +1,218 @@
+[
+  {
+    "id": "capital_brasil",
+    "patterns": [
+      "qual a capital do brasil",
+      "qual e a capital brasileira",
+      "capital do brasil",
+      "qual e a capital do brasil"
+    ],
+    "answer": "Brasília é a capital do Brasil."
+  },
+  {
+    "id": "capital_portugal",
+    "patterns": [
+      "qual a capital de portugal",
+      "capital de portugal",
+      "qual e a capital de portugal"
+    ],
+    "answer": "Lisboa é a capital de Portugal."
+  },
+  {
+    "id": "capital_franca",
+    "patterns": [
+      "qual a capital da franca",
+      "qual e a capital da franca",
+      "capital da franca"
+    ],
+    "answer": "Paris é a capital da França."
+  },
+  {
+    "id": "planeta",
+    "patterns": [
+      "qual o maior planeta",
+      "qual o maior planeta do sistema solar",
+      "maior planeta do sistema solar"
+    ],
+    "answer": "Júpiter é o maior planeta do Sistema Solar."
+  },
+  {
+    "id": "terra",
+    "patterns": [
+      "quantos planetas tem o sistema solar",
+      "quantos planetas existem no sistema solar",
+      "numero de planetas do sistema solar"
+    ],
+    "answer": "O Sistema Solar tem oito planetas reconhecidos."
+  },
+  {
+    "id": "agua",
+    "patterns": [
+      "qual a formula da agua",
+      "qual e a formula da agua",
+      "formula quimica da agua"
+    ],
+    "answer": "A fórmula química da água é H₂O."
+  },
+  {
+    "id": "lua",
+    "patterns": [
+      "o que e a lua",
+      "o que significa lua",
+      "a lua e um planeta"
+    ],
+    "answer": "A Lua é o satélite natural da Terra, não um planeta."
+  },
+  {
+    "id": "sol",
+    "patterns": [
+      "o sol e uma estrela",
+      "o que e o sol",
+      "que tipo de astro e o sol"
+    ],
+    "answer": "O Sol é uma estrela e fica no centro do Sistema Solar."
+  },
+  {
+    "id": "luz",
+    "patterns": [
+      "quanto tempo a luz do sol leva para chegar a terra",
+      "quanto demora a luz do sol para chegar a terra"
+    ],
+    "answer": "A luz solar leva aproximadamente 8 minutos e 20 segundos para chegar à Terra."
+  },
+  {
+    "id": "som",
+    "patterns": [
+      "o som se propaga no vacuo",
+      "existe som no vacuo",
+      "o som viaja no vacuo"
+    ],
+    "answer": "Não. O som precisa de um meio material para se propagar."
+  },
+  {
+    "id": "fotossintese",
+    "patterns": [
+      "o que e fotossintese",
+      "como funciona a fotossintese",
+      "defina fotossintese"
+    ],
+    "answer": "Na fotossíntese, plantas, algas e alguns microrganismos usam energia da luz para produzir matéria orgânica a partir de substâncias como água e dióxido de carbono."
+  },
+  {
+    "id": "gravidade",
+    "patterns": [
+      "o que e gravidade",
+      "defina gravidade",
+      "o que significa gravidade"
+    ],
+    "answer": "A gravidade é a interação que atrai corpos com massa ou energia. Na relatividade geral, ela é descrita pela curvatura do espaço-tempo."
+  },
+  {
+    "id": "html",
+    "patterns": [
+      "o que e html",
+      "para que serve html",
+      "o que significa html"
+    ],
+    "answer": "HTML é uma linguagem de marcação usada para estruturar conteúdo de páginas web."
+  },
+  {
+    "id": "css",
+    "patterns": [
+      "o que e css",
+      "para que serve css",
+      "o que significa css"
+    ],
+    "answer": "CSS é uma linguagem de estilos usada para definir a apresentação visual de documentos como páginas HTML."
+  },
+  {
+    "id": "javascript",
+    "patterns": [
+      "o que e javascript",
+      "para que serve javascript",
+      "javascript e uma linguagem"
+    ],
+    "answer": "JavaScript é uma linguagem de programação usada em navegadores, servidores e outras aplicações."
+  },
+  {
+    "id": "api",
+    "patterns": [
+      "o que e uma api",
+      "o que e api",
+      "para que serve uma api"
+    ],
+    "answer": "Uma API é uma interface que define como programas ou componentes podem interagir."
+  },
+  {
+    "id": "json",
+    "patterns": [
+      "o que e json",
+      "para que serve json",
+      "o que significa json"
+    ],
+    "answer": "JSON é um formato textual para representar dados estruturados, como objetos, listas e valores."
+  },
+  {
+    "id": "git",
+    "patterns": [
+      "o que e git",
+      "para que serve git",
+      "git e o que"
+    ],
+    "answer": "Git é um sistema distribuído de controle de versões que registra alterações em arquivos."
+  },
+  {
+    "id": "cpu",
+    "patterns": [
+      "o que e cpu",
+      "o que significa cpu",
+      "para que serve a cpu"
+    ],
+    "answer": "A CPU é a unidade central de processamento, responsável por executar instruções."
+  },
+  {
+    "id": "ram",
+    "patterns": [
+      "o que e memoria ram",
+      "para que serve a ram",
+      "o que significa ram"
+    ],
+    "answer": "A RAM é a memória de acesso aleatório usada para armazenar temporariamente dados e instruções em uso."
+  },
+  {
+    "id": "algoritmo",
+    "patterns": [
+      "o que e um algoritmo",
+      "o que e algoritmo",
+      "defina algoritmo"
+    ],
+    "answer": "Um algoritmo é uma sequência definida de passos para resolver um problema ou realizar uma tarefa."
+  },
+  {
+    "id": "software",
+    "patterns": [
+      "o que e software",
+      "o que significa software",
+      "defina software"
+    ],
+    "answer": "Software é o conjunto de programas e instruções executados por um sistema computacional."
+  },
+  {
+    "id": "hardware",
+    "patterns": [
+      "o que e hardware",
+      "defina hardware",
+      "o que significa hardware"
+    ],
+    "answer": "Hardware é o conjunto dos componentes físicos de um sistema computacional."
+  },
+  {
+    "id": "ia",
+    "patterns": [
+      "o que e inteligencia artificial",
+      "defina inteligencia artificial",
+      "o que significa inteligencia artificial"
+    ],
+    "answer": "Inteligência artificial é um campo da computação que desenvolve sistemas capazes de realizar tarefas que envolvem percepção, previsão, raciocínio ou geração de conteúdo."
+  }
+]

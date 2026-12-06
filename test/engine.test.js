@@ -19,3 +19,20 @@ test("sem repetição",()=>assert.ok((()=>{const s={};return respond("oi",s).rep
 test("histórico limitado",()=>assert.ok((()=>{const s={};for(let i=0;i<205;i++)respond("oi",s);return s.history.length===200})()));
 test("pergunta não salva preferência",()=>assert.ok((()=>{const s={};respond("gosto de jazz?",s);return s.facts.preferences.length===0})()));
 test("memória antiga",()=>assert.ok((()=>respond("qual meu nome?",{facts:{name:"Alex"},history:[]}).reply.includes("Alex"))()));
+
+test("sinônimos e associação",()=>assert.ok((()=>{const r=respond("gostaria de dialogar sobre canções brasileiras",{});return r.intent==="musica"&&r.method==="association";})()));
+test("associação de cinema",()=>assert.ok((()=>respond("gostaria de dialogar sobre cinema nacional",{}).intent==="filmes")()));
+test("sem associação romântica indevida",()=>assert.ok((()=>respond("queria uma cantada",{}).intent==="desconhecido")()));
+test("negação sem associação",()=>assert.ok((()=>respond("não quero dialogar sobre canções brasileiras",{}).intent==="desconhecido")()));
+test("pergunta factual",()=>assert.ok((()=>respond("Qual é a capital do Brasil?",{}).reply==="Brasília é a capital do Brasil.")()));
+test("conhecimento de tecnologia",()=>assert.ok((()=>respond("O que é JSON?",{}).intent==="conhecimento")()));
+test("pergunta fora da base",()=>assert.ok((()=>respond("Qual é a capital da Islândia?",{}).intent==="desconhecido")()));
+test("assunto ambíguo",()=>assert.ok((()=>respond("gostaria de dialogar sobre cinema e canções",{}).intent==="desconhecido")()));
+test("contexto de livros",()=>assert.ok((()=>{const s={};respond("estou lendo um livro",s);return respond("ficção científica",s).intent==="continuidade"})()));
+test("limite prevalece",()=>assert.ok((()=>respond("pare de flertar, manda uma cantada",{},"flerte",true).intent==="limite")()));
+test("novo flerte protegido",()=>assert.ok((()=>respond("vamos flertar",{},"flerte",false).intent==="desconhecido")()));
+test("novo flerte permitido",()=>assert.ok((()=>respond("vamos flertar",{},"flerte",true).intent==="convite_flerte")()));
+test("risadas",()=>assert.ok((()=>respond("kkkkkk",{}).intent==="risada")()));
+test("conhecimento negativo correto",()=>assert.ok((()=>respond("O som se propaga no vácuo?",{}).reply.startsWith("Não."))()));
+test("preferência não vira conhecimento",()=>assert.ok((()=>respond("gosto de jazz",{}).intent==="preferencia")()));
+test("pergunta sobre privacidade",()=>assert.ok((()=>respond("onde ficam minhas mensagens",{}).intent==="privacidade")()));

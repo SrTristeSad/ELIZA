@@ -25,3 +25,14 @@ O modo normal é o padrão. O modo romântico oferece afeto e flerte leve; o mod
 - O motor continua baseado em regras e não aprende automaticamente novos diálogos.
 
 Execute `node --test` para testar o motor. O servidor permanece restrito ao computador local.
+
+## Motor 2.2 — associação lexical e conhecimento
+
+- 59 intenções, 346 padrões conversacionais e 147 respostas-base, além de variantes de estilo.
+- `matcher.js` indexa padrões e compara grupos de palavras relevantes, com limiar de similaridade e margem entre candidatos. A associação aproximada é limitada a tópicos neutros; não é aplicada a flerte, romance ou frases negadas. Não é um modelo neural nem uma análise semântica geral. O valor de confiança é uma pontuação heurística, não uma probabilidade calibrada.
+- `lexicon.json` contém grupos de sinônimos e formas relacionadas, palavras comuns e as intenções habilitadas para associação. Acrescente vocabulário ali sem alterar o motor.
+- `knowledge.json` contém 24 perguntas factuais com respostas estáveis, selecionadas por correspondência exata de padrões normalizados. Para perguntas desconhecidas, a ELIZA não inventa fatos.
+- As respostas continuam sendo compostas de regras, frases e fatos locais. A escolha de nome em saudações e a continuidade de tópicos são exemplos de composição contextual simples.
+- Os modos existentes e o armazenamento local foram mantidos. O reconhecimento de um pedido para parar o flerte tem prioridade sobre um pedido de cantada na mesma mensagem, mas ainda não altera permanentemente o seletor de modo.
+
+Exemplo: `Gostaria de dialogar sobre canções brasileiras` pode ser associado ao tópico música; `Qual é a capital do Brasil?` retorna a informação da base local.
