@@ -2,6 +2,7 @@
 import collections
 import re
 import unicodedata
+from functools import lru_cache
 
 SPECIAL = ['<pad>', '<unk>', '<bos>', '<sep>', '<eos>']
 BASE = SPECIAL + [f'{i:02x}' for i in range(256)]
@@ -37,6 +38,7 @@ class ByteBPE:
                 raise ValueError('Invalid BPE merge bytes')
             seen.add((a,b))
         self.pieces=[b'']*5+[bytes.fromhex(w) for w in words[5:]]
+        self._encode_chunk=lru_cache(maxsize=8192)(self._encode_chunk_uncached)
 
     @classmethod
     def fit(cls, texts, size=512, min_count=3):
@@ -56,13 +58,18 @@ class ByteBPE:
             counts=updated
         return cls(words,merges)
 
+    def _encode_chunk_uncached(self,part):
+        seq=[b+5 for b in part]
+        for i,(a,b) in enumerate(self.merges,261):
+            seq=merge(seq,a,b,i)
+        return tuple(seq)
+
     def encode(self,text):
         out=[]
         for part in chunks(text):
-            seq=[b+5 for b in part]
-            for i,(a,b) in enumerate(self.merges,261):
-                seq=merge(seq,a,b,i)
-            out.extend(seq)
+            # Avoid caching enormous unique chunks.
+            fn=self._encode_chunk if len(part)<=128 else self._encode_chunk_uncached
+            out.extend(fn(tuple(part)))
         return out
 
     def decode(self,ids):

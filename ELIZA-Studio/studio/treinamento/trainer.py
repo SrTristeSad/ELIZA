@@ -8,7 +8,13 @@ from studio.exportacao.model import export_model
 def train(args):
     import torch
     from torch import nn
+    from studio.treinamento.hardware import settings,gru_class,probe
+    from studio.treinamento.checkpoint import config,start,save_last,atomic_save
+    from time import monotonic
     torch.set_num_threads(2); torch.manual_seed(42)
+    request,device,device_name,batch_size=settings(args)
+    if request!='cpu':probe(request)
+    GRU=gru_class(request)
     data=json.loads(args.input.read_text(encoding='utf-8'))
     tr,va,te=(data[k] for k in ('train','validation','test'))
     evaluated=bool(va and te)
@@ -34,7 +40,7 @@ def train(args):
         if any(len(vocab.encode(r[field]))>160 for field in ('prompt','reply')):raise ValueError('Dialogue exceeds 160 subwords; split before training')
     class Net(nn.Module):
         def __init__(self):
-            super().__init__();self.emb=nn.Embedding(len(words),128,padding_idx=PAD);self.gru=nn.GRU(256,args.hidden,batch_first=True);self.out=nn.Linear(args.hidden,len(words));self.drop=nn.Dropout(.15)
+            super().__init__();self.emb=nn.Embedding(len(words),128,padding_idx=PAD);self.gru=GRU(256,args.hidden,batch_first=True);self.out=nn.Linear(args.hidden,len(words));self.drop=nn.Dropout(.15)
         def forward(self,x):
             emb=self.emb(x)
             mask=((x==SEP).cumsum(dim=1)==0)&(x!=BOS)&(x!=PAD)
@@ -45,14 +51,15 @@ def train(args):
     if args.pretrained:
         from studio.treinamento.pretrain import initialize
         initialize(model,args.pretrained,pretrained_meta,vocab,args.hidden)
-    opt=torch.optim.AdamW(model.parameters(),lr=.002)
+    model.to(device)
+    opt=torch.optim.AdamW(model.parameters(),lr=.002,foreach=False)
     def batch(rows,prompts=None):
         seq=[]; targets=[]
         for i,row in enumerate(rows):
             prompt=row['prompt'] if prompts is None else prompts[i]
             prefix=[BOS]+encode(prompt,vocab)+[SEP]; response=encode(row['reply'],vocab)+[EOS]; full=prefix+response
             seq.append(torch.tensor(full[:-1]));targets.append(torch.tensor([-100]*(len(prefix)-1)+response))
-        return nn.utils.rnn.pad_sequence(seq,batch_first=True,padding_value=PAD),nn.utils.rnn.pad_sequence(targets,batch_first=True,padding_value=-100)
+        return nn.utils.rnn.pad_sequence(seq,batch_first=True,padding_value=PAD).to(device),nn.utils.rnn.pad_sequence(targets,batch_first=True,padding_value=-100).to(device)
     lossfn=nn.CrossEntropyLoss(ignore_index=-100,reduction='none')
     def sequence_loss(x,y):
         values=lossfn(model(x).transpose(1,2),y).sum(dim=1)
@@ -61,10 +68,11 @@ def train(args):
     def loss(rows,training):
         total=0.;n=0;model.train(training)
         order=torch.randperm(len(rows)).tolist() if training else list(range(len(rows)))
-        for i in range(0,len(order),8):
-            items=[rows[j] for j in order[i:i+8]];x,y=batch(items)
+        tick=monotonic()
+        for i in range(0,len(order),batch_size):
+            items=[rows[j] for j in order[i:i+batch_size]];x,y=batch(items)
             with torch.set_grad_enabled(training):
-                values,counts=sequence_loss(x,y); value=values.sum();count=int(counts.sum());objective=value/count
+                values,counts=sequence_loss(x,y); value=values.sum();count=int(counts.sum().detach().cpu());objective=value/count
                 if training:
                     # Contrast mismatched prompts from different categories; do not train on held-out text.
                     negatives=[]; valid=[]
@@ -72,27 +80,32 @@ def train(args):
                         other=next((items[(j+k)%len(items)] for k in range(1,len(items)) if items[(j+k)%len(items)]['category']!=row['category'] and items[(j+k)%len(items)]['prompt']!=row['prompt'] and items[(j+k)%len(items)]['reply']!=row['reply']),None)
                         negatives.append(other['prompt'] if other else row['prompt']);valid.append(other is not None)
                     if any(valid):
-                        nx,ny=batch(items,negatives);wrong,ncounts=sequence_loss(nx,ny);m=torch.tensor(valid,dtype=torch.bool)
-                        contrast=torch.relu(.20+values/counts-wrong/ncounts)[m].mean()
+                        nx,ny=batch(items,negatives);wrong,ncounts=sequence_loss(nx,ny);m=torch.tensor(valid,dtype=torch.float32).to(device)
+                        contrast=(torch.relu(.20+values/counts-wrong/ncounts)*m).sum()/sum(valid)
                         objective=objective+.35*contrast
-                    opt.zero_grad();objective.backward();nn.utils.clip_grad_norm_(model.parameters(),1.);opt.step()
-            total+=value.item();n+=count
+                    opt.zero_grad();objective.backward();nn.utils.clip_grad_norm_(model.parameters(),1.,foreach=False);opt.step()
+            total+=value.detach().cpu().item();n+=count
+            if training and (i+batch_size>=len(order) or (i//batch_size+1)%50==0):
+                print(f'lote {min(i+batch_size,len(order))}/{len(order)} | {n/max(monotonic()-tick,.001):.0f} tokens/s',flush=True)
         return total/n
-    args.output.mkdir(parents=True,exist_ok=False); best=float('inf'); best_epoch=0; stale=0; curve=[]
-    for epoch in range(1,args.epochs+1):
+    cfg=config(args,'dialogue',vocab,batch_size)
+    previous,best,best_epoch,stale,curve=start(args,model,opt,cfg)
+    for epoch in range(previous+1,args.epochs+1):
         a=loss(tr,True);b=loss(va,False) if evaluated else None;print(f'epoch {epoch}: train={a:.4f} validation={b if evaluated else "indisponível"}',flush=True)
+        if not math.isfinite(a) or (b is not None and not math.isfinite(b)):raise ValueError('Perda não finita.')
         curve.append({'epoch':epoch,'train_nll':a,'validation_nll':b})
         if not evaluated or b<best:
             best=b if evaluated else best;best_epoch=epoch;stale=0
-            torch.save({'model':model.state_dict(),'optimizer':opt.state_dict(),'epoch':epoch},args.output/'checkpoint.pt')
+            atomic_save(args.output/'checkpoint.pt',{'model':model.state_dict(),'optimizer':opt.state_dict(),'epoch':epoch})
         else:stale+=1
+        save_last(args,model,opt,cfg,epoch,best,best_epoch,stale,curve)
         if stale>=4:
             print('Early stopping after 4 non-improving epochs.',flush=True);break
-    model.load_state_dict(torch.load(args.output/'checkpoint.pt',weights_only=True)['model']);model.eval()
+    model.load_state_dict(torch.load(args.output/'checkpoint.pt',map_location='cpu',weights_only=True)['model']);model.eval()
     weights,meta,runtime=export_model(args.output,model,vocab,words,args.hidden,tr)
     with torch.no_grad():
         sample=(te or tr)[0];prompt=sample['prompt'];h,logits,context=runtime.start(prompt);prefix=[BOS]+encode(prompt,vocab)+[SEP];response=encode(sample['reply'],vocab)[:8]
-        reference=model(torch.tensor([prefix+response]))[0].numpy()
+        reference=model(torch.tensor([prefix+response]).to(device))[0].detach().cpu().numpy()
         np.testing.assert_allclose(logits,reference[len(prefix)-1],rtol=1e-4,atol=2e-5)
         for j,t in enumerate(response):
             h,logits=runtime.step(t,h,context);np.testing.assert_allclose(logits,reference[len(prefix)+j],rtol=1e-4,atol=2e-5)
@@ -110,6 +123,7 @@ def train(args):
     report['prompt_sensitivity_nll_delta']=report['shuffled_prompt_test']['nll']-report['selected_test']['nll'] if evaluated else None
     report['reference_v2']={'data_sha256':'1ea1a6c400f05738f1148078f922703cf0aabca7710e145781a6eb4881daef34','selected_test_nll':4.0466439214713805,'prompt_sensitivity_nll_delta':0.0031499507951156}
     report['same_data_as_v2']=report['data_sha256']==report['reference_v2']['data_sha256']
+    report.update(device=request,device_name=device_name,batch_size=batch_size)
     report['pretrained_sha256']=pretrained_meta['weights_sha256'] if pretrained_meta else None
     report['prepared_sha256']=digest(args.prepared) if args.prepared else None
     (args.output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps(report,ensure_ascii=False,indent=2))

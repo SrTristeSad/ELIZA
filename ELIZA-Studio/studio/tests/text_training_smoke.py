@@ -26,6 +26,14 @@ def main():
     write_json(root/'one-text.json',one)
     pretrain(SimpleNamespace(input=root/'one-text.json',output=root/'one-pretrained',epochs=1,hidden=64))
     assert json.loads((root/'one-pretrained'/'report.json').read_text())['test_nll'] is None
+    pretrain(SimpleNamespace(input=root/'one-text.json',output=root/'one-pretrained',epochs=2,hidden=64,resume=True))
+    assert len(json.loads((root/'one-pretrained'/'report.json').read_text())['curve'])==2
+    from studio.treinamento.hardware import probe,gru_class
+    assert probe('cpu')['probe']=='forward-backward-optimizer'
+    import torch
+    native=torch.nn.GRU(8,8,batch_first=True);portable=gru_class('directml:0')(8,8,batch_first=True)
+    portable.load_state_dict(native.state_dict());x=torch.randn(2,5,8)
+    torch.testing.assert_close(native(x)[0],portable(x)[0],rtol=1e-5,atol=1e-6)
     write_json(root/'one-dialogue.json',split_rows(good[:1],allow_train_only=True))
     train(SimpleNamespace(input=root/'one-dialogue.json',output=root/'one-adjusted',epochs=1,hidden=64,prepared=None,pretrained=None,allow_train_only=True))
     assert json.loads((root/'one-adjusted'/'report.json').read_text())['evaluation']=='train-only'

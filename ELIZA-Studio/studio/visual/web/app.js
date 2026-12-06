@@ -8,11 +8,15 @@ async function api(path,body){
 }
 function tab(name){$('dialogue-metrics').hidden=name==='library';for(const b of document.querySelectorAll('.tab')){b.classList.toggle('active',b.dataset.tab===name);b.setAttribute('aria-current',b.dataset.tab===name?'step':'false');}for(const p of document.querySelectorAll('main>section'))p.hidden=p.id!==name;}
 for(const b of document.querySelectorAll('.tab'))b.onclick=()=>tab(b.dataset.tab);
+function trainingOptions(){return {device:$('training-device').value,batch:Number($('training-batch').value)};}
+$('detect-hardware').onclick=async()=>{try{status('Detectando hardware…');const d=await api('/api/hardware');const sel=$('training-device'),old=sel.value;sel.replaceChildren();for(const r of d.devices){const o=elem('option',r.name+' ('+r.id+')');o.value=r.id;sel.append(o);}if(d.devices.some(r=>r.id===old))sel.value=old;status(d.devices.length>1?'Selecione a GPU integrada pelo nome.':'Nenhuma GPU compatível detectada; instale o backend e confira o driver.','ok');}catch(e){status(e.message,'error');}};
+$('stop-training').onclick=async()=>{if(!confirm('Interromper? A última época concluída fica salva.'))return;try{await api('/api/training/cancel',{});await refresh();status('Treinamento interrompido.','ok');}catch(e){status(e.message,'error');}};
+function trainingState(t){$('stop-training').disabled=t?.status!=='running';}
 function elem(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function button(text,fn){const b=elem('button',text,'secondary');b.type='button';b.onclick=fn;return b;}
 function rowField(label,value,max){const wrap=elem('div'),l=elem('label',label),t=elem('textarea');t.value=value;t.rows=2;t.maxLength=max;l.append(t);wrap.append(l);return {wrap,t};}
 function update(d){
- current=d;$('total').textContent=d.total;$('approved').textContent=d.approved;$('pending').textContent=d.pending;$('vocab-stat').textContent=d.prepared?.vocabulary??'—';
+ current=d;trainingState(d.training);$('total').textContent=d.total;$('approved').textContent=d.approved;$('pending').textContent=d.pending;$('vocab-stat').textContent=d.prepared?.vocabulary??'—';
  $('report').textContent=d.report.input===undefined?'Nenhuma limpeza executada.':('Última limpeza: '+d.report.rejected+' rejeitado(s). '+Object.entries(d.report.reasons||{}).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · '));
  if(d.report.neural_discarded)$('report').textContent+=' · Descartes neurais: '+d.report.neural_discarded;
  if(d.report.whatsapp){$('report').textContent+=' · WhatsApp: '+Object.entries(d.report.whatsapp).map(([k,v])=>k.replaceAll('_',' ')+': '+v).join(' · ');}
@@ -45,8 +49,9 @@ $('prev').onclick=()=>{if(busy)return;offset=Math.max(0,offset-20);refresh().cat
 $('next').onclick=()=>{if(busy)return;offset+=20;refresh().catch(e=>status(e.message,'error'));};
 $('approve-all').onclick=()=>{if(confirm('Você revisou TODOS os pares, inclusive outras páginas, confirmou o direito de uso e retirou dados privados?'))run('/api/approve-all',{confirmed:true},'Pares aprovados.');};
 $('prepare-btn').onclick=()=>{if(confirm('Confirme a autorização dos participantes e o direito de uso. A rede neural e os filtros não garantem anonimização.'))run('/api/prepare',{vocabulary:Number($('vocabulary').value),automatic:true},'Pacote preparado e salvo localmente.');};
-$('dialogue-auto').onclick=async()=>{if(busy||!confirm('Confirmo o direito de uso e a autorização dos participantes. Iniciar preparação e treino em CPU?'))return;busy=true;status('Preparando diálogos…');try{await api('/api/prepare',{vocabulary:Number($('vocabulary').value),automatic:true});await refresh();await api('/api/dialogue/train',{epochs:10,hidden:128});await refresh();status('Treinamento iniciado.','ok');}catch(e){status(e.message,'error');}finally{busy=false;}};
-$('dialogue-train').onclick=()=>run('/api/dialogue/train',{epochs:10,hidden:128},'Treinamento iniciado.');
+$('dialogue-auto').onclick=async()=>{if(busy||!confirm('Confirmo o direito de uso e a autorização dos participantes. Iniciar preparação e treino no dispositivo escolhido?'))return;busy=true;status('Preparando diálogos…');try{await api('/api/prepare',{vocabulary:Number($('vocabulary').value),automatic:true});await refresh();await api('/api/dialogue/train',{epochs:Number($('dialogue-epochs').value),hidden:Number($('dialogue-hidden').value),...trainingOptions()});await refresh();status('Treinamento iniciado.','ok');}catch(e){status(e.message,'error');}finally{busy=false;}};
+$('dialogue-resume').onclick=()=>run('/api/dialogue/train',{epochs:Number($('dialogue-epochs').value),hidden:Number($('dialogue-hidden').value),...trainingOptions(),resume:true},'Retomada iniciada.');
+$('dialogue-train').onclick=()=>run('/api/dialogue/train',{epochs:Number($('dialogue-epochs').value),hidden:Number($('dialogue-hidden').value),...trainingOptions()},'Treinamento iniciado.');
 setInterval(()=>{if(!busy&&current?.training?.status==='running'&&current.training.kind==='dialogue')refresh().catch(e=>status(e.message,'error'));},2000);
 async function download(path,name){try{const r=await fetch(path,{headers:{'X-Studio-Token':token}});if(!r.ok)throw Error((await r.json()).error);const u=URL.createObjectURL(await r.blob()),a=elem('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}catch(e){status(e.message,'error');}}
 $('export-approved').onclick=()=>download('/api/export/approved','cleaned.json');

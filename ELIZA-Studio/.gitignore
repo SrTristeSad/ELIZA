@@ -14,3 +14,5 @@ workspace/
 node_modules/
 
 studio-startup.log
+
+.venv-dml/

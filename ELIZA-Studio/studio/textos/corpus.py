@@ -119,13 +119,29 @@ def validate_bundle(data):
         if not ids or not data['splits'][k]:
             if mode=='train-only' and k!='train' and not ids and not data['splits'][k]:continue
             raise ValueError('Conjunto vazio.')
-        used=set()
+        used=set();active=None;parts=[];previous=None
+        from studio.importacao.whatsapp import INLINE_IOS,MEDIA_TAG
+        def check_paragraph():
+            raw=b''.join(parts).decode('utf-8',errors='strict')
+            if INLINE_IOS.search(raw) or MEDIA_TAG.search(raw):raise ValueError('Pacote contém metadados WhatsApp. Reimporte o original e prepare novamente.')
         for r in data['splits'][k]:
             tokens=r['ids']
             if r['document'] not in ids or not isinstance(tokens,list) or not 2<=len(tokens)<=WINDOW+1:
                 raise ValueError('Sequência inválida.')
             if any(type(t)!=int or not 0<=t<len(vocab.words) or t in (0,1,3) for t in tokens) or BOS in tokens[1:] or EOS in tokens[:-1]:
                 raise ValueError('Token causal inválido.')
+            if tokens[0]==BOS:
+                if active is not None:raise ValueError('Parágrafo anterior incompleto.')
+                active=r['document'];parts=[]
+                segment=tokens[1:]
+            else:
+                if active!=r['document'] or previous!=tokens[0]:raise ValueError('Janela descontínua.')
+                segment=tokens[1:]
+            parts.extend(vocab.pieces[t] for t in segment if t!=EOS)
+            if tokens[-1]==EOS:
+                check_paragraph();active=None;parts=[]
+            previous=tokens[-1]
             used.add(r['document'])
+        if active is not None:raise ValueError('Parágrafo incompleto.')
         if used!=ids:raise ValueError('Documento sem tokens.')
     return vocab

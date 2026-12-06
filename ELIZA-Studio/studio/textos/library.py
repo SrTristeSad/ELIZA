@@ -94,11 +94,14 @@ class Library:
                 f.seek(max(0,p.stat().st_size-4000));info['log']=f.read().decode('utf-8',errors='replace')
         return info
 
-    def train(self,epochs,hidden,dialogue=None):
+    def train(self,epochs,hidden,dialogue=None,device='cpu',batch=8,resume=False):
         self.training_status()
         if self.process is not None:raise ValueError('Já existe um treinamento em execução.')
         if type(epochs)!=int or not 1<=epochs<=60 or type(hidden)!=int or hidden not in (64,128,256,448):
             raise ValueError('Configuração inválida.')
+        import re
+        if not isinstance(device,str) or not re.fullmatch(r'cpu|(?:directml|xpu):\d{1,2}',device) or type(batch)!=int or batch not in (1,2,4,8,16,32):
+            raise ValueError('Dispositivo ou lote inválido.')
         info=dialogue if dialogue is not None else self.data['prepared']
         if not info:raise ValueError('Prepare os dados primeiro.')
         from importlib.util import find_spec
@@ -107,19 +110,30 @@ class Library:
         run=info['run'];folder=self.root/'hybrid-output'/run
         kind='dialogue' if dialogue is not None else 'text'
         output=folder/('model' if kind=='dialogue' else 'pretrained')
-        if output.exists():raise ValueError('Este pacote já foi usado. Prepare outra execução.')
+        if resume and not (output/'last.pt').is_file():raise ValueError('Não existe checkpoint para retomar este pacote.')
+        if output.exists() and not resume:raise ValueError('Este pacote já foi usado. Use Retomar ou prepare outra execução.')
         if kind=='dialogue':
             cmd=[sys.executable,'-m','studio.train','train',str(folder/'split.json'),str(output),'--prepared',str(folder/'prepared.json'),'--allow-train-only']
         else:cmd=[sys.executable,'-m','studio.train','pretrain',str(folder/'text-prepared.json'),str(output)]
-        cmd+=['--epochs',str(epochs),'--hidden',str(hidden)]
-        self.log=(folder/'training.log').open('w',encoding='utf-8')
+        cmd+=['--epochs',str(epochs),'--hidden',str(hidden),'--device',device,'--batch',str(batch)]
+        if resume:cmd.append('--resume')
+        self.log=(folder/'training.log').open('a' if resume else 'w',encoding='utf-8')
         try:
             self.process=subprocess.Popen(cmd,
                 cwd=self.root,stdout=self.log,stderr=subprocess.STDOUT,
                 env={**os.environ,'PYTHONUTF8':'1','PYTHONUNBUFFERED':'1','OMP_NUM_THREADS':'2','OPENBLAS_NUM_THREADS':'1'})
         except Exception:
             self.log.close();self.log=None;raise
-        self.training=dict(run=run,status='running',kind=kind,output=str(output.relative_to(self.root)))
+        self.training=dict(run=run,status='running',kind=kind,device=device,batch=batch,output=str(output.relative_to(self.root)))
+
+    def cancel(self):
+        self.training_status()
+        if self.process is None:return
+        self.process.terminate()
+        try:self.process.wait(timeout=5)
+        except subprocess.TimeoutExpired:self.process.kill();self.process.wait()
+        self.training_status()
+        self.training['status']='cancelled'
 
     def close(self):
         if self.process is not None:

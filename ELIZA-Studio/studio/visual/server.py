@@ -50,6 +50,13 @@ def make_server(root=ROOT, port=7860):
             if not self.authenticated():return self.respond(403,{'error':'Sessão inválida. Recarregue a página.'})
             try:
                 with workspace.lock:
+                    if url.path=='/api/hardware':
+                        import subprocess
+                        try:
+                            result=subprocess.run([sys.executable,'-m','studio.train','hardware'],cwd=ROOT,capture_output=True,text=True,encoding='utf-8',timeout=30)
+                            if result.returncode:raise ValueError('PyTorch ou backend indisponível. Consulte STUDIO.md.')
+                            return self.respond(200,{'devices':json.loads(result.stdout)})
+                        except subprocess.TimeoutExpired:raise ValueError('A detecção de hardware excedeu o limite.')
                     if url.path=='/api/texts':return self.respond(200,library.state())
                     if url.path=='/api/texts/document':
                         q=parse_qs(url.query);return self.respond(200,library.get(q.get('id',[''])[0]))
@@ -94,7 +101,7 @@ def make_server(root=ROOT, port=7860):
                         elif route=='/api/texts/edit':library.edit(body)
                         elif route=='/api/texts/remove':library.remove(body.get('id'))
                         elif route=='/api/texts/prepare':library.prepare(body.get('vocabulary'),body.get('automatic') is True)
-                        elif route=='/api/texts/train':library.train(body.get('epochs'),body.get('hidden'))
+                        elif route=='/api/texts/train':library.train(body.get('epochs'),body.get('hidden'),device=body.get('device','cpu'),batch=body.get('batch',8),resume=body.get('resume') is True)
                         else:return self.respond(404,{'error':'Rota não encontrada.'})
                         return self.respond(200,library.state())
                     if route=='/api/import':workspace.import_text(body.get('text'),body.get('format'),body.get('source'),body.get('prompt'))
@@ -104,10 +111,11 @@ def make_server(root=ROOT, port=7860):
                     elif route=='/api/remove':workspace.remove(body.get('id'))
                     elif route=='/api/approve-all':workspace.approve_all(body.get('confirmed'))
                     elif route=='/api/prepare':workspace.prepare(body.get('vocabulary'),body.get('automatic') is True)
+                    elif route=='/api/training/cancel':library.cancel()
                     elif route=='/api/dialogue/train':
                         info=workspace.data['prepared']
                         if not info:raise ValueError('Prepare os diálogos primeiro.')
-                        library.train(body.get('epochs'),body.get('hidden'),dialogue=info)
+                        library.train(body.get('epochs'),body.get('hidden'),dialogue=info,device=body.get('device','cpu'),batch=body.get('batch',8),resume=body.get('resume') is True)
                     else:return self.respond(404,{'error':'Rota não encontrada.'})
                     return self.respond(200,{**workspace.state(),'training':library.training_status()})
             except (ValueError,OSError,KeyError,TypeError) as e:return self.respond(400,{'error':str(e)})

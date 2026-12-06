@@ -1,4 +1,4 @@
-# ELIZA Studio 0.6.2 — experimental
+# ELIZA Studio 0.7.0 — experimental
 
 Ferramenta independente do chat para preparar corpus e treinar modelos experimentais.
 
@@ -45,4 +45,8 @@ Preparação neural: MLP local de 9.315 parâmetros com classes útil/ruído/pri
 
 A limpeza reconhece cabeçalhos de exportação WhatsApp Android/iOS também na biblioteca de textos, retirando data, hora, AM/PM, nome e delimitador. Mantém apenas a mensagem e suas continuações. Na aba Diálogos, o parser usa datas e remetentes apenas para formar pares; não entram no corpus. Reimporte exportações originais se uma versão antiga tiver alterado os cabeçalhos.
 
-A versão 0.6.2 reconhece também exportações com cabeçalhos entre colchetes compactados em uma única linha, inclusive após avisos iniciais. Remove as variantes de marcação de mídia, inclusive mensagem de voz omitida e figurinha omitida.
+A versão 0.7.0 reconhece também exportações com cabeçalhos entre colchetes compactados em uma única linha, inclusive após avisos iniciais. Remove as variantes de marcação de mídia, inclusive mensagem de voz omitida e figurinha omitida.
+
+## GPU integrada e retomada (0.7.0)
+
+No Windows com Python 3.12 x64 e driver DirectX 12, execute INSTALAR_GPU.bat e depois INICIAR_GPU.bat. Clique Detectar GPUs e selecione explicitamente a integrada pelo nome. DirectML é experimental; operações incompatíveis podem falhar. Não há troca automática de dispositivo. Para CPU use INICIAR.bat. Para Intel XPU compatível instale a distribuição PyTorch XPU em um ambiente separado conforme https://docs.pytorch.org/docs/stable/notes/get_start_xpu.html. CPU permanece necessária para I/O e preparação. Retomar usa o último checkpoint completo do mesmo pacote, dimensão e lote; informe um total maior de épocas. O treinamento não é contínuo entre corpora diferentes. Veja AUDITORIA.md.
